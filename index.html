@@ -76,6 +76,9 @@
       background: linear-gradient(135deg, #8b1e24, #b52a32);
       border-color: #f3d778;
     }
+    .a-enter-vr-button, .a-enter-ar-button {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -155,17 +158,21 @@
         `Đang mở: ${it.title}. Nhấn nút bên dưới để bật camera và hướng vào khung ảnh trên trang giấy để video chạy nổi trực tiếp.`;
     }
 
-    // Build 12 <video> assets + 12 <a-entity mindar-image-target> entities
+    // Build 13 <video> assets + 13 <a-entity mindar-image-target> entities
+    const videoEls = [];
     ITEMS.forEach((item, index) => {
       const vid = document.createElement("video");
       vid.setAttribute("id", `vid-${item.id}`);
       vid.setAttribute("src", item.src);
-      vid.setAttribute("preload", "metadata");
+      vid.setAttribute("preload", "none");
       vid.setAttribute("loop", "true");
       vid.setAttribute("playsinline", "true");
       vid.setAttribute("webkit-playsinline", "true");
       vid.setAttribute("crossorigin", "anonymous");
+      vid.playsInline = true;
+      vid.loop = true;
       assetsEl.appendChild(vid);
+      videoEls.push(vid);
 
       const target = document.createElement("a-entity");
       target.setAttribute("mindar-image-target", `targetIndex: ${index}`);
@@ -186,18 +193,38 @@
       frame.setAttribute("position", "0 0 0");
       target.appendChild(frame);
 
-      target.addEventListener("targetFound", () => {
-        if (activeVideo && activeVideo !== vid) activeVideo.pause();
+      target.addEventListener("targetFound", async () => {
+        if (activeVideo && activeVideo !== vid) {
+          activeVideo.pause();
+        }
         activeVideo = vid;
-        vid.muted = isMuted;
-        vid.play().catch(() => {
-          vid.muted = true;
-          vid.play().catch(() => {});
-        });
-        statusPill.textContent = `▶ Đang phát AR: ${item.title}`;
+        statusPill.textContent = `⏳ Đang tải video: ${item.title}`;
         if (item.yt) { btnYoutube.href = item.yt; btnYoutube.style.display = "inline-flex"; } else { btnYoutube.style.display = "none"; }
-        btnPlayPause.textContent = "⏸ Tạm dừng";
         hudBottom.style.display = "flex";
+
+        if (vid.readyState < 2) {
+          vid.load();
+        }
+        vid.muted = isMuted;
+        try {
+          await vid.play();
+          statusPill.textContent = `▶ Đang phát AR: ${item.title}`;
+          btnPlayPause.textContent = "⏸ Tạm dừng";
+          btnMute.textContent = vid.muted ? "🔇 Đang tắt tiếng" : "🔊 Đang bật tiếng";
+        } catch (err) {
+          // Mobile autoplay fallback: play muted and update button state honestly
+          vid.muted = true;
+          isMuted = true;
+          btnMute.textContent = "🔇 Nhấn để bật tiếng";
+          try {
+            await vid.play();
+            statusPill.textContent = `▶ Đang phát AR: ${item.title}`;
+            btnPlayPause.textContent = "⏸ Tạm dừng";
+          } catch (err2) {
+            statusPill.textContent = `▶ Nhấn "Tiếp tục" để phát: ${item.title}`;
+            btnPlayPause.textContent = "▶ Tiếp tục";
+          }
+        }
       });
 
       target.addEventListener("targetLost", () => {
@@ -214,6 +241,18 @@
     document.getElementById("startBtn").addEventListener("click", async () => {
       document.getElementById("splash").style.display = "none";
       hudTop.style.display = "flex";
+      // Pre-warm target video if ?id=N was passed in URL
+      if (reqId >= 1 && reqId <= 13) {
+        const targetVid = videoEls[reqId - 1];
+        if (targetVid) {
+          targetVid.muted = true;
+          targetVid.play().then(() => {
+            targetVid.pause();
+            targetVid.currentTime = 0;
+            targetVid.muted = isMuted;
+          }).catch(() => {});
+        }
+      }
       const arSystem = sceneEl.systems["mindar-image-system"];
       if (arSystem) {
         arSystem.start();
