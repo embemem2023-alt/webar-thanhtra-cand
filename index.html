@@ -9,10 +9,13 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Times New Roman', Times, Georgia, serif;
       background: #0d261f;
       color: #fff;
       overflow: hidden;
+    }
+    button, a {
+      font-family: 'Times New Roman', Times, Georgia, serif;
     }
     /* Splash screen - Velvet Emerald & Gold Ceremonial Cover */
     #splash {
@@ -89,7 +92,17 @@
     }
     #startBtn:active { transform: scale(0.97); }
     .hint-small {
-      margin-top: 14px; font-size: 11.5px; color: #b7d6ca; max-width: 360px; line-height: 1.45;
+      margin-top: 14px; font-size: 13px; color: #b7d6ca; max-width: 360px; line-height: 1.45;
+    }
+    .credit-tag {
+      margin-top: 10px;
+      padding-top: 10px;
+      width: 100%;
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #f3d778;
     }
     /* HUD overlay when camera is running */
     #hud-top {
@@ -141,6 +154,9 @@
       <button id="startBtn">▶ BẮT ĐẦU QUÉT ẢNH TRÊN GIẤY</button>
       <div class="hint-small">
         Công an tỉnh Cà Mau (PX05) • Chạy trực tiếp trên trình duyệt, không cần cài ứng dụng.
+      </div>
+      <div class="credit-tag">
+        Thiết kế bởi TAMPX05CM
       </div>
     </div>
   </div>
