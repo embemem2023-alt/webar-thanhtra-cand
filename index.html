@@ -14,37 +14,82 @@
       color: #fff;
       overflow: hidden;
     }
-    /* Splash screen */
+    /* Splash screen - Velvet Emerald & Gold Ceremonial Cover */
     #splash {
       position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(circle at top, #1b4d3e 0%, #0d261f 70%);
+      background:
+        radial-gradient(circle at 50% 25%, rgba(16, 62, 45, 0.55) 0%, rgba(8, 28, 21, 0.88) 72%, rgba(5, 18, 14, 0.96) 100%),
+        url('./assets/bg-cover.jpg') center center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      padding: 18px; text-align: center;
+      overflow-y: auto;
+    }
+    .splash-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px 22px 22px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(14, 49, 36, 0.90) 0%, rgba(9, 31, 23, 0.94) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.72);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 4px rgba(13, 38, 31, 0.85),
+        inset 0 0 0 5px rgba(243, 215, 120, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .cover-showcase {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 230px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid rgba(243, 215, 120, 0.7);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      margin-bottom: 16px;
+      background: #0a241b;
+    }
+    .cover-showcase img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .badge {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: rgba(184,134,11,0.2); border: 1px solid #d4af37;
-      color: #f3d778; font-size: 12px; font-weight: 700; letter-spacing: 0.8px;
-      margin-bottom: 14px; text-transform: uppercase;
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(139, 30, 36, 0.92), rgba(175, 38, 46, 0.92));
+      border: 1px solid #f3d778;
+      color: #fff8e1; font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+      margin-bottom: 12px; text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
     #splash h1 {
-      font-size: 22px; line-height: 1.35; color: #fff8e1;
-      max-width: 420px; margin-bottom: 10px;
+      font-size: 20px; line-height: 1.35;
+      background: linear-gradient(180deg, #fffbe6 0%, #f3d778 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      max-width: 410px; margin-bottom: 10px;
+      font-weight: 800;
     }
     #splash p {
-      font-size: 14px; line-height: 1.55; color: #cfe3dc;
-      max-width: 390px; margin-bottom: 24px;
+      font-size: 13.5px; line-height: 1.55; color: #d8ebe4;
+      max-width: 390px; margin-bottom: 20px;
     }
     #startBtn {
-      background: linear-gradient(135deg, #b8860b, #e2b842);
-      color: #10251e; font-weight: 800; font-size: 15px;
-      border: none; border-radius: 12px; padding: 14px 28px;
-      cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-      transition: transform 0.15s ease;
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(135deg, #b8860b 0%, #f3d778 52%, #c9971c 100%);
+      color: #10251e; font-weight: 800; font-size: 15px; letter-spacing: 0.3px;
+      border: 1px solid #fff3c4; border-radius: 12px; padding: 14px 24px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(243, 215, 120, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     #startBtn:active { transform: scale(0.97); }
     .hint-small {
-      margin-top: 16px; font-size: 12px; color: #9fc2b6; max-width: 340px;
+      margin-top: 14px; font-size: 11.5px; color: #b7d6ca; max-width: 360px; line-height: 1.45;
     }
     /* HUD overlay when camera is running */
     #hud-top {
@@ -84,14 +129,19 @@
 <body>
   <!-- Splash Screen -->
   <div id="splash">
-    <div class="badge">Bài dự thi 60 năm Thanh tra CAND (1967 – 2027)</div>
-    <h1>TRẢI NGHIỆM AR – VIDEO TƯ LIỆU TRÊN TRANG GIẤY</h1>
-    <p id="splash-desc">
-      Nhấn nút bên dưới để bật camera, sau đó hướng điện thoại vào bất kỳ khung ảnh nào trong quyển bài dự thi để xem video tư liệu chạy trực tiếp trên ảnh.
-    </p>
-    <button id="startBtn">▶ BẮT ĐẦU QUÉT ẢNH TRÊN GIẤY</button>
-    <div class="hint-small">
-      Công an tỉnh Cà Mau (PX05) • Chạy trực tiếp trên trình duyệt, không cần cài ứng dụng.
+    <div class="splash-card">
+      <div class="cover-showcase">
+        <img src="./assets/bg-cover.jpg" alt="Hộp trang trí Bài dự thi 60 năm Thanh tra CAND - Công an tỉnh Cà Mau" />
+      </div>
+      <div class="badge">★ Bài dự thi 60 năm Thanh tra CAND (1967 – 2027)</div>
+      <h1>TRẢI NGHIỆM AR – VIDEO TƯ LIỆU TRÊN TRANG GIẤY</h1>
+      <p id="splash-desc">
+        Nhấn nút bên dưới để bật camera, sau đó hướng điện thoại vào bất kỳ khung ảnh nào trong quyển bài dự thi để xem video tư liệu chạy trực tiếp trên ảnh.
+      </p>
+      <button id="startBtn">▶ BẮT ĐẦU QUÉT ẢNH TRÊN GIẤY</button>
+      <div class="hint-small">
+        Công an tỉnh Cà Mau (PX05) • Chạy trực tiếp trên trình duyệt, không cần cài ứng dụng.
+      </div>
     </div>
   </div>
 
