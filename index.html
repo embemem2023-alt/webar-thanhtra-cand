@@ -200,7 +200,11 @@
       { id: 10, title: "Ảnh 10: Lãnh đạo Bộ & Thanh tra Bộ tiếp công dân định kỳ",          src: "./videos/v10.mp4", yt: "https://www.youtube.com/watch?v=6iCtvniNqWE" },
       { id: 11, title: "Ảnh 11: Đoàn Thanh tra Bộ làm việc với UBND tỉnh Sơn La",           src: "./videos/v11.mp4", yt: "https://www.youtube.com/watch?v=2zM0HWlcgtE" },
       { id: 12, title: "Ảnh 12: Đẩy mạnh chuyển đổi số & tiếp công dân trực tuyến",         src: "./videos/v12.mp4", yt: "https://www.youtube.com/watch?v=pGFYOxTrU0w" },
-      { id: 13, title: "Ảnh 13: Hệ thống thông tin & CSDL Thanh tra CAND (X05 – PX05)",     src: "./videos/v13.mp4", yt: "" }
+      { id: 13, title: "Ảnh 13: Hệ thống thông tin & CSDL Thanh tra CAND (X05 – PX05)",     src: "./videos/v13.mp4", yt: "" },
+      { id: 14, title: "Ảnh 14: Hội nghị sơ kết 6 tháng đầu năm 2026 (X05)",                 src: "./videos/v14.mp4", yt: "https://www.youtube.com/watch?v=8k_aZYGT6sk&t=199s" },
+      { id: 15, title: "Ảnh 15: Lãnh đạo Bộ làm việc với Thanh tra Bộ (16/3/2026)",          src: "./videos/v15.mp4", yt: "https://www.youtube.com/watch?v=RbB0g3D8vnQ" },
+      { id: 16, title: "Ảnh 16: Tiếp công dân định kỳ Bộ Công an (11/2026)",                 src: "./videos/v16.mp4", yt: "https://cand.vn/thanh-tra-bo-cong-an-hien-thuc-hoa-muc-tieu-gan-dan-nhat-trong-tiep-cong-dan-post818157.html" },
+      { id: 17, title: "Ảnh 17: Số hóa hồ sơ cập nhật Hệ thống thông tin CAND",              src: "./videos/v17.mp4", yt: "https://cand.vn/kien-tao-nen-thanh-tra-so-mang-tam-chien-luoc-trong-ky-nguyen-moi-post812140.html" }
     ];
 
     const sceneEl = document.getElementById("ar-scene");
@@ -218,7 +222,7 @@
     // Show specific photo hint if opened with ?id=N
     const params = new URLSearchParams(window.location.search);
     const reqId = parseInt(params.get("id") || "0", 10);
-    if (reqId >= 1 && reqId <= 13) {
+    if (reqId >= 1 && reqId <= ITEMS.length) {
       const it = ITEMS[reqId - 1];
       document.getElementById("splash-desc").textContent =
         `Đang mở: ${it.title}. Nhấn nút bên dưới để bật camera và hướng vào khung ảnh trên trang giấy để video chạy nổi trực tiếp.`;
@@ -308,7 +312,7 @@
       document.getElementById("splash").style.display = "none";
       hudTop.style.display = "flex";
       // Pre-warm target video if ?id=N was passed in URL
-      if (reqId >= 1 && reqId <= 13) {
+      if (reqId >= 1 && reqId <= ITEMS.length) {
         const targetVid = videoEls[reqId - 1];
         if (targetVid) {
           targetVid.muted = true;
