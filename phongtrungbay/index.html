@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Phòng Trưng Bày Số 3D 2K — 60 Năm Truyền Thống Thanh Tra CAND (1967 – 2027)</title>
+<style>
+  :root {
+    --emerald-deep: #041918;
+    --emerald-mid: #08302e;
+    --cyan-glow: #3ef2d6;
+    --gold: #ebd082;
+    --gold-deep: #b89442;
+    --glass-bg: rgba(5, 24, 24, 0.78);
+    --glass-border: rgba(235, 208, 130, 0.34);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #031212;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: #eefaf6; user-select: none;
+  }
+  #canvasWrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  /* TOP BAR */
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .brand-card {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 16px; border-radius: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .brand-badge {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe699, #b88b2e 70%, #523a0b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: #1a1204;
+    border: 1.5px solid #fff0b8; box-shadow: 0 0 16px rgba(235,208,130,0.45);
+    flex-shrink: 0;
+  }
+  .brand-title { font-family: "Times New Roman", Times, Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--gold); line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: #a7dfd6; margin-top: 2px; letter-spacing: 0.2px; }
+
+  .top-actions {
+    pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .btn {
+    padding: 8px 13px; border-radius: 10px;
+    background: var(--glass-bg);
+    border: 1px solid rgba(62, 242, 214, 0.34);
+    color: #e6fffb; font-size: 12px; font-weight: 600;
+    cursor: pointer; backdrop-filter: blur(12px);
+    transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .btn:hover { background: rgba(14, 62, 58, 0.92); border-color: var(--cyan-glow); transform: translateY(-1px); }
+  .btn.active { background: linear-gradient(135deg, rgba(35,176,154,0.85), rgba(14,96,92,0.92)); border-color: #88ffea; color: #fff; }
+  .btn.gold { border-color: rgba(235, 208, 130, 0.52); color: #ffefc0; }
+  .btn.gold:hover { background: rgba(130, 96, 26, 0.45); border-color: var(--gold); }
+
+  /* BOTTOM DOCK */
+  .hud-bottom {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 20; max-width: calc(100vw - 24px);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    pointer-events: none;
+  }
+  .dock {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    padding: 8px 12px; border-radius: 16px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+  }
+  .dock-btn {
+    padding: 7px 11px; border-radius: 9px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #d8f5ef; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .dock-btn:hover { background: rgba(62, 242, 214, 0.16); border-color: var(--cyan-glow); color: #fff; }
+  .dock-btn.active {
+    background: linear-gradient(135deg, rgba(212,175,85,0.34), rgba(62,242,214,0.28));
+    border-color: var(--gold); color: #fff7d6;
+  }
+  .hint-bar {
+    font-size: 11px; color: rgba(206, 244, 236, 0.85);
+    background: rgba(3, 18, 18, 0.65); padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(62, 242, 214, 0.2); backdrop-filter: blur(8px);
+  }
+
+  /* HOVER TOOLTIP */
+  #hoverTip {
+    position: fixed; z-index: 30; pointer-events: none; opacity: 0;
+    padding: 8px 13px; border-radius: 10px; max-width: 300px;
+    background: rgba(4, 22, 22, 0.92);
+    border: 1px solid rgba(235, 208, 130, 0.55);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6);
+    transition: opacity 0.14s ease;
+  }
+  #hoverTip .ht-code { font-size: 10px; font-weight: 700; color: var(--cyan-glow); letter-spacing: 0.6px; text-transform: uppercase; }
+  #hoverTip .ht-title { font-size: 12.5px; font-weight: 700; color: #fff6d9; margin-top: 2px; line-height: 1.3; }
+  #hoverTip .ht-sub { font-size: 10.5px; color: #9fd8ce; margin-top: 3px; }
+
+  /* MODAL */
+  #modalOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(2, 12, 12, 0.82); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  #modalOverlay.open { display: flex; }
+  .modal-card {
+    width: min(880px, 100%); max-height: 92vh; overflow-y: auto;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #072221 0%, #041516 100%);
+    border: 1px solid rgba(235, 208, 130, 0.48);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    padding: 22px 24px; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.35);
+    color: #fff; font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { background: rgba(235,208,130,0.25); border-color: var(--gold); }
+  .m-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: rgba(62, 242, 214, 0.14); border: 1px solid rgba(62, 242, 214, 0.45);
+    color: var(--cyan-glow); font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  }
+  .m-title { font-family: "Times New Roman", Times, Georgia, serif; font-size: 22px; font-weight: 700; color: #ffefc2; margin: 10px 0 6px; line-height: 1.3; padding-right: 36px; }
+  .m-meta { font-size: 12px; color: #9ed7cd; margin-bottom: 14px; }
+  .m-media {
+    width: 100%; border-radius: 14px; overflow: hidden;
+    background: #020c0c; border: 1px solid rgba(235, 208, 130, 0.28);
+    margin-bottom: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .m-media img, .m-media video { width: 100%; max-height: 440px; object-fit: contain; display: block; }
+  .m-desc { font-size: 14px; line-height: 1.65; color: #e2f5f0; }
+  .m-footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .m-link {
+    padding: 9px 15px; border-radius: 10px; text-decoration: none;
+    background: linear-gradient(135deg, #c9a145, #9a7422); color: #120c02;
+    font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .m-link:hover { filter: brightness(1.1); }
+
+  /* LOADING OVERLAY */
+  #loader {
+    position: fixed; inset: 0; z-index: 80;
+    background-color: #08342a;
+    background-image:
+      linear-gradient(180deg, rgba(4,18,15,0.12) 0%, rgba(4,18,15,0.16) 65%, rgba(3,14,12,0.82) 100%),
+      url('./assets/bg-landscape.jpg');
+    background-position: center center;
+    background-size: cover, contain;
+    background-repeat: no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px;
+    padding-bottom: 34px;
+    transition: opacity 0.55s ease;
+  }
+  @media (orientation: portrait) {
+    #loader {
+      background-image:
+        linear-gradient(180deg, rgba(4,18,15,0.12) 0%, rgba(4,18,15,0.16) 65%, rgba(3,14,12,0.82) 100%),
+        url('./assets/bg-portrait.jpg');
+    }
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 3px solid rgba(62, 242, 214, 0.2);
+    border-top-color: var(--gold); border-right-color: var(--cyan-glow);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { font-family: "Times New Roman", Times, serif; font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 0.5px; text-shadow: 0 2px 10px #000; }
+  .loader-sub { font-size: 12px; color: #d0f4ec; text-shadow: 0 2px 8px #000; }
+
+  /* AUTO-TOUR NARRATION HUD */
+  #tourHud {
+    pointer-events: auto; display: none; align-items: center; gap: 12px;
+    padding: 9px 14px; border-radius: 14px; max-width: min(700px, calc(100vw - 24px));
+    background: linear-gradient(135deg, rgba(6, 30, 28, 0.92), rgba(4, 18, 19, 0.94));
+    border: 1px solid rgba(235, 208, 130, 0.55); backdrop-filter: blur(16px);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.58);
+  }
+  #tourHud.show { display: flex; }
+  .tour-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; flex-shrink: 0; }
+  .tour-eq span { width: 3px; border-radius: 2px; background: var(--gold); animation: eqPulse 0.9s ease-in-out infinite alternate; }
+  .tour-eq span:nth-child(2) { animation-delay: 0.2s; }
+  .tour-eq span:nth-child(3) { animation-delay: 0.45s; }
+  .tour-eq span:nth-child(4) { animation-delay: 0.15s; }
+  .tour-eq.paused span { animation: none; height: 4px !important; opacity: 0.45; }
+  @keyframes eqPulse { from { height: 4px; } to { height: 15px; } }
+  .tour-info { flex: 1; min-width: 0; }
+  .tour-meta { font-size: 10.5px; font-weight: 700; color: var(--cyan-glow); letter-spacing: 0.5px; text-transform: uppercase; }
+  .tour-title { font-family: "Times New Roman", Times, Georgia, serif; font-size: 15px; font-weight: 700; color: #ffefc2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .tour-sub { font-size: 11.5px; color: #c7f2ea; margin-top: 3px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tour-progress-wrap { width: 100%; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.14); margin-top: 5px; overflow: hidden; }
+  .tour-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--cyan-glow)); transition: width 0.12s linear; }
+  .tour-nav { display: flex; gap: 5px; flex-shrink: 0; }
+  .tour-nav button { padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(235, 208, 130, 0.42); background: rgba(255,255,255,0.06); color: #ffefc2; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .tour-nav button:hover { background: rgba(235, 208, 130, 0.22); }
+  .m-link.secondary { background: rgba(62, 242, 214, 0.14); border: 1px solid rgba(62, 242, 214, 0.5); color: #d8fff8; cursor: pointer; }
+  .m-link.ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(235, 208, 130, 0.4); color: #ffefc2; cursor: pointer; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; top: 72px; right: 18px; z-index: 60;
+    padding: 10px 16px; border-radius: 10px;
+    background: rgba(6, 36, 34, 0.94); border: 1px solid var(--cyan-glow);
+    color: #eafffb; font-size: 12.5px; font-weight: 600;
+    opacity: 0; transform: translateY(-8px); transition: all 0.25s ease; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  
+  /* INTERACTIVE DIRECTORY & SEARCH DRAWER */
+  #dirDrawer {
+    position: fixed; top: 72px; right: 16px; bottom: 92px; width: min(390px, calc(100vw - 32px));
+    z-index: 42; display: flex; flex-direction: column;
+    border-radius: 18px;
+    background: linear-gradient(165deg, rgba(6, 28, 27, 0.96) 0%, rgba(4, 17, 18, 0.97) 100%);
+    border: 1px solid rgba(235, 208, 130, 0.52);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72);
+    transform: translateX(calc(100% + 28px));
+    opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    overflow: hidden;
+  }
+  #dirDrawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .dir-head {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(235, 208, 130, 0.24);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .dir-head h3 {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 16px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px;
+  }
+  .dir-close {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.3);
+    color: #fff; font-size: 16px; cursor: pointer;
+  }
+  .dir-search-box { padding: 10px 14px 8px; }
+  #dirSearch {
+    width: 100%; padding: 9px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(62,242,214,0.35);
+    color: #fff; font-size: 13px; outline: none;
+  }
+  #dirSearch:focus { border-color: var(--gold); background: rgba(255,255,255,0.11); }
+  .dir-tabs {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .dir-tab {
+    padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: #cdebe5; cursor: pointer;
+  }
+  .dir-tab.active {
+    background: linear-gradient(135deg, rgba(212,175,85,0.35), rgba(62,242,214,0.25));
+    border-color: var(--gold); color: #fff8dc;
+  }
+  .dir-list { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .dir-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 11px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer; transition: all 0.18s ease; text-align: left;
+  }
+  .dir-item:hover { background: rgba(62,242,214,0.12); border-color: rgba(235,208,130,0.55); transform: translateX(-2px); }
+  .dir-thumb {
+    width: 44px; height: 54px; border-radius: 7px; object-fit: cover; flex-shrink: 0;
+    background: #082422; border: 1px solid rgba(235,208,130,0.4);
+  }
+  .dir-thumb.land { width: 56px; height: 42px; }
+  .dir-meta { min-width: 0; flex: 1; }
+  .dir-code { font-size: 10px; font-weight: 700; color: var(--cyan-glow); letter-spacing: 0.4px; }
+  .dir-name { font-family: "Times New Roman", Times, Georgia, serif; font-size: 13.5px; font-weight: 700; color: #ffefc2; line-height: 1.25; margin-top: 2px; }
+  .dir-sub { font-size: 11px; color: #9fd8ce; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .dir-count { padding: 7px 14px; font-size: 11px; color: #9ad4c9; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; }
+
+  /* CEREMONY / TABLE INSIDE MODAL */
+  .m-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .m-table th, .m-table td { padding: 9px 10px; border: 1px solid rgba(235,208,130,0.28); text-align: left; vertical-align: top; }
+  .m-table th { background: rgba(139, 30, 36, 0.55); color: #ffefc2; font-family: "Times New Roman", Times, serif; }
+  .m-table td { background: rgba(255,255,255,0.03); color: #e2f5f0; }
+
+
+  /* RICH LEADER & HISTORY DETAIL CARD INSIDE MODAL */
+  .leader-grid {
+    display: grid; grid-template-columns: 245px 1fr; gap: 20px; align-items: start; width: 100%;
+  }
+  .leader-portrait-box {
+    border-radius: 14px; overflow: hidden; background: #041817;
+    border: 2px solid rgba(235, 208, 130, 0.72);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  .leader-portrait-box img { width: 100%; height: auto; max-height: 360px; object-fit: cover; display: block; }
+  .leader-fields { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .leader-fields th, .leader-fields td {
+    padding: 8px 11px; border: 1px solid rgba(235, 208, 130, 0.24); text-align: left; vertical-align: top; line-height: 1.5;
+  }
+  .leader-fields th {
+    width: 155px; background: rgba(139, 30, 36, 0.42); color: #ffefc2;
+    font-family: "Times New Roman", Times, serif; font-weight: 700;
+  }
+  .leader-fields td { background: rgba(255,255,255,0.03); color: #e8f8f4; }
+  .theme-box {
+    margin-bottom: 12px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(62, 242, 214, 0.08); border-left: 3px solid var(--gold);
+    font-size: 13px; color: #ccf2ea; line-height: 1.55;
+  }
+  .theme-box strong { color: #ffefc2; font-family: "Times New Roman", Times, serif; font-size: 14px; display: block; margin-bottom: 3px; }
+
+  /* FULL 6-PART WORD DOSSIER MODAL */
+  #dossierOverlay {
+    position: fixed; inset: 0; z-index: 55;
+    background: rgba(2, 12, 12, 0.88); backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #dossierOverlay.open { display: flex; }
+  .dossier-card {
+    width: min(1080px, 100%); height: min(90vh, 840px);
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(165deg, #072221 0%, #041516 100%);
+    border: 1.5px solid rgba(235, 208, 130, 0.58);
+    box-shadow: 0 28px 72px rgba(0,0,0,0.8);
+    position: relative;
+  }
+  .dossier-head {
+    padding: 16px 22px 12px; border-bottom: 1px solid rgba(235,208,130,0.28);
+    background: linear-gradient(90deg, rgba(110,20,26,0.55), rgba(8,42,40,0.65));
+  }
+  .dossier-head h2 {
+    font-family: "Times New Roman", Times, Georgia, serif; font-size: 20px; font-weight: 700;
+    color: #ffefc2; padding-right: 40px; line-height: 1.3;
+  }
+  .dossier-head p { font-size: 12px; color: #9ee3d7; margin-top: 3px; }
+  .dossier-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px;
+    background: rgba(3, 18, 18, 0.72); border-bottom: 1px solid rgba(235,208,130,0.2);
+  }
+  .dos-tab {
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    font-family: "Times New Roman", Times, serif;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+    color: #cdebe5; cursor: pointer; transition: all 0.18s;
+  }
+  .dos-tab:hover { border-color: var(--gold); color: #fff; }
+  .dos-tab.active {
+    background: linear-gradient(135deg, rgba(168,36,44,0.85), rgba(145,108,30,0.75));
+    border-color: var(--gold); color: #fff9df;
+  }
+  .dossier-body {
+    flex: 1; overflow-y: auto; padding: 18px 22px 24px;
+    font-size: 14px; line-height: 1.65; color: #e6f6f2;
+  }
+  .dos-h3 {
+    font-family: "Times New Roman", Times, serif; font-size: 18px; color: var(--gold);
+    margin: 16px 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(235,208,130,0.3);
+  }
+  .dos-h3:first-child { margin-top: 0; }
+  .dos-p { margin-bottom: 10px; text-align: justify; }
+  .dos-row-click { cursor: pointer; transition: background 0.15s; }
+  .dos-row-click:hover td { background: rgba(62, 242, 214, 0.14) !important; color: #fff !important; }
+  .dos-cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; margin: 10px 0 18px;
+  }
+  .dos-card {
+    display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(235,208,130,0.28);
+    cursor: pointer; transition: transform 0.16s, border-color 0.16s;
+  }
+  .dos-card:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(62,242,214,0.08); }
+  .dos-card img { width: 100%; height: 220px; object-fit: cover; object-position: top center; background: #041817; }
+  .dos-card.land img { height: 155px; object-position: center; }
+  .dos-card-b { padding: 10px 12px; }
+  .dos-card-code { font-size: 10.5px; font-weight: 700; color: var(--cyan-glow); }
+  .dos-card-name { font-family: "Times New Roman", Times, serif; font-size: 14.5px; font-weight: 700; color: #ffefc2; margin: 3px 0; line-height: 1.3; }
+  .dos-card-sub { font-size: 12px; color: #bce6de; line-height: 1.4; }
+
+  /* ===================================================================
+     WORLD-CLASS STUDIO OVERHAUL — LUXURY SPATIAL GLASS UI & CINEMA MODE
+     =================================================================== */
+  .hud-top {
+    top: 12px; left: 16px; right: 16px;
+    gap: 10px; align-items: center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .brand-card {
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(4, 18, 18, 0.72);
+    border: 1px solid rgba(235, 208, 130, 0.38);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .brand-badge {
+    width: 34px; height: 34px; font-size: 12px;
+    box-shadow: 0 0 18px rgba(235,208,130,0.55);
+  }
+  .brand-title { font-size: 14px; letter-spacing: 0.6px; white-space: nowrap; }
+  .brand-sub { font-size: 10.5px; color: #9ce0d5; opacity: 0.9; white-space: nowrap; }
+
+  .top-actions {
+    flex-wrap: nowrap; gap: 6px;
+    padding: 5px 7px; border-radius: 999px;
+    background: rgba(4, 18, 18, 0.72);
+    border: 1px solid rgba(235, 208, 130, 0.30);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.42);
+  }
+  .btn {
+    padding: 6px 11px; border-radius: 999px; font-size: 11.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: none; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(62, 242, 214, 0.16); border-color: rgba(62, 242, 214, 0.55); transform: translateY(-1px); }
+  .btn.gold { background: rgba(235, 208, 130, 0.10); border-color: rgba(235, 208, 130, 0.42); color: #fff1c2; }
+  .btn.gold:hover { background: rgba(235, 208, 130, 0.24); border-color: var(--gold); }
+  .btn.icon-only { padding: 6px 9px; }
+
+  /* Sleek Single-Row VisionOS Floating Bottom Dock */
+  .hud-bottom {
+    bottom: 14px; gap: 6px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .dock {
+    flex-wrap: nowrap; gap: 4px; padding: 6px 8px; border-radius: 999px;
+    background: rgba(4, 18, 18, 0.76);
+    border: 1px solid rgba(235, 208, 130, 0.38);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.09);
+  }
+  .dock-btn {
+    padding: 6px 12px; border-radius: 999px; font-size: 11.5px;
+    border: 1px solid transparent; background: transparent;
+    color: #cdebe5; white-space: nowrap;
+  }
+  .dock-btn:hover { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(235,208,130,0.3); }
+  .dock-btn.active {
+    background: linear-gradient(135deg, rgba(212,175,85,0.38), rgba(62,242,214,0.22));
+    border-color: rgba(235, 208, 130, 0.85); color: #fff8dc;
+    box-shadow: 0 0 14px rgba(235,208,130,0.24);
+  }
+  .hint-bar {
+    font-size: 10.5px; padding: 3px 12px;
+    background: rgba(3, 15, 15, 0.55); border-color: rgba(235, 208, 130, 0.16);
+    color: rgba(214, 245, 239, 0.82);
+  }
+
+  /* 360° STUDIO COMPASS RADAR (BOTTOM-RIGHT) */
+  #compassWrap {
+    position: fixed; right: 18px; bottom: 18px; z-index: 22;
+    width: 106px; height: 106px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(8, 36, 35, 0.82) 0%, rgba(3, 15, 15, 0.88) 100%);
+    border: 1px solid rgba(235, 208, 130, 0.45);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55), inset 0 0 18px rgba(62,242,214,0.08);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #compassCanvas { width: 96px; height: 96px; cursor: pointer; display: block; }
+  .compass-lbl {
+    position: absolute; font-family: "Times New Roman", serif; font-size: 9.5px;
+    font-weight: 700; color: #ffefc2; pointer-events: none; text-shadow: 0 1px 4px #000;
+  }
+  .compass-lbl.n { top: 4px; left: 50%; transform: translateX(-50%); }
+  .compass-lbl.e { right: 6px; top: 50%; transform: translateY(-50%); }
+  .compass-lbl.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+  .compass-lbl.w { left: 6px; top: 50%; transform: translateY(-50%); }
+
+  /* CINEMA / IMMERSION MODE (HIDE ALL CHROME) */
+  body.cinema-mode .hud-top { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+  body.cinema-mode .hud-bottom { opacity: 0; transform: translateY(20px); pointer-events: none; }
+  body.cinema-mode #compassWrap { opacity: 0; transform: scale(0.85); pointer-events: none; }
+  #cinemaExitBtn {
+    position: fixed; top: 14px; right: 16px; z-index: 35;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(4, 18, 18, 0.78); border: 1px solid rgba(235,208,130,0.55);
+    color: #ffefc2; font-size: 12px; font-weight: 700; cursor: pointer;
+    backdrop-filter: blur(12px); display: none;
+  }
+  body.cinema-mode #cinemaExitBtn { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* SUBTLE STUDIO VIGNETTE FOR CINEMATIC DEPTH */
+  #vignetteOverlay {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 62%, rgba(2, 10, 10, 0.42) 100%);
+  }
+
+  /* LUXURY MODAL ENHANCEMENTS */
+  .modal-card {
+    background: linear-gradient(160deg, rgba(8, 34, 33, 0.96) 0%, rgba(4, 17, 18, 0.98) 100%);
+    border: 1px solid rgba(235, 208, 130, 0.55);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+  @media (max-width: 1120px) {
+    .brand-sub { display: none; }
+    .dock { flex-wrap: wrap; border-radius: 16px; }
+    .top-actions { flex-wrap: wrap; border-radius: 14px; }
+    #compassWrap { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .leader-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .brand-sub { display: none; }
+    .brand-title { font-size: 12.5px; }
+    .btn { padding: 7px 10px; font-size: 11px; }
+    .dock-btn { padding: 6px 8px; font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div class="loader-text">ĐANG KHỞI TẠO PHÒNG TRƯNG BÀY SỐ 3D 2K PBR...</div>
+  <div class="loader-sub">Tải 04 Mảng không gian bảo tàng • 43 Lãnh đạo (1967–2026) • 28 Ảnh Lịch sử • 17 Video WebAR 60 Năm</div>
+</div>
+
+<div id="canvasWrap"></div>
+<div id="vignetteOverlay"></div>
+<button id="cinemaExitBtn" title="Hiện lại giao diện (Phím H)">👁 Hiện giao diện</button>
+<div id="compassWrap" title="La bàn 360° — Nhấp vào cung I, II, III, IV để bay tới">
+  <canvas id="compassCanvas" width="192" height="192"></canvas>
+  <span class="compass-lbl n">I</span>
+  <span class="compass-lbl e">II</span>
+  <span class="compass-lbl s">III</span>
+  <span class="compass-lbl w">IV</span>
+</div>
+
+<div class="hud-top">
+  <div class="brand-card">
+    <div class="brand-badge">60</div>
+    <div>
+      <div class="brand-title">60 NĂM THANH TRA CAND (1967 – 2027)</div>
+      <div class="brand-sub">Trần Nguyễn Đức Tâm (PX05 Cà Mau) • 92 Tư Liệu • TAMPX05CM</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn gold" id="btnDossier" title="Đọc toàn văn Hồ sơ 6 Phần (1967–2026)">📖 Hồ sơ 6 Phần</button>
+    <button class="btn gold" id="btnDir" title="Tra cứu nhanh 93 tư liệu (Phím F)">🔍 Tra cứu</button>
+    <button class="btn" id="btnTour" title="Tham quan tự động kèm thuyết minh (Phím Space)">▶ Tham quan</button>
+    <button class="btn icon-only" id="btnAudio" title="Bật/Tắt thuyết minh">🔊</button>
+    <a class="btn" href="https://embemem2023-alt.github.io/webar-thanhtra-cand/" target="_blank" rel="noopener" style="text-decoration:none;" title="Mở trải nghiệm WebAR 17 ảnh">📱 WebAR</a>
+    <button class="btn active" id="btnQuality" title="Chất lượng đồ họa">✦ 2K</button>
+    <button class="btn icon-only gold" id="btnShot" title="Chụp ảnh 2K (2560×1440)">📷</button>
+    <button class="btn icon-only" id="btnLightMood" title="Chuyển chế độ ánh sáng (Hoàng kim / Sáng hội trường)">◐</button>
+    <button class="btn icon-only" id="btnCinema" title="Chế độ Chiếu toàn cảnh không giao diện (Phím H)">👁</button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div id="tourHud">
+    <div class="tour-eq" id="tourEq"><span></span><span></span><span></span><span></span></div>
+    <div class="tour-info">
+      <div class="tour-meta" id="tourMeta">TRẠM 1 • ĐANG PHÁT THUYẾT MINH</div>
+      <div class="tour-title" id="tourTitle">Toàn cảnh Phòng Trưng Bày Số 3D • 60 Năm Thanh tra CAND</div>
+      <div class="tour-sub" id="tourSub">Kính chào quý vị đại biểu và Ban Giám khảo đến với Phòng Trưng Bày Số 3D...</div>
+      <div class="tour-progress-wrap"><div class="tour-progress-bar" id="tourProgressBar"></div></div>
+    </div>
+    <div class="tour-nav">
+      <button id="btnTourPrev" title="Trạm trước">⏮</button>
+      <button id="btnTourNext" title="Trạm tiếp theo">⏭</button>
+    </div>
+  </div>
+  <div class="dock" id="viewDock">
+    <button class="dock-btn active" data-view="overview">Toàn cảnh</button>
+    <button class="dock-btn" data-view="center">Đài 60 Năm</button>
+    <button class="dock-btn" data-view="mang1">I. Khánh tiết</button>
+    <button class="dock-btn" data-view="mang2">II. 43 Lãnh đạo</button>
+    <button class="dock-btn" data-view="mang3">III. 28 Lịch sử</button>
+    <button class="dock-btn" data-view="mang4">IV. 17 Video</button>
+  </div>
+  <div class="hint-bar">Kéo xoay 360° • Cuộn thu phóng • Phím 1–4 chuyển Mảng • Phím H chế độ Toàn cảnh • Nhấp khung ảnh xem chi tiết</div>
+</div>
+
+
+<div id="dirDrawer">
+  <div class="dir-head">
+    <h3>DANH MỤC TRƯNG BÀY (1967 – 2027)</h3>
+    <button class="dir-close" id="dirClose">&times;</button>
+  </div>
+  <div class="dir-search-box">
+    <input type="text" id="dirSearch" placeholder="Tìm tên lãnh đạo, năm, huân chương, sự kiện..." />
+  </div>
+  <div class="dir-tabs" id="dirTabs">
+    <button class="dir-tab active" data-filter="all">Tất cả</button>
+    <button class="dir-tab" data-filter="chief">10 Chánh TT</button>
+    <button class="dir-tab" data-filter="deputy">33 Phó Chánh TT</button>
+    <button class="dir-tab" data-filter="incumbent">Đương nhiệm (7)</button>
+    <button class="dir-tab" data-filter="history">28 Ảnh Lịch sử</button>
+    <button class="dir-tab" data-filter="photo">17 Video 60 Năm</button>
+    <button class="dir-tab" data-filter="ceremony">Khánh tiết</button>
+  </div>
+  <div class="dir-list" id="dirList"></div>
+  <div class="dir-count" id="dirCount"></div>
+</div>
+
+<div id="hoverTip">
+  <div class="ht-code" id="htCode"></div>
+  <div class="ht-title" id="htTitle"></div>
+  <div class="ht-sub">Nhấp để xem chi tiết & tư liệu gốc</div>
+</div>
+
+<div id="modalOverlay">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="m-badge" id="mBadge"></div>
+    <h2 class="m-title" id="mTitle"></h2>
+    <div class="m-meta" id="mMeta"></div>
+    <div class="m-media" id="mMedia"></div>
+    <p class="m-desc" id="mDesc"></p>
+    <div class="m-footer" id="mFooter"></div>
+  </div>
+</div>
+
+
+<div id="dossierOverlay">
+  <div class="dossier-card">
+    <button class="modal-close" id="dossierClose">&times;</button>
+    <div class="dossier-head">
+      <h2>HỒ SƠ TƯ LIỆU TRƯNG BÀY TRUYỀN THỐNG THANH TRA BỘ CÔNG AN (1967 – 2026)</h2>
+      <p>Toàn văn 06 Phần khoa học: 43 Lãnh đạo qua các thời kỳ • Huân chương Hồ Chí Minh • 28 Ảnh Lịch sử (4 Chuyên đề) • Quy cách trưng bày • Thiết kế bởi TAMPX05CM</p>
+    </div>
+    <div class="dossier-tabs" id="dossierTabs">
+      <button class="dos-tab active" data-part="1">Phần I: Lịch sử & Phần thưởng</button>
+      <button class="dos-tab" data-part="2">Phần II: Bảng 43 Lãnh đạo</button>
+      <button class="dos-tab" data-part="3">Phần III: 10 Chánh Thanh tra</button>
+      <button class="dos-tab" data-part="4">Phần IV: 33 Phó Chánh TT</button>
+      <button class="dos-tab" data-part="5">Phần V: 28 Ảnh Lịch sử</button>
+      <button class="dos-tab" data-part="6">Phần VI: Sơ đồ & Quy cách</button>
+    </div>
+    <div class="dossier-body" id="dossierBody"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<audio id="bgAudio" src="./assets/tom_tat_tac_pham.mp3" preload="metadata"></audio>
+
+<script src="./lib/three.min.js"></script>
+<script src="./assets/exhibits_data.js"></script>
+<script src="./assets/archive_data.js"></script>
+<script src="./assets/tour_audio_manifest.js"></script>
+<script>
+// =====================================================================
+// VERIFIED EXHIBITS & 06 REALISTIC 3D ARTIFACTS DATA
+// =====================================================================
+const ARTIFACTS_3D = [
+  { key: "art1", type: "artifact", code: "HV-01", wing: "Hiện vật 3D • Gian Truyền thống",
+    title: "Sổ Vàng Truyền Thống Thanh Tra CAND (28/5/1967)", period: "28/5/1967 – 28/5/2027",
+    unit: "Ban Thanh tra Bộ Công an (Thông tư 22/2025/TT-BCA)",
+    desc: "Sổ Vàng Truyền Thống bìa nhung đỏ thẫm nẹp góc đồng vàng, trang giấy ngà ghi dấu sự kiện thành lập Ban Thanh tra Bộ Công an ngày 28/5/1967 dưới sự chỉ đạo trực tiếp của Cố Bộ trưởng Trần Quốc Hoàn.",
+    imgId: "1" },
+  { key: "art2", type: "artifact", code: "HV-02", wing: "Hiện vật 3D • Đỉnh Cao Vinh Dự 2025",
+    title: "Huy Hiệu & Bằng Danh Hiệu “Đơn Vị Anh Hùng LLVTND” (2025)", period: "Năm 2025",
+    unit: "Tập thể Thanh tra Bộ Công an (X05)",
+    desc: "Huy hiệu Ngôi sao vàng 5 cánh dập nổi trên dải băng đỏ viền vàng đặt trong hộp nhung đỏ cùng Bằng Danh hiệu khung gỗ sơn son thếp vàng – phần thưởng cao quý nhất của Đảng, Nhà nước tặng Tập thể Thanh tra Bộ Công an.",
+    imgId: "6" },
+  { key: "art3", type: "artifact", code: "HV-03", wing: "Hiện vật 3D • Kiến Trúc Pháp Lý Mới",
+    title: "Bộ Pháp Điển Luật Thanh Tra 84/2025/QH15 & NĐ 273/2025/NĐ-CP", period: "2025 – 2026",
+    unit: "Quốc hội • Chính phủ • Bộ Chính trị",
+    desc: "Bộ 03 văn kiện pháp lý trụ cột gồm Luật Thanh tra số 84/2025/QH15, Nghị định số 273/2025/NĐ-CP (hiệu lực 20/10/2025) và Nghị quyết số 32-NQ/TW (06/11/2026) đặt cạnh Cán cân Công lý bằng đồng vàng.",
+    imgId: "9" },
+  { key: "art4", type: "artifact", code: "HV-04", wing: "Hiện vật 3D • Chuyển Đổi Số PX05 Cà Mau",
+    title: "Tủ Máy Chủ & Quả Cầu Dữ Liệu CSDL Thanh Tra CAND (STT 53)", period: "2024 – 2026",
+    unit: "Thanh tra Bộ Công an (X05) • Triển khai tại PX05 Cà Mau",
+    desc: "Mô hình tủ máy chủ dữ liệu chuyên ngành STT 53: Thanh tra Bộ Công an (X05) tiên phong thực hiện Nghị quyết 57-NQ/TW (Kế hoạch 149/KH-X05-P1 ngày 06/12/2024 đi trước 16 ngày); triển khai thực tiễn tại PX05 Công an tỉnh Cà Mau giữ kỷ luật 03–05 ngày, làm sạch 100% với 100% hồ sơ.",
+    imgId: "13", video: "../videos/v13.mp4" },
+  { key: "art5", type: "artifact", code: "HV-05", wing: "Hiện vật 3D • Sáng Kiến Ứng Dụng",
+    title: "Tác Phẩm Bìa Cứng & Sổ Tay Nghiệp Vụ “Thanh Tra Số Xanh” A6", period: "2026 – 2027",
+    unit: "Công an tỉnh Cà Mau (PX05)",
+    desc: "Trưng bày sát thực tế 100% với đúng bìa cứng Công nghệ xanh 300 DPI của tác phẩm dự thi 105 trang đặt cạnh cuốn Sổ tay nghiệp vụ bỏ túi A6 hai mặt chuẩn hóa quy trình 5 bước Thanh tra số xanh.",
+    imgId: "a6_front" },
+  { key: "art6", type: "artifact", code: "HV-06", wing: "Hiện vật 3D • Tương Tác Đa Phương Tiện",
+    title: "Trụ Kiosk Cảm Ứng Phát Video Thực Tế CSDL PX05 Cà Mau", period: "2026",
+    unit: "Phòng Thanh tra Công an tỉnh Cà Mau",
+    desc: "Trụ Kiosk tương tác thông minh trình chiếu trực tiếp các phân cảnh vận hành thực tế Hệ thống thông tin & Cơ sở dữ liệu công tác thanh tra CAND tại Công an tỉnh Cà Mau ngay trên màn hình 3D; nhấp vào để xem đầy đủ phim tư liệu có âm thanh.",
+    imgId: "13", video: "../videos/v13.mp4" }
+];
+
+const WEBAR_BASE = "https://embemem2023-alt.github.io/webar-thanhtra-cand/?id=";
+const PHOTO_EXHIBITS = [
+  { key: "p1", type: "photo", id: 1, wingIdx: 0, page: "Trang 12", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 1: Triển lãm “Đồng chí Trần Quốc Hoàn – Cuộc đời và sự nghiệp”",
+    desc: "Cố Bộ trưởng Bộ Công an Trần Quốc Hoàn – người đặt nền móng lý luận và ký Quyết định số 295/QĐ-BCA ngày 28/5/1967 thành lập Ban Thanh tra Bộ Công an (Nguồn: Báo Điện tử Chính phủ).", video: "../videos/v01.mp4", yt: "https://www.youtube.com/watch?v=KSyjSzLtlL0" },
+  { key: "p2", type: "photo", id: 2, wingIdx: 0, page: "Trang 18", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 2: Lãnh đạo Bộ Công an làm việc với Thanh tra Bộ Công an",
+    desc: "Đảng ủy Công an Trung ương và Lãnh đạo Bộ Công an chỉ đạo công tác thanh tra chuyển mạnh sang “trách nhiệm công vụ phục vụ”, đẩy mạnh chuyển đổi số (Nguồn: Cổng TTĐT Bộ Công an).", video: "../videos/v02.mp4", yt: "https://www.youtube.com/watch?v=zWBGzKXb71Y" },
+  { key: "p3", type: "photo", id: 3, wingIdx: 0, page: "Trang 24", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 3: Công bố Quyết định kiểm tra tại Công an tỉnh Điện Biên",
+    desc: "Hoạt động công bố và triển khai các cuộc thanh tra, kiểm tra ngày càng bài bản, công khai, minh bạch, bám sát nguyên tắc “06 rõ” và phòng ngừa từ sớm, từ xa (Nguồn: Báo Thanh tra).", video: "../videos/v03.mp4", yt: "https://www.youtube.com/watch?v=uudd-WxWmns" },
+  { key: "p4", type: "photo", id: 4, wingIdx: 0, page: "Trang 29", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 4: Hội nghị tổng kết Thanh tra CAND 2025 – 2026 tại TP. Hồ Chí Minh",
+    desc: "Hội nghị tổng kết công tác Thanh tra CAND năm 2025, triển khai nhiệm vụ năm 2026 đánh dấu bước chuyển mạnh mẽ về bộ máy tinh gọn, hiệu lực, hiệu quả (Nguồn: Báo Thanh tra).", video: "../videos/v04.mp4", yt: "https://www.youtube.com/watch?v=2U5a-YGnDic" },
+  { key: "p5", type: "photo", id: 5, wingIdx: 0, page: "Trang 34", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 5: Thanh tra Bộ Công an đón nhận Huân chương Bảo vệ Tổ quốc hạng Nhì",
+    desc: "Phần thưởng cao quý của Đảng, Nhà nước ghi nhận những đóng góp đặc biệt xuất sắc của lực lượng Thanh tra CAND trong sự nghiệp bảo vệ an ninh quốc gia (Nguồn: Cổng TTĐT Bộ Công an).", video: "../videos/v05.mp4", yt: "https://www.youtube.com/watch?v=uEeNVqi7p5o" },
+  { key: "p6", type: "photo", id: 6, wingIdx: 0, page: "Trang 34", wing: "Gian I • Đỉnh cao vinh dự 2025", title: "Ảnh 6: Lễ mừng công Danh hiệu Đơn vị Anh hùng LLVTND (29/12/2025)",
+    desc: "Đỉnh cao vinh dự 60 năm: Tập thể Thanh tra Bộ Công an vinh dự được Chủ tịch nước phong tặng danh hiệu “Đơn vị Anh hùng Lực lượng vũ trang nhân dân” (Nguồn: Cổng TTĐT Bộ Công an).", video: "../videos/v06.mp4", yt: "https://www.youtube.com/watch?v=mcye0cp_Oxw" },
+  { key: "p7", type: "photo", id: 7, wingIdx: 0, page: "Trang 37", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 7: Hội nghị tập huấn nghiệp vụ Thanh tra CAND 2026 tại TP. Cần Thơ",
+    desc: "Chú trọng đào tạo, bồi dưỡng nâng cao bản lĩnh chính trị, đạo đức công vụ và trình độ pháp lý – công nghệ cho đội ngũ cán bộ thanh tra “vừa hồng, vừa chuyên” (Nguồn: Báo Thanh tra).", video: "../videos/v07.mp4", yt: "https://www.youtube.com/watch?v=h5WiONCgl58" },
+  { key: "p14", type: "photo", id: 14, wingIdx: 0, page: "Cập nhật 2026", wing: "Gian I • Dấu ấn 2026", title: "Ảnh 14: Hội nghị sơ kết công tác Thanh tra CAND 6 tháng đầu năm 2026 (X05)",
+    desc: "Thanh tra Bộ Công an sơ kết 6 tháng đầu năm 2026, đánh giá toàn diện kết quả triển khai Luật Thanh tra 2025, NĐ 273/2025 và định hướng nhiệm vụ trọng tâm cuối năm.", video: "../videos/v14.mp4", yt: "https://www.youtube.com/watch?v=8k_aZYGT6sk&t=199s" },
+  { key: "p8", type: "photo", id: 8, wingIdx: 1, page: "Trang 50", wing: "Gian II • Tư tưởng & Pháp lý", title: "Ảnh 8: Chủ tịch Hồ Chí Minh tại Hội nghị Thanh tra toàn miền Bắc (19/4/1957)",
+    desc: "Huấn thị bất hủ của Chủ tịch Hồ Chí Minh: “Thanh tra là tai mắt của trên, là bạn của dưới. Cán bộ Thanh tra như cái gương cho người ta soi mặt” (Nguồn: Ảnh tư liệu / Báo Thanh tra).", video: "../videos/v08.mp4", yt: "https://www.youtube.com/watch?v=R75k5j0-29w" },
+  { key: "p9", type: "photo", id: 9, wingIdx: 1, page: "Trang 55", wing: "Gian II • Tư tưởng & Pháp lý", title: "Ảnh 9: Triển khai Luật Thanh tra 84/2025/QH15 & NĐ 273/2025/NĐ-CP",
+    desc: "Hành lang pháp lý hiện đại gồm Luật Thanh tra số 84/2025/QH15, Nghị định số 273/2025/NĐ-CP (thay thế NĐ 41/2014/NĐ-CP) và Nghị quyết số 32-NQ/TW ngày 06/11/2026.", video: "../videos/v09.mp4", yt: "https://youtu.be/-q_ldJWRll4" },
+  { key: "p10", type: "photo", id: 10, wingIdx: 1, page: "Trang 59", wing: "Gian II • Tư tưởng & Pháp lý", title: "Ảnh 10: Lãnh đạo Bộ Công an & Thanh tra Bộ tiếp công dân định kỳ",
+    desc: "Công tác tiếp công dân, giải quyết khiếu nại, tố cáo ngày càng đi vào thực chất, lắng nghe Nhân dân ngay từ cơ sở, hóa giải dứt điểm đơn thư vượt cấp, kéo dài.", video: "../videos/v10.mp4", yt: "https://www.youtube.com/watch?v=6iCtvniNqWE" },
+  { key: "p11", type: "photo", id: 11, wingIdx: 1, page: "Trang 66", wing: "Gian II • Tư tưởng & Pháp lý", title: "Ảnh 11: Đoàn Thanh tra Bộ làm việc với UBND tỉnh Sơn La",
+    desc: "Phối hợp chặt chẽ giữa Thanh tra Bộ (X05) và các bộ, ngành, địa phương thông báo kết quả thanh tra chuyên ngành, gắn thanh tra với phòng ngừa rủi ro quản lý.", video: "../videos/v11.mp4", yt: "https://www.youtube.com/watch?v=2zM0HWlcgtE" },
+  { key: "p15", type: "photo", id: 15, wingIdx: 1, page: "Cập nhật 2026", wing: "Gian II • Thể chế 2026", title: "Ảnh 15: Lãnh đạo Bộ làm việc với Thanh tra Bộ Công an (16/3/2026)",
+    desc: "Thượng tướng Lê Quốc Hùng, Thứ trưởng Bộ Công an chủ trì buổi làm việc ngày 16/3/2026 chỉ đạo hoàn thiện thể chế, chuyển đổi số và nâng cao chất lượng thanh tra toàn lực lượng.", video: "../videos/v15.mp4", yt: "https://www.youtube.com/watch?v=RbB0g3D8vnQ" },
+  { key: "p16", type: "photo", id: 16, wingIdx: 1, page: "Cập nhật 2026", wing: "Gian II • Vì Nhân dân phục vụ", title: "Ảnh 16: Tiếp công dân định kỳ & trực tuyến Bộ Công an (11/2026)",
+    desc: "Thanh tra Bộ Công an hiện thực hóa mục tiêu gần dân nhất trong tiếp công dân định kỳ, giải quyết kịp thời tâm tư, nguyện vọng chính đáng của Nhân dân.", video: "../videos/v16.mp4", yt: "https://www.youtube.com/watch?v=UwBl9ov8b68&t=276s" },
+  { key: "p12", type: "photo", id: 12, wingIdx: 2, page: "Trang 84", wing: "Gian III • Chuyển đổi số & PX05", title: "Ảnh 12: Đẩy mạnh chuyển đổi số & tiếp công dân trực tuyến Thanh tra CAND",
+    desc: "Thanh tra Bộ Công an ban hành Kế hoạch 149/KH-X05-P1 ngày 06/12/2024 – đi trước Nghị quyết 57-NQ/TW 16 ngày, tiên phong số hóa quy trình nghiệp vụ gắn bảo vệ BMNN.", video: "../videos/v12.mp4", yt: "https://www.youtube.com/watch?v=pGFYOxTrU0w" },
+  { key: "p13", type: "photo", id: 13, wingIdx: 2, page: "Trang 87", wing: "Gian III • Chuyển đổi số & PX05", title: "Ảnh 13: Hệ thống thông tin & CSDL Thanh tra CAND (PX05 Cà Mau)",
+    desc: "Tại Công an tỉnh Cà Mau (PX05), 03 Tổ công tác (QĐ 35/QĐ-PX05) giữ vững kỷ luật cập nhật 03–05 ngày, hoàn thành làm sạch, đồng bộ 100% dữ liệu hồ sơ thuộc diện quản lý (0 hồ sơ tồn đọng).", video: "../videos/v13.mp4" },
+  { key: "p17", type: "photo", id: 17, wingIdx: 2, page: "Cập nhật 2026", wing: "Gian III • Hệ thống thông tin", title: "Ảnh 17: Số hóa hồ sơ cập nhật Hệ thống thông tin Thanh tra CAND",
+    desc: "Kiến tạo nền Thanh tra số mang tầm chiến lược trong kỷ nguyên mới, chuẩn hóa quy trình số hóa hồ sơ và cảnh báo sớm rủi ro xuyên suốt từ Bộ đến cơ sở.", video: "../videos/v17.mp4", yt: "https://www.youtube.com/watch?v=8yzvGuCT4nw&t=240s" }
+];
+
+// =====================================================================
+// ULTRA-PHOTOREALISTIC 2K PBR THREE.JS MUSEUM ENGINE
+// =====================================================================
+const wrap = document.getElementById("canvasWrap");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x031314);
+scene.fog = new THREE.FogExp2(0x041718, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance",
+  preserveDrawingBuffer: true
+});
+let qualityLevel = 2; // 2 = 2K Ultra, 1 = High, 0 = Balanced
+const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 8);
+
+function applyQuality() {
+  const pr = qualityLevel === 2 ? Math.min(window.devicePixelRatio || 1, 2.0)
+           : qualityLevel === 1 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1.0;
+  renderer.setPixelRatio(pr);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.physicallyCorrectLights = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+applyQuality();
+wrap.appendChild(renderer.domElement);
+
+// =====================================================================
+// 1. PROCEDURAL STUDIO / LUXURY MUSEUM HDRI ENVIRONMENT (PMREM)
+// Gives realistic mirror-like reflections on gold, marble & glass!
+// =====================================================================
+function buildMuseumEnvironment() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x051b1c);
+
+  // Warm museum dome skylight ceiling
+  const domeLight = new THREE.Mesh(
+    new THREE.RingGeometry(4, 14, 48),
+    new THREE.MeshBasicMaterial({ color: 0xfff3d4, side: THREE.DoubleSide })
+  );
+  domeLight.position.set(0, 18, 0);
+  domeLight.rotation.x = Math.PI / 2;
+  envScene.add(domeLight);
+
+  // Soft overhead skylight center
+  const centerSky = new THREE.Mesh(
+    new THREE.CircleGeometry(4.2, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfff0cc, side: THREE.DoubleSide })
+  );
+  centerSky.position.set(0, 18.2, 0);
+  centerSky.rotation.x = Math.PI / 2;
+  envScene.add(centerSky);
+
+  // 8 vertical warm museum architectural light strips for crisp speculars on brass & glass
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const strip = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 14),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffe29e : 0xffc864, side: THREE.DoubleSide })
+    );
+    strip.position.set(Math.cos(a) * 20, 6, Math.sin(a) * 20);
+    strip.lookAt(0, 6, 0);
+    envScene.add(strip);
+  }
+
+  // Subtle emerald floor bounce
+  const bounceFloor = new THREE.Mesh(
+    new THREE.CircleGeometry(24, 32),
+    new THREE.MeshBasicMaterial({ color: 0x0a3b38, side: THREE.DoubleSide })
+  );
+  bounceFloor.rotation.x = -Math.PI / 2;
+  bounceFloor.position.y = -4;
+  envScene.add(bounceFloor);
+
+  const envRT = pmrem.fromScene(envScene, 0.03);
+  pmrem.dispose();
+  return envRT.texture;
+}
+scene.environment = buildMuseumEnvironment();
+
+// =====================================================================
+// 2. PHYSICALLY CORRECT MUSEUM LIGHTING RIG
+// =====================================================================
+const hemiLight = new THREE.HemisphereLight(0xdafcf6, 0x0a2b28, 0.85);
+scene.add(hemiLight);
+
+const mainSkyLight = new THREE.DirectionalLight(0xfff1d2, 2.4);
+mainSkyLight.position.set(12, 24, 14);
+mainSkyLight.castShadow = true;
+mainSkyLight.shadow.mapSize.set(2048, 2048);
+mainSkyLight.shadow.camera.near = 2;
+mainSkyLight.shadow.camera.far = 65;
+const d = 22;
+mainSkyLight.shadow.camera.left = -d;
+mainSkyLight.shadow.camera.right = d;
+mainSkyLight.shadow.camera.top = d;
+mainSkyLight.shadow.camera.bottom = -d;
+mainSkyLight.shadow.bias = -0.0004;
+scene.add(mainSkyLight);
+
+const cyanRimLight = new THREE.DirectionalLight(0x4bf7dd, 1.15);
+cyanRimLight.position.set(-16, 14, -14);
+scene.add(cyanRimLight);
+
+const centerSpot = new THREE.SpotLight(0xfff4d6, 26, 32, Math.PI / 4, 0.55, 1.2);
+centerSpot.position.set(0, 14, 0);
+centerSpot.target.position.set(0, 2.2, 0);
+scene.add(centerSpot, centerSpot.target);
+
+const cyanLagoonGlow = new THREE.PointLight(0x36f2d4, 14, 26, 1.4);
+cyanLagoonGlow.position.set(0, 1.4, 0);
+scene.add(cyanLagoonGlow);
+
+// =====================================================================
+// 3. PROCEDURAL 2K PBR TEXTURES (MARBLE, BRUSHED GOLD, VELVET, WATER, LOTUS)
+// =====================================================================
+function makeGlowSpriteTex(r, g, b) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createRadialGradient(128, 128, 2, 128, 128, 128);
+  grad.addColorStop(0, `rgba(${r},${g},${b},0.92)`);
+  grad.addColorStop(0.28, `rgba(${r},${g},${b},0.42)`);
+  grad.addColorStop(0.65, `rgba(${r},${g},${b},0.10)`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const cyanGlowTex = makeGlowSpriteTex(62, 245, 218);
+const goldGlowTex = makeGlowSpriteTex(255, 224, 138);
+
+function makeEmeraldMarbleMaps() {
+  const sz = 1024;
+  const cDiff = document.createElement("canvas"); cDiff.width = sz; cDiff.height = sz;
+  const ctx = cDiff.getContext("2d");
+  const cRough = document.createElement("canvas"); cRough.width = sz; cRough.height = sz;
+  const rCtx = cRough.getContext("2d");
+
+  // Deep Verde Guatemala emerald stone base
+  const bg = ctx.createRadialGradient(sz/2, sz/2, 60, sz/2, sz/2, sz*0.58);
+  bg.addColorStop(0, "#0b3a36");
+  bg.addColorStop(0.55, "#062726");
+  bg.addColorStop(1, "#041a1b");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, sz, sz);
+
+  // Polished marble roughness base (very glossy)
+  rCtx.fillStyle = "#262626"; rCtx.fillRect(0, 0, sz, sz);
+
+  // Organic mineral marbling veins
+  for (let v = 0; v < 42; v++) {
+    const isGold = v % 5 === 0;
+    ctx.strokeStyle = isGold ? "rgba(222,190,108,0.16)" : "rgba(62,215,190,0.09)";
+    ctx.lineWidth = isGold ? (0.8 + Math.random()*1.4) : (1.5 + Math.random()*3.5);
+    rCtx.strokeStyle = isGold ? "#404040" : "#343434";
+    rCtx.lineWidth = ctx.lineWidth + 1;
+
+    let x = Math.random() * sz, y = Math.random() * sz;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    rCtx.beginPath(); rCtx.moveTo(x, y);
+    for (let s = 0; s < 14; s++) {
+      x += (Math.random() - 0.5) * 140;
+      y += (Math.random() - 0.5) * 140;
+      ctx.lineTo(x, y); rCtx.lineTo(x, y);
+    }
+    ctx.stroke(); rCtx.stroke();
+  }
+
+  // Architectural inlaid brass rings & fine radial stone tile seams
+  ctx.strokeStyle = "rgba(232, 202, 122, 0.36)";
+  for (const rad of [140, 260, 385, 480]) {
+    ctx.lineWidth = rad === 260 ? 3.5 : 1.8;
+    ctx.beginPath(); ctx.arc(sz/2, sz/2, rad, 0, Math.PI*2); ctx.stroke();
+    rCtx.strokeStyle = "#181818"; rCtx.lineWidth = 4;
+    rCtx.beginPath(); rCtx.arc(sz/2, sz/2, rad, 0, Math.PI*2); rCtx.stroke();
+  }
+  ctx.strokeStyle = "rgba(232, 202, 122, 0.16)";
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(sz/2 + Math.cos(a)*140, sz/2 + Math.sin(a)*140);
+    ctx.lineTo(sz/2 + Math.cos(a)*480, sz/2 + Math.sin(a)*480);
+    ctx.stroke();
+  }
+
+  const diffTex = new THREE.CanvasTexture(cDiff);
+  diffTex.encoding = THREE.sRGBEncoding; diffTex.anisotropy = maxAniso;
+  const roughTex = new THREE.CanvasTexture(cRough);
+  roughTex.anisotropy = maxAniso;
+  return { diffTex, roughTex };
+}
+
+function makeBrushedMetalBump() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y++) {
+    const v = 116 + Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 512, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 3);
+  return t;
+}
+
+function makeVelvetBump() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 105 + Math.floor(Math.random() * 45);
+    img.data[i] = img.data[i+1] = img.data[i+2] = v; img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 6);
+  return t;
+}
+
+function makeWaterBump() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 65; i++) {
+    const x = Math.random()*512, y = Math.random()*512, r = 16 + Math.random()*54;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, "rgba(200,200,200,0.22)");
+    g.addColorStop(0.6, "rgba(80,80,80,0.18)");
+    g.addColorStop(1, "rgba(128,128,128,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  return t;
+}
+
+function makeLotusPadTex() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(256, 256);
+  ctx.arc(256, 256, 240, 0.16, Math.PI * 2 - 0.16);
+  ctx.closePath();
+  ctx.clip();
+
+  const g = ctx.createRadialGradient(256, 256, 8, 256, 256, 242);
+  g.addColorStop(0, "#46c47e");
+  g.addColorStop(0.22, "#1c7a4e");
+  g.addColorStop(0.75, "#0d4a34");
+  g.addColorStop(1, "#072e22");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+
+  // Fine radial leaf veins like reference screenshot
+  for (let i = 0; i < 22; i++) {
+    const a = 0.22 + (i / 21) * (Math.PI * 2 - 0.44);
+    const ex = 256 + Math.cos(a) * 234, ey = 256 + Math.sin(a) * 234;
+    ctx.strokeStyle = "rgba(145, 255, 198, 0.42)";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(256, 256); ctx.lineTo(ex, ey); ctx.stroke();
+
+    const mx = 256 + Math.cos(a) * 145, my = 256 + Math.sin(a) * 145;
+    ctx.strokeStyle = "rgba(130, 245, 188, 0.25)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + 0.45)*58, my + Math.sin(a + 0.45)*58);
+    ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a - 0.45)*58, my + Math.sin(a - 0.45)*58);
+    ctx.stroke();
+  }
+  ctx.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+function makeLotusPetalTex() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 512;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 512, 0, 0);
+  g.addColorStop(0, "#ffe4b5");
+  g.addColorStop(0.28, "#f27d5c");
+  g.addColorStop(0.76, "#e34b3c");
+  g.addColorStop(1, "#ff6b52");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 512);
+
+  // Delicate petal striations
+  ctx.strokeStyle = "rgba(255, 232, 195, 0.28)";
+  ctx.lineWidth = 1.4;
+  for (let i = -8; i <= 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(128 + i * 5, 512);
+    ctx.quadraticCurveTo(128 + i * 16, 260, 128 + i * 2, 0);
+    ctx.stroke();
+  }
+  // Sparkling dewdrops
+  for (let d = 0; d < 28; d++) {
+    const dx = 36 + Math.random() * 184, dy = 42 + Math.random() * 410;
+    const dr = 2.2 + Math.random() * 3.8;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+const marbleMaps = makeEmeraldMarbleMaps();
+const metalBump = makeBrushedMetalBump();
+const velvetBump = makeVelvetBump();
+const waterBump = makeWaterBump();
+const lotusPadTex = makeLotusPadTex();
+const lotusPetalTex = makeLotusPetalTex();
+
+// Shared Ultra-PBR Materials
+const brassMat = new THREE.MeshStandardMaterial({
+  color: 0xd9a42e, emissive: 0x3b2400, emissiveIntensity: 0.24, roughness: 0.24, metalness: 0.80,
+  bumpMap: metalBump, bumpScale: 0.008, envMapIntensity: 1.25
+});
+const bronzeMat = new THREE.MeshStandardMaterial({
+  color: 0x1d2d2b, roughness: 0.28, metalness: 0.86,
+  bumpMap: metalBump, bumpScale: 0.006, envMapIntensity: 1.35
+});
+const marblePedestalMat = new THREE.MeshStandardMaterial({
+  color: 0x093532, roughness: 0.14, metalness: 0.18,
+  map: marbleMaps.diffTex, roughnessMap: marbleMaps.roughTex,
+  bumpMap: marbleMaps.roughTex, bumpScale: 0.012, envMapIntensity: 1.55
+});
+const velvetMat = new THREE.MeshStandardMaterial({
+  color: 0x69090f, roughness: 0.90, metalness: 0.02,
+  bumpMap: velvetBump, bumpScale: 0.016
+});
+const cyanEnergyMat = new THREE.MeshStandardMaterial({
+  color: 0x62ffea, emissive: 0x2cf2d2, emissiveIntensity: 2.2,
+  roughness: 0.12, metalness: 0.2
+});
+const goldEnergyMat = new THREE.MeshStandardMaterial({
+  color: 0xffe494, emissive: 0xe3b84b, emissiveIntensity: 1.35,
+  roughness: 0.2, metalness: 0.85
+});
+const museumGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdffef9, roughness: 0.04, metalness: 0.08,
+  transparent: true, opacity: 0.19, clearcoat: 1.0, clearcoatRoughness: 0.04,
+  envMapIntensity: 2.3, depthWrite: false
+});
+
+function loadEmbeddedTex(id) {
+  const _store = window.MUSEUM_IMAGES || window.EXHIBITS_DATA || {};
+  const src = _store[String(id)] || "";
+  if (!src) return null;
+  const img = new Image();
+  img.src = src;
+  const tex = new THREE.Texture(img);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAniso;
+  img.onload = () => { tex.needsUpdate = true; };
+  if (img.complete && img.naturalWidth > 0) tex.needsUpdate = true;
+  return tex;
+}
+
+// =====================================================================
+// 4. GRAND PHOTOREALISTIC MUSEUM ROTUNDA & SOLARPUNK LAGOON
+// =====================================================================
+// Outer polished emerald-marble gallery floor
+const mainFloor = new THREE.Mesh(
+  new THREE.CylinderGeometry(32, 32, 0.4, 96),
+  new THREE.MeshStandardMaterial({
+    map: marbleMaps.diffTex, roughnessMap: marbleMaps.roughTex,
+    roughness: 0.13, metalness: 0.22, envMapIntensity: 1.65
+  })
+);
+mainFloor.position.y = -0.22;
+mainFloor.receiveShadow = true;
+scene.add(mainFloor);
+
+// Central reflective Solarpunk water lagoon ring (between r=3.9 and r=8.2)
+const lagoonMat = new THREE.MeshPhysicalMaterial({
+  color: 0x053436, roughness: 0.12, metalness: 0.12,
+  clearcoat: 0.85, clearcoatRoughness: 0.10,
+  bumpMap: waterBump, bumpScale: 0.022,
+  envMapIntensity: 1.05, transparent: true, opacity: 0.94
+});
+const lagoonRing = new THREE.Mesh(new THREE.RingGeometry(3.85, 8.35, 96), lagoonMat);
+lagoonRing.rotation.x = -Math.PI / 2;
+lagoonRing.position.y = 0.008;
+lagoonRing.receiveShadow = true;
+scene.add(lagoonRing);
+
+// Brass rim curbs framing the lagoon
+for (const r of [3.85, 8.35]) {
+  const curb = new THREE.Mesh(new THREE.TorusGeometry(r, 0.08, 16, 96), brassMat);
+  curb.rotation.x = Math.PI / 2;
+  curb.position.y = 0.05;
+  scene.add(curb);
+  const led = new THREE.Mesh(new THREE.TorusGeometry(r + (r < 5 ? 0.09 : -0.09), 0.022, 12, 96), cyanEnergyMat);
+  led.rotation.x = Math.PI / 2;
+  led.position.y = 0.03;
+  scene.add(led);
+}
+
+// 4 Polished Emerald-Marble Ceremonial Bridges crossing the lagoon toward the 4 Mảng
+for (let i = 0; i < 4; i++) {
+  const a = (i / 4) * Math.PI * 2;
+  const bridge = new THREE.Group();
+  bridge.rotation.y = a;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.12, 4.9), marblePedestalMat);
+  slab.position.set(0, 0.06, 6.1);
+  slab.receiveShadow = true;
+  bridge.add(slab);
+  for (const sx of [-1.15, 1.15]) {
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 4.9), brassMat);
+    trim.position.set(sx, 0.07, 6.1);
+    bridge.add(trim);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 4.8), cyanEnergyMat);
+    strip.position.set(sx * 0.94, 0.135, 6.1);
+    bridge.add(strip);
+  }
+  scene.add(bridge);
+}
+
+// Grand Architectural Rotunda Walls, 12 Fluted Columns & Coffered Skylight Dome
+const rotundaR = 26.5;
+const rotundaWall = new THREE.Mesh(
+  new THREE.CylinderGeometry(rotundaR, rotundaR, 15.5, 72, 1, true),
+  new THREE.MeshStandardMaterial({
+    color: 0x062020, roughness: 0.42, metalness: 0.25, side: THREE.BackSide, envMapIntensity: 0.8
+  })
+);
+rotundaWall.position.y = 7.75;
+scene.add(rotundaWall);
+
+// Architectural cornice & baseboard gold bands
+for (const y of [0.15, 6.4, 13.8]) {
+  const band = new THREE.Mesh(new THREE.TorusGeometry(rotundaR - 0.18, y === 13.8 ? 0.16 : 0.07, 16, 96), brassMat);
+  band.rotation.x = Math.PI / 2;
+  band.position.y = y;
+  scene.add(band);
+}
+
+// 12 Fluted Museum Columns with brass capitals & cove uplights
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2 + Math.PI / 12;
+  const col = new THREE.Group();
+  col.position.set(Math.cos(a) * (rotundaR - 0.9), 0, Math.sin(a) * (rotundaR - 0.9));
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.9, 32), marblePedestalMat);
+  plinth.position.y = 0.45;
+  col.add(plinth);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 12.6, 24), bronzeMat);
+  shaft.position.y = 7.2;
+  col.add(shaft);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.48, 0.7, 32), brassMat);
+  cap.position.y = 13.65;
+  col.add(cap);
+  const cove = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.08, 24), cyanEnergyMat);
+  cove.position.y = 13.2;
+  col.add(cove);
+  scene.add(col);
+}
+
+// Skylight Dome Canopy & Volumetric God-Rays
+const domeRingOuter = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.35, 20, 72), bronzeMat);
+domeRingOuter.rotation.x = Math.PI / 2;
+domeRingOuter.position.y = 14.5;
+scene.add(domeRingOuter);
+
+const domeGlowRing = new THREE.Mesh(new THREE.TorusGeometry(13.1, 0.12, 16, 72), goldEnergyMat);
+domeGlowRing.rotation.x = Math.PI / 2;
+domeGlowRing.position.y = 14.3;
+scene.add(domeGlowRing);
+
+const domeOculus = new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.18, 16, 64), brassMat);
+domeOculus.rotation.x = Math.PI / 2;
+domeOculus.position.y = 15.6;
+scene.add(domeOculus);
+
+const domeCyan = new THREE.Mesh(new THREE.TorusGeometry(6.0, 0.06, 12, 64), cyanEnergyMat);
+domeCyan.rotation.x = Math.PI / 2;
+domeCyan.position.y = 15.5;
+scene.add(domeCyan);
+
+// Subtle volumetric light cone descending from the dome oculus
+const godRay = new THREE.Mesh(
+  new THREE.CylinderGeometry(5.6, 10.5, 15.2, 48, 1, true),
+  new THREE.MeshBasicMaterial({
+    color: 0x7fffe8, transparent: true, opacity: 0.032,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+  })
+);
+godRay.position.y = 7.8;
+scene.add(godRay);
+
+// =====================================================================
+// 5. SCULPTED HIGH-POLY CORAL-RED LOTUS BLOSSOMS ON VEINED LILY PADS
+// =====================================================================
+function createCurvedPetalGeom(width, length, curl) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(width * 0.72, length * 0.25, width * 0.56, length * 0.75, 0, length);
+  shape.bezierCurveTo(-width * 0.56, length * 0.75, -width * 0.72, length * 0.25, 0, 0);
+  const geom = new THREE.ShapeGeometry(shape, 10);
+  const pos = geom.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const t = y / length;
+    const cup = (x * x) * 1.45 - Math.sin(t * Math.PI) * curl;
+    pos.setZ(i, cup);
+  }
+  geom.computeVertexNormals();
+  return geom;
+}
+
+const petalOuterGeom = createCurvedPetalGeom(0.16, 0.42, 0.08);
+const petalMidGeom   = createCurvedPetalGeom(0.13, 0.34, 0.06);
+const petalInnerGeom = createCurvedPetalGeom(0.095, 0.24, 0.04);
+
+const lotusPetalMat = new THREE.MeshStandardMaterial({
+  map: lotusPetalTex, emissive: 0x5c1810, emissiveIntensity: 0.42,
+  roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide
+});
+const lotusPadMat = new THREE.MeshStandardMaterial({
+  map: lotusPadTex, roughness: 0.26, metalness: 0.08,
+  transparent: true, alphaTest: 0.15, side: THREE.DoubleSide
+});
+const stamenMat = new THREE.MeshStandardMaterial({
+  color: 0xffdc6b, emissive: 0xffb830, emissiveIntensity: 1.2, roughness: 0.3
+});
+
+const lotusGroups = [];
+function addLotusCluster(x, z, scale) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.028, z);
+
+  // Main veined lily pad + 2 smaller companion pads
+  const pad1 = new THREE.Mesh(new THREE.PlaneGeometry(1.55 * scale, 1.55 * scale), lotusPadMat);
+  pad1.rotation.x = -Math.PI / 2;
+  pad1.rotation.z = Math.random() * Math.PI * 2;
+  g.add(pad1);
+
+  for (let k = 0; k < 2; k++) {
+    const ang = Math.random() * Math.PI * 2;
+    const s = (0.55 + Math.random() * 0.32) * scale;
+    const subPad = new THREE.Mesh(new THREE.PlaneGeometry(1.3 * s, 1.3 * s), lotusPadMat);
+    subPad.rotation.x = -Math.PI / 2;
+    subPad.rotation.z = Math.random() * Math.PI * 2;
+    subPad.position.set(Math.cos(ang) * 0.78 * scale, -0.005, Math.sin(ang) * 0.78 * scale);
+    g.add(subPad);
+  }
+
+  // Sculpted 3-tier lotus blossom
+  const flower = new THREE.Group();
+  flower.position.y = 0.03;
+  flower.scale.setScalar(scale);
+
+  const tiers = [
+    { count: 9, geom: petalOuterGeom, tilt: 1.08, y: 0.01 },
+    { count: 8, geom: petalMidGeom,   tilt: 0.68, y: 0.03 },
+    { count: 6, geom: petalInnerGeom, tilt: 0.34, y: 0.05 }
+  ];
+  tiers.forEach((tier, ti) => {
+    for (let i = 0; i < tier.count; i++) {
+      const pHolder = new THREE.Group();
+      pHolder.rotation.y = (i / tier.count) * Math.PI * 2 + ti * 0.38;
+      const pMesh = new THREE.Mesh(tier.geom, lotusPetalMat);
+      pMesh.rotation.x = tier.tilt;
+      pMesh.position.y = tier.y;
+      pHolder.add(pMesh);
+      flower.add(pHolder);
+    }
+  });
+
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), stamenMat);
+  core.scale.set(1, 0.55, 1);
+  core.position.y = 0.08;
+  flower.add(core);
+
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: goldGlowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.42, depthWrite: false
+  }));
+  glow.scale.set(0.95, 0.95, 1);
+  glow.position.y = 0.22;
+  flower.add(glow);
+
+  g.add(flower);
+  g.userData = { baseY: 0.028, phase: Math.random() * Math.PI * 2 };
+  scene.add(g);
+  lotusGroups.push(g);
+}
+
+// Place 18 sculpted lotus clusters gracefully across the lagoon (avoiding the 3 bridges)
+for (let i = 0; i < 18; i++) {
+  const a = (i / 18) * Math.PI * 2 + 0.14;
+  // Skip angles too close to the 4 bridges (0, PI/2, PI, 3PI/2)
+  const mod = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+  if (mod < 0.20 || mod > (Math.PI / 2) - 0.20) continue;
+  const r = 4.65 + (i % 3) * 1.15;
+  addLotusCluster(Math.cos(a) * r, Math.sin(a) * r, 0.85 + (i % 3) * 0.18);
+}
+
+// =====================================================================
+// 6. SOLARPUNK MECHANICAL ENERGY PORTAL RINGS + FOLIAGE + HOLO CUBES
+// =====================================================================
+const foliageMat = new THREE.MeshStandardMaterial({ color: 0x165e3b, roughness: 0.65, metalness: 0.06 });
+const blossomMat = new THREE.MeshStandardMaterial({ color: 0xb77dff, emissive: 0x6a2cc9, emissiveIntensity: 0.65, roughness: 0.4 });
+const portalSpinners = [];
+
+function buildSolarpunkPortalRing(x, y, z, radius, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+
+  // Main brushed-brass & dark bronze mechanical outer rings
+  const outerBrass = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.19, 20, 80), brassMat);
+  const innerBronze = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.91, 0.11, 16, 72), bronzeMat);
+  const cyanTube = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.955, 0.055, 16, 80), cyanEnergyMat);
+  g.add(outerBrass, innerBronze, cyanTube);
+
+  // Rotating fine energy tick ring
+  const tickRing = new THREE.Group();
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.22), i % 3 === 0 ? brassMat : bronzeMat);
+    lug.position.set(Math.cos(a) * radius * 1.03, Math.sin(a) * radius * 1.03, 0);
+    lug.rotation.z = a;
+    tickRing.add(lug);
+  }
+  g.add(tickRing);
+  portalSpinners.push(tickRing);
+
+  // Lush draped Solarpunk foliage & violet blossoms along top-right arc
+  for (let k = 0; k < 28; k++) {
+    const a = 0.2 + (k / 28) * 2.1;
+    const rr = radius * (0.93 + (Math.random() - 0.5) * 0.14);
+    const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + Math.random() * 0.16, 1), foliageMat);
+    leaf.position.set(Math.cos(a) * rr, Math.sin(a) * rr, (Math.random() - 0.5) * 0.36);
+    leaf.scale.set(1.4, 0.75, 0.9);
+    g.add(leaf);
+    if (k % 3 === 0) {
+      const fl = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), blossomMat);
+      fl.position.set(leaf.position.x + 0.08, leaf.position.y + 0.08, leaf.position.z + 0.16);
+      g.add(fl);
+    }
+  }
+
+  // Soft additive cyan halo sprite
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: cyanGlowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.22, depthWrite: false
+  }));
+  halo.scale.set(radius * 2.6, radius * 2.6, 1);
+  g.add(halo);
+
+  scene.add(g);
+}
+
+// 4 grand Solarpunk portal arches framing the 4 Mảng không gian trưng bày
+for (let i = 0; i < 4; i++) {
+  const a = (i / 4) * Math.PI * 2 - Math.PI / 2;
+  buildSolarpunkPortalRing(Math.cos(a) * 23.2, 6.9, Math.sin(a) * 23.2, 5.8, -a + Math.PI / 2);
+}
+
+// 24 Floating Double-Layered Translucent Holographic Data Cubes
+const holoCubes = [];
+const cubeOuterMat = new THREE.MeshPhysicalMaterial({
+  color: 0x72fff0, emissive: 0x168075, emissiveIntensity: 0.45,
+  roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.24, depthWrite: false
+});
+const cubeWireMat = new THREE.LineBasicMaterial({ color: 0x66ffea, transparent: true, opacity: 0.65 });
+const cubeCoreMat = new THREE.MeshStandardMaterial({ color: 0xffe494, emissive: 0xe8b84b, emissiveIntensity: 1.2, roughness: 0.2 });
+
+for (let i = 0; i < 24; i++) {
+  const a = (i / 24) * Math.PI * 2;
+  const r = 10.5 + (i % 4) * 3.1;
+  const y = 6.2 + (i % 5) * 1.45;
+  const sz = 0.34 + (i % 3) * 0.14;
+  const cg = new THREE.Group();
+  const boxG = new THREE.BoxGeometry(sz, sz, sz);
+  cg.add(new THREE.Mesh(boxG, cubeOuterMat));
+  cg.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxG), cubeWireMat));
+  cg.add(new THREE.Mesh(new THREE.BoxGeometry(sz * 0.38, sz * 0.38, sz * 0.38), cubeCoreMat));
+  cg.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+  cg.userData = { baseY: y, phase: i * 0.65, rx: 0.004 + (i % 3) * 0.002, ry: 0.007 + (i % 2) * 0.003 };
+  scene.add(cg);
+  holoCubes.push(cg);
+}
+
+// Rising ambient light motes
+const moteCount = 380;
+const motePos = new Float32Array(moteCount * 3);
+for (let i = 0; i < moteCount; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 2.0 + Math.random() * 22.0;
+  motePos[i * 3] = Math.cos(a) * r;
+  motePos[i * 3 + 1] = 0.4 + Math.random() * 13.5;
+  motePos[i * 3 + 2] = Math.sin(a) * r;
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+const motePoints = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+  size: 0.16, map: cyanGlowTex, transparent: true, opacity: 0.72,
+  blending: THREE.AdditiveBlending, depthWrite: false
+}));
+scene.add(motePoints);
+
+// =====================================================================
+// 7. CENTRAL 60-YEAR MONUMENT (ZERO CLIPPING, MUSEUM-GRADE SCULPTURE)
+// =====================================================================
+const centerGroup = new THREE.Group();
+// Stepped 64-segment smooth emerald-marble & brass circular dais
+const dais1 = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.85, 0.24, 64), marblePedestalMat);
+dais1.position.y = 0.12; dais1.receiveShadow = true;
+const dais1Trim = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.045, 16, 64), brassMat);
+dais1Trim.rotation.x = Math.PI / 2; dais1Trim.position.y = 0.24;
+
+const dais2 = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.85, 0.28, 64), marblePedestalMat);
+dais2.position.y = 0.38; dais2.receiveShadow = true;
+const dais2Led = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.025, 12, 64), cyanEnergyMat);
+dais2Led.rotation.x = Math.PI / 2; dais2Led.position.y = 0.52;
+
+const centerPed = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.56, 1.08, 64), bronzeMat);
+centerPed.position.y = 1.06; centerPed.castShadow = true; centerPed.receiveShadow = true;
+const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.42, 0.12, 64), brassMat);
+centerCap.position.y = 1.64;
+
+centerGroup.add(dais1, dais1Trim, dais2, dais2Led, centerPed, centerCap);
+
+// Engraved golden plaque on front of central dais
+function makePlaqueTex(line1, line2, w = 1024, h = 256) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#072625"); bg.addColorStop(0.5, "#0b3835"); bg.addColorStop(1, "#051b1b");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#ebd082"; ctx.lineWidth = 8; ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.strokeStyle = "rgba(62,242,214,0.5)"; ctx.lineWidth = 2; ctx.strokeRect(22, 22, w - 44, h - 44);
+
+  function drawFit(text, y, maxW, startSize, color, weight = "700") {
+    let fs = startSize;
+    ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    while (ctx.measureText(text).width > maxW && fs > 14) {
+      fs -= 2; ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    }
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, w / 2, y);
+  }
+  drawFit(line1, h * 0.40, w - 76, Math.round(h * 0.24), "#ffefc2", "800");
+  drawFit(line2, h * 0.72, w - 76, Math.round(h * 0.16), "#76ffea", "600");
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+const monumentPlaque = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.2, 0.54),
+  new THREE.MeshStandardMaterial({ map: makePlaqueTex("60 NĂM THANH TRA CAND", "28/5/1967 – 28/5/2027 • ĐƠN VỊ ANH HÙNG LLVTND"), roughness: 0.25, metalness: 0.35 })
+);
+monumentPlaque.position.set(0, 1.08, 1.50);
+monumentPlaque.rotation.x = -0.14;
+centerGroup.add(monumentPlaque);
+
+// Freestanding Double-Sided Upright Transparent Emblem in Sculpted Brass Halo (ZERO Z-fighting)
+const emblemRig = new THREE.Group();
+emblemRig.position.y = 3.28;
+
+const haloOuter = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.065, 24, 96), brassMat);
+const haloInner = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.025, 16, 96), cyanEnergyMat);
+emblemRig.add(haloOuter, haloInner);
+
+const logoTex = loadEmbeddedTex("logo_tt");
+const logoMat = new THREE.MeshStandardMaterial({
+  map: logoTex, emissiveMap: logoTex, emissive: 0xffffff, emissiveIntensity: 0.35,
+  transparent: true, alphaTest: 0.08, roughness: 0.22, metalness: 0.15, side: THREE.FrontSide
+});
+// Cleanly separated front & back planes so there is zero clipping or black box
+const logoFront = new THREE.Mesh(new THREE.PlaneGeometry(2.22, 2.22), logoMat);
+logoFront.position.z = 0.03;
+const logoBack = new THREE.Mesh(new THREE.PlaneGeometry(2.22, 2.22), logoMat);
+logoBack.rotation.y = Math.PI;
+logoBack.position.z = -0.03;
+emblemRig.add(logoFront, logoBack);
+
+// Subtle golden halo glow behind emblem
+const emblemGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: goldGlowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.34, depthWrite: false
+}));
+emblemGlow.scale.set(4.0, 4.0, 1);
+emblemRig.add(emblemGlow);
+
+centerGroup.add(emblemRig);
+scene.add(centerGroup);
+
+// =====================================================================
+// 8. 4-MẢNG GRAND MUSEUM ROTUNDA LAYOUT (THEO PHẦN VI HỒ SƠ 1967 – 2026)
+// =====================================================================
+const clickableMeshes = [];
+const artifactTurners = [];
+let kioskScreenUpdater = null;
+
+const viewTargets = {
+  overview: { pos: new THREE.Vector3(0, 9.2, 22.8),   look: new THREE.Vector3(0, 2.8, 0) },
+  center:   { pos: new THREE.Vector3(0, 3.2, 6.4),    look: new THREE.Vector3(0, 2.9, 0) },
+  mang1:    { pos: new THREE.Vector3(0, 3.5, -8.8),   look: new THREE.Vector3(0, 3.3, -21.4) },
+  mang2:    { pos: new THREE.Vector3(8.2, 3.5, 0),    look: new THREE.Vector3(21.4, 3.1, 0) },
+  mang3:    { pos: new THREE.Vector3(0, 3.5, 8.2),    look: new THREE.Vector3(0, 3.1, 21.4) },
+  mang4:    { pos: new THREE.Vector3(-8.2, 3.5, 0),   look: new THREE.Vector3(-21.4, 3.1, 0) }
+};
+
+const ALL_EXHIBITS = [];
+function loadDataTex(src) {
+  const img = new Image();
+  const tex = new THREE.Texture(img);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAniso;
+  img.onload = () => { tex.needsUpdate = true; };
+  img.src = src;
+  if (img.complete && img.naturalWidth > 0) tex.needsUpdate = true;
+  return tex;
+}
+
+// =====================================================================
+// 9. BUILD ALL 4 GRAND MUSEUM ZONES (89 INTERACTIVE EXHIBITS)
+// =====================================================================
+function makeWingBanner(title, subtitle) {
+  const c = document.createElement("canvas"); c.width = 1800; c.height = 240;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 1800, 0);
+  g.addColorStop(0, "rgba(5,28,28,0.06)"); g.addColorStop(0.14, "rgba(7,38,36,0.94)");
+  g.addColorStop(0.86, "rgba(7,38,36,0.94)"); g.addColorStop(1, "rgba(5,28,28,0.06)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1800, 240);
+  ctx.strokeStyle = "#ebd082"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(120, 18); ctx.lineTo(1680, 18); ctx.moveTo(120, 222); ctx.lineTo(1680, 222); ctx.stroke();
+
+  function fitText(text, y, maxW, fs, color, w) {
+    ctx.font = `${w} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    while (ctx.measureText(text).width > maxW && fs > 20) { fs -= 2; ctx.font = `${w} ${fs}px "Times New Roman", Times, Georgia, serif`; }
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 900, y);
+  }
+  fitText(title, 94, 1520, 56, "#ffefc2", "700");
+  fitText(subtitle, 174, 1520, 30, "#6cfce6", "600");
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+const mangBanners = [
+  { angle: -Math.PI / 2, title: "MẢNG 1: KHÁNH TIẾT, LỊCH SỬ & PHẦN THƯỞNG CAO QUÝ", sub: "28/5/1967 – 28/5/2027 • HUÂN CHƯƠNG HỒ CHÍ MINH (09/4/2007) • ANH HÙNG LLVTND (10/12/2025)" },
+  { angle: 0,            title: "MẢNG 2: LÃNH ĐẠO THANH TRA BỘ CÔNG AN QUA CÁC THỜI KỲ", sub: "43 ĐỒNG CHÍ (1967 – 2026) • 10 CHÁNH THANH TRA • 33 PHÓ CHÁNH THANH TRA" },
+  { angle: Math.PI / 2,  title: "MẢNG 3: DẤU ẤN HOẠT ĐỘNG & TRUYỀN THỐNG NGÀNH (1992 – 2017)", sub: "28 TƯ LIỆU LỊCH SỬ GỐC TÁCH NÉT • 04 CHUYÊN ĐỀ TRƯNG BÀY TRUYỀN THỐNG" },
+  { angle: Math.PI,      title: "MẢNG 4: ĐỔI MỚI, CHUYỂN ĐỔI SỐ & HƯỚNG TỚI 60 NĂM (2018 – 2027)", sub: "17 ẢNH & 17 VIDEO TƯ LIỆU THỰC TẾ • WEBAR & CSDL THANH TRA CAND (X05 – PX05)" }
+];
+
+mangBanners.forEach((bm) => {
+  const r = 21.1;
+  const banner = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.4, 1.52),
+    new THREE.MeshBasicMaterial({ map: makeWingBanner(bm.title, bm.sub), transparent: true, side: THREE.DoubleSide })
+  );
+  banner.position.set(Math.cos(bm.angle) * r, 6.75, Math.sin(bm.angle) * r);
+  banner.lookAt(0, 6.75, 0);
+  scene.add(banner);
+});
+
+// Helper: Wrap canvas text nicely in Times New Roman
+function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines = 4) {
+  const words = text.split(/\s+/);
+  let line = "", lines = [];
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/\s+\S*$/, "...");
+  }
+  lines.forEach((ln, idx) => ctx.fillText(ln, x, y + idx * lineH));
+  return lines.length * lineH;
+}
+
+// Helper: Make ceremonial board texture (for Mảng 1 large informational plaques)
+function makeCeremonyBoardTex(header, subheader, rows, accentColor = "#ebd082") {
+  const c = document.createElement("canvas"); c.width = 1400; c.height = 920;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 1400, 920);
+  bg.addColorStop(0, "#092d29"); bg.addColorStop(0.5, "#0d3b35"); bg.addColorStop(1, "#061d1c");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1400, 920);
+  ctx.strokeStyle = accentColor; ctx.lineWidth = 10; ctx.strokeRect(18, 18, 1364, 884);
+  ctx.strokeStyle = "rgba(62,242,214,0.45)"; ctx.lineWidth = 2.5; ctx.strokeRect(34, 34, 1332, 852);
+
+  // Header band
+  const hb = ctx.createLinearGradient(44, 44, 1356, 44);
+  hb.addColorStop(0, "#6d141a"); hb.addColorStop(0.5, "#941c24"); hb.addColorStop(1, "#6d141a");
+  ctx.fillStyle = hb; ctx.fillRect(46, 46, 1308, 126);
+  ctx.strokeStyle = accentColor; ctx.lineWidth = 3; ctx.strokeRect(46, 46, 1308, 126);
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fff5cc"; ctx.font = '700 42px "Times New Roman", Times, serif';
+  ctx.fillText(header, 700, 92);
+  ctx.fillStyle = "#7efce8"; ctx.font = 'italic 600 24px "Times New Roman", Times, serif';
+  ctx.fillText(subheader, 700, 142);
+
+  // Rows
+  let y = 205;
+  const availH = 665;
+  const rowH = Math.floor(availH / rows.length);
+  rows.forEach((r, idx) => {
+    ctx.fillStyle = idx % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(235,208,130,0.07)";
+    ctx.fillRect(58, y, 1284, rowH - 12);
+    ctx.strokeStyle = "rgba(235,208,130,0.3)"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(58, y, 1284, rowH - 12);
+
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillStyle = "#ffe494"; ctx.font = '700 28px "Times New Roman", Times, serif';
+    ctx.fillText(r.left, 80, y + 14);
+
+    ctx.fillStyle = "#ffffff"; ctx.font = '700 26px "Times New Roman", Times, serif';
+    ctx.fillText(r.title, 315, y + 12);
+
+    ctx.fillStyle = "#c9efe8"; ctx.font = '400 21px "Times New Roman", Times, serif';
+    drawWrappedText(ctx, r.detail, 315, y + 48, 1005, 28, 3);
+    y += rowH;
+  });
+
+  ctx.textAlign = "center"; ctx.fillStyle = "rgba(235,208,130,0.85)";
+  ctx.font = 'italic 600 20px "Times New Roman", Times, serif';
+  ctx.fillText("★ Nhấp vào bảng để xem chi tiết đầy đủ • Thiết kế bởi TAMPX05CM ★", 700, 882);
+
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+// Helper: Make crisp bronze-red leadership nameplate texture
+function makeLeaderPlaqueTex(name, role, period, isIncumbent = false, isChief = false) {
+  const c = document.createElement("canvas"); c.width = 640; c.height = 176;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 640, 176);
+  if (isChief) {
+    bg.addColorStop(0, "#661117"); bg.addColorStop(0.5, "#871820"); bg.addColorStop(1, "#520d12");
+  } else {
+    bg.addColorStop(0, "#082927"); bg.addColorStop(0.5, "#0d3a36"); bg.addColorStop(1, "#061d1c");
+  }
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 176);
+  ctx.strokeStyle = isIncumbent ? "#62ffea" : "#ebd082";
+  ctx.lineWidth = isIncumbent ? 7 : 5;
+  ctx.strokeRect(5, 5, 630, 166);
+
+  function fit(text, y, fs, color, weight = "700") {
+    ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    while (ctx.measureText(text).width > 596 && fs > 15) {
+      fs -= 2; ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    }
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 320, y);
+  }
+  fit(name.toUpperCase(), 46, 30, "#fff4c7", "700");
+  fit(role, 98, 22, "#e0f7f3", "600");
+  fit(isIncumbent ? `★ ${period} • ĐƯƠNG NHIỆM ★` : period, 142, 21, isIncumbent ? "#70ffeb" : "#ebd082", "700");
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+// Helper: Make ceremonial placeholder portrait (for Đ/c Thiếu tướng Phan Xuân Sơn)
+function makePlaceholderPortraitTex(name, period, note) {
+  const c = document.createElement("canvas"); c.width = 450; c.height = 615;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 450, 615);
+  bg.addColorStop(0, "#0b3531"); bg.addColorStop(1, "#051918");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 450, 615);
+  ctx.strokeStyle = "#ebd082"; ctx.lineWidth = 6; ctx.setLineDash([14, 10]);
+  ctx.strokeRect(20, 20, 410, 575); ctx.setLineDash([]);
+
+  // Gold star crest
+  ctx.fillStyle = "#ebd082"; ctx.font = '700 84px "Times New Roman", serif';
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("★", 225, 165);
+  ctx.fillStyle = "#ffefc2"; ctx.font = '700 26px "Times New Roman", serif';
+  ctx.fillText("KHUNG CHÂN DUNG CHUẨN", 225, 255);
+  ctx.fillStyle = "#76ffea"; ctx.font = '700 22px "Times New Roman", serif';
+  drawWrappedText(ctx, name.toUpperCase(), 225, 310, 360, 32, 2);
+  ctx.fillStyle = "#ebd082"; ctx.font = '600 20px "Times New Roman", serif';
+  ctx.fillText(period, 225, 392);
+  ctx.fillStyle = "#cbeee8"; ctx.font = 'italic 400 18px "Times New Roman", serif';
+  drawWrappedText(ctx, note || "Đề nghị bổ sung ảnh gốc từ Phòng 1 – Thanh tra Bộ Công an", 225, 450, 350, 26, 4);
+
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+
+const ARCH = window.ARCHIVE_DATA || { ceremony: { stages: [], awards: [] }, chiefs: [], deputies: [], activities: [] };
+const matBoardMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e4, roughness: 0.62 });
+const goldTrimIncumbentMat = new THREE.MeshStandardMaterial({ color: 0xffe078, emissive: 0x6b4d08, emissiveIntensity: 0.55, roughness: 0.18, metalness: 0.85 });
+
+// Decorative curved dark-crimson ceremonial backdrop behind Mảng 2 (43 Leaders Wall)
+const leaderBackdrop = new THREE.Mesh(
+  new THREE.CylinderGeometry(21.72, 21.72, 5.8, 48, 1, true, Math.PI * 0.5 - 0.76, 1.52),
+  new THREE.MeshStandardMaterial({ color: 0x3b0c10, roughness: 0.78, metalness: 0.08, side: THREE.BackSide })
+);
+leaderBackdrop.position.y = 3.1;
+scene.add(leaderBackdrop);
+
+// ---------------------------------------------------------------------
+// MẢNG 1 (-PI/2): SONG BÍCH VINH QUANG (HUÂN CHƯƠNG HCM 2007 & ANH HÙNG LLVTND 10/12/2025)
+//                 + NIÊN BIỂU 04 GIAI ĐOẠN & BẢNG VÀNG 09 PHẦN THƯỞNG CAO QUÝ
+// ---------------------------------------------------------------------
+const R_WALL = 21.35;
+
+// Helper to build a Twin Crown Jewel certificate display on Mảng 1
+function buildCeremonyPhotoFrame(item, angle, w, h, capLine1, capLine2) {
+  ALL_EXHIBITS.push(item);
+  const g = new THREE.Group();
+  g.position.set(Math.cos(angle) * R_WALL, 3.30, Math.sin(angle) * R_WALL);
+  g.lookAt(0, 3.30, 0);
+
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.40, h + 0.40, 0.18), velvetMat));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, h + 0.24, 0.20), goldTrimIncumbentMat));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.10, h + 0.10, 0.215), matBoardMat));
+
+  const tex = loadDataTex(item.img);
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.34, roughness: 0.20 })
+  );
+  plane.position.z = 0.115;
+  plane.userData = { item };
+  clickableMeshes.push(plane);
+  g.add(plane);
+
+  const cap = new THREE.Mesh(
+    new THREE.PlaneGeometry(w + 0.22, 0.56),
+    new THREE.MeshStandardMaterial({ map: makePlaqueTex(capLine1, capLine2, 1360, 220), roughness: 0.22, metalness: 0.32 })
+  );
+  cap.position.set(0, -(h / 2) - 0.52, 0.08);
+  cap.userData = { item };
+  clickableMeshes.push(cap);
+  g.add(cap);
+
+  const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.8, 16), brassMat);
+  lampBar.rotation.z = Math.PI / 2; lampBar.position.set(0, h / 2 + 0.36, 0.32);
+  g.add(lampBar);
+  const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.024, 0.04), goldEnergyMat);
+  lampGlow.position.set(0, h / 2 + 0.33, 0.32);
+  g.add(lampGlow);
+
+  scene.add(g);
+  const camR = R_WALL - 5.4;
+  viewTargets[item.key] = {
+    pos: new THREE.Vector3(Math.cos(angle) * camR, 3.30, Math.sin(angle) * camR),
+    look: new THREE.Vector3(Math.cos(angle) * R_WALL, 3.28, Math.sin(angle) * R_WALL)
+  };
+}
+
+// 1A-Left (-PI/2 - 0.13): Huân chương Hồ Chí Minh (09/4/2007)
+const hcmOrderItem = {
+  key: "cer_order", type: "ceremony",
+  code: "PHẦN THƯỞNG CAO QUÝ • 09/4/2007",
+  wing: "Mảng 1 • Khánh tiết & Phần thưởng cao quý",
+  title: ARCH.ceremony.orderTitle || "Huân chương Hồ Chí Minh (09/4/2007)",
+  desc: ARCH.ceremony.orderDesc || "",
+  img: ARCH.ceremony.orderImg || ""
+};
+buildCeremonyPhotoFrame(
+  hcmOrderItem, -Math.PI / 2 - 0.13, 3.50, 2.74,
+  "HUÂN CHƯƠNG HỒ CHÍ MINH (09/4/2007)",
+  "QĐ SỐ 380/QĐ-CTN • CHỦ TỊCH NƯỚC NGUYỄN MINH TRIẾT KÝ TẶNG"
+);
+
+// 1A-Right (-PI/2 + 0.13): Bằng Danh hiệu Anh hùng Lực lượng vũ trang nhân dân (10/12/2025)
+const heroCertItem = {
+  key: "cer_hero", type: "ceremony",
+  code: "DANH HIỆU CAO QUÝ NHẤT • 10/12/2025",
+  wing: "Mảng 1 • Khánh tiết & Phần thưởng cao quý",
+  title: ARCH.ceremony.heroTitle || "Danh hiệu Anh hùng Lực lượng vũ trang nhân dân (QĐ số 238/QĐ-CTN ngày 10/12/2025)",
+  desc: ARCH.ceremony.heroDesc || "Ngày 10/12/2025, Chủ tịch nước đã ký Quyết định số 238/QĐ-CTN phong tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân cho tập thể Thanh tra Bộ Công an.",
+  img: ARCH.ceremony.heroImg || ""
+};
+buildCeremonyPhotoFrame(
+  heroCertItem, -Math.PI / 2 + 0.13, 4.02, 2.54,
+  "ANH HÙNG LỰC LƯỢNG VŨ TRANG NHÂN DÂN (10/12/2025)",
+  "QĐ SỐ 238/QĐ-CTN (VÀO SỔ VÀNG SỐ 14) • CHỦ TỊCH NƯỚC LƯƠNG CƯỜNG KÝ"
+);
+
+// Override cer_order tour camera slightly so when Auto-Tour stops at cer_order, it frames BOTH Twin Crown Jewels together!
+viewTargets["cer_order"] = {
+  pos: new THREE.Vector3(0, 3.45, -(R_WALL - 8.2)),
+  look: new THREE.Vector3(0, 3.25, -R_WALL)
+};
+
+// 1B. Flanking Symmetrical 2K Bronze Boards (-0.42 & +0.42)
+const ceremonyBoards = [
+  {
+    key: "cer_stages", angle: -Math.PI / 2 - 0.42, w: 4.35, h: 2.86,
+    code: "PHẦN I.1 • HUẤN THỊ BÁC HỒ & 04 GIAI ĐOẠN",
+    title: "Huấn thị Chủ tịch Hồ Chí Minh & Niên biểu 04 Giai đoạn phát triển (1967 – 2026)",
+    desc: "Khắc ghi lời Bác dạy “Thanh tra là tai mắt của trên, là bạn của dưới” và chặng đường gần 60 năm từ QĐ 295/BCA (28/5/1967) đến Danh hiệu Anh hùng LLVTND (10/12/2025).",
+    tableHeaders: ["Giai đoạn", "Tên thời kỳ & Mô hình tổ chức", "Dấu ấn lịch sử & Lãnh đạo tiêu biểu"],
+    tableRows: (ARCH.ceremony.stages || []).map(s => [s.period, s.name, s.detail]),
+    tex: makeCeremonyBoardTex(
+      "04 GIAI ĐOẠN LỊCH SỬ PHÁT TRIỂN (1967 – 2026)",
+      "“Thanh tra là tai mắt của trên, là bạn của dưới” • QĐ 295/BCA (28/5/1967)",
+      (ARCH.ceremony.stages || []).map(s => ({ left: s.period, title: s.name, detail: s.detail }))
+    )
+  },
+  {
+    key: "cer_awards", angle: -Math.PI / 2 + 0.42, w: 4.35, h: 2.86,
+    code: "PHẦN I.2 • BẢNG VÀNG VINH DỰ",
+    title: "Niên biểu Các Phần thưởng cao quý của Đảng, Nhà nước (1995 – 2025)",
+    desc: "Ghi nhận những đóng góp đặc biệt xuất sắc của lực lượng Thanh tra Bộ Công an suốt gần 60 năm, đỉnh cao là Danh hiệu Anh hùng LLVTND (10/12/2025, QĐ 238/QĐ-CTN).",
+    tableHeaders: ["Năm", "Danh hiệu / Phần thưởng cao quý", "Ý nghĩa lịch sử"],
+    tableRows: (ARCH.ceremony.awards || []).map(a => [a.year, a.name, a.meaning]),
+    tex: makeCeremonyBoardTex(
+      "BẢNG VÀNG PHẦN THƯỞNG CAO QUÝ (1995 – 2025)",
+      "Huân chương Hồ Chí Minh (2007) • Anh hùng LLVTND (10/12/2025, QĐ 238/QĐ-CTN)",
+      (ARCH.ceremony.awards || []).map(a => ({ left: a.year, title: a.name, detail: a.meaning }))
+    )
+  }
+];
+
+ceremonyBoards.forEach((cb) => {
+  const item = {
+    key: cb.key, type: "ceremony", code: cb.code,
+    wing: "Mảng 1 • Khánh tiết & Phần thưởng cao quý",
+    title: cb.title, desc: cb.desc,
+    tableHeaders: cb.tableHeaders, tableRows: cb.tableRows
+  };
+  ALL_EXHIBITS.push(item);
+
+  const g = new THREE.Group();
+  g.position.set(Math.cos(cb.angle) * R_WALL, 3.30, Math.sin(cb.angle) * R_WALL);
+  g.lookAt(0, 3.30, 0);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(cb.w + 0.30, cb.h + 0.30, 0.14), bronzeMat));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(cb.w + 0.18, cb.h + 0.18, 0.16), brassMat));
+  const pl = new THREE.Mesh(
+    new THREE.PlaneGeometry(cb.w, cb.h),
+    new THREE.MeshStandardMaterial({ map: cb.tex, emissiveMap: cb.tex, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.25 })
+  );
+  pl.position.z = 0.09;
+  pl.userData = { item };
+  clickableMeshes.push(pl);
+  g.add(pl);
+  scene.add(g);
+
+  const camR = R_WALL - 5.4;
+  viewTargets[cb.key] = {
+    pos: new THREE.Vector3(Math.cos(cb.angle) * camR, 3.30, Math.sin(cb.angle) * camR),
+    look: new THREE.Vector3(Math.cos(cb.angle) * R_WALL, 3.30, Math.sin(cb.angle) * R_WALL)
+  };
+});
+
+// ---------------------------------------------------------------------
+// MẢNG 2 (0 rad): 43 LÃNH ĐẠO THANH TRA BỘ CÔNG AN (1967 – 2026)
+//   Hàng trên (y=4.85): 10 Chánh Thanh tra (1967 – 2026)
+//   Hàng giữa (y=2.85): 17 Phó Chánh Thanh tra (#01 – #17)
+//   Hàng dưới (y=1.10): 16 Phó Chánh Thanh tra (#18 – #33, gồm 6 đ/c Đương nhiệm)
+// ---------------------------------------------------------------------
+function placeLeaderFrame(leader, angle, yPos, fw, fh, isChief) {
+  ALL_EXHIBITS.push(leader);
+  const isIncumbent = (leader.status || "").toUpperCase().includes("ĐƯƠNG NHIỆM");
+  const g = new THREE.Group();
+  g.position.set(Math.cos(angle) * R_WALL, yPos, Math.sin(angle) * R_WALL);
+  g.lookAt(0, yPos, 0);
+
+  const trimMat = isIncumbent ? goldTrimIncumbentMat : brassMat;
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(fw + 0.20, fh + 0.20, 0.11), isChief ? velvetMat : bronzeMat));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(fw + 0.12, fh + 0.12, 0.125), trimMat));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(fw + 0.05, fh + 0.05, 0.135), matBoardMat));
+
+  let pTex;
+  if (leader.img) {
+    pTex = loadDataTex(leader.img);
+  } else {
+    pTex = makePlaceholderPortraitTex(leader.shortName || leader.title, leader.period, leader.missingPhotoNote);
+  }
+  const photoPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(fw, fh),
+    new THREE.MeshStandardMaterial({ map: pTex, emissiveMap: pTex, emissive: 0xffffff, emissiveIntensity: 0.34, roughness: 0.22 })
+  );
+  photoPlane.position.z = 0.072;
+  photoPlane.userData = { item: leader };
+  clickableMeshes.push(photoPlane);
+  g.add(photoPlane);
+
+  // Bronze nameplate beneath portrait
+  const pw = fw + 0.22, ph = isChief ? 0.36 : 0.30;
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(pw, ph),
+    new THREE.MeshStandardMaterial({
+      map: makeLeaderPlaqueTex(leader.shortName || leader.title, leader.role, leader.period, isIncumbent, isChief),
+      roughness: 0.24, metalness: 0.28
+    })
+  );
+  plaque.position.set(0, -(fh / 2) - ph / 2 - 0.11, 0.06);
+  plaque.userData = { item: leader };
+  clickableMeshes.push(plaque);
+  g.add(plaque);
+
+  scene.add(g);
+
+  const camR = R_WALL - (isChief ? 3.5 : 3.0);
+  viewTargets[leader.key] = {
+    pos: new THREE.Vector3(Math.cos(angle) * camR, yPos, Math.sin(angle) * camR),
+    look: new THREE.Vector3(Math.cos(angle) * R_WALL, yPos - 0.05, Math.sin(angle) * R_WALL)
+  };
+}
+
+// Top row: 10 Chiefs (left-to-right from visitor looking East at angle 0 -> angle goes from -span/2 to +span/2)
+const chiefsList = ARCH.chiefs || [];
+chiefsList.forEach((ch, idx) => {
+  const span = 1.24;
+  const a = -span / 2 + (chiefsList.length > 1 ? (idx / (chiefsList.length - 1)) * span : 0);
+  placeLeaderFrame(ch, a, 4.92, 1.08, 1.48, true);
+});
+
+// Middle row: Deputies #01..#17
+const depList = ARCH.deputies || [];
+const depRow1 = depList.slice(0, 17);
+const depRow2 = depList.slice(17);
+
+depRow1.forEach((dp, idx) => {
+  const span = 1.40;
+  const a = -span / 2 + (depRow1.length > 1 ? (idx / (depRow1.length - 1)) * span : 0);
+  placeLeaderFrame(dp, a, 2.86, 0.80, 1.09, false);
+});
+
+// Bottom row: Deputies #18..#33 (ends with 6 Incumbent Deputies highlighted!)
+depRow2.forEach((dp, idx) => {
+  const span = 1.38;
+  const a = -span / 2 + (depRow2.length > 1 ? (idx / (depRow2.length - 1)) * span : 0);
+  placeLeaderFrame(dp, a, 1.12, 0.80, 1.09, false);
+});
+
+// ---------------------------------------------------------------------
+// MẢNG 3 (PI/2): 28 ẢNH TƯ LIỆU HOẠT ĐỘNG TIÊU BIỂU (1992 – 2017)
+// ---------------------------------------------------------------------
+function placeLandscapeFrame(item, angle, yPos, maxW, maxH, imgSrc, isVideoExhibit = false) {
+  ALL_EXHIBITS.push(item);
+  const g = new THREE.Group();
+  g.position.set(Math.cos(angle) * R_WALL, yPos, Math.sin(angle) * R_WALL);
+  g.lookAt(0, yPos, 0);
+
+  const backFrame = new THREE.Mesh(new THREE.BoxGeometry(maxW + 0.28, maxH + 0.28, 0.12), bronzeMat);
+  const goldTrim  = new THREE.Mesh(new THREE.BoxGeometry(maxW + 0.18, maxH + 0.18, 0.14), isVideoExhibit ? goldTrimIncumbentMat : brassMat);
+  const matBoard  = new THREE.Mesh(new THREE.BoxGeometry(maxW + 0.08, maxH + 0.08, 0.155), matBoardMat);
+  g.add(backFrame, goldTrim, matBoard);
+
+  const imgEl = new Image();
+  const pTex = new THREE.Texture(imgEl);
+  pTex.encoding = THREE.sRGBEncoding; pTex.anisotropy = maxAniso;
+
+  const photoPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(maxW, maxH),
+    new THREE.MeshStandardMaterial({ map: pTex, emissiveMap: pTex, emissive: 0xffffff, emissiveIntensity: 0.34, roughness: 0.22 })
+  );
+  photoPlane.position.z = 0.082;
+  photoPlane.userData = { item };
+  clickableMeshes.push(photoPlane);
+  g.add(photoPlane);
+
+  function fitAspect() {
+    if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    const natAsp = imgEl.naturalWidth / imgEl.naturalHeight;
+    let pw = maxW, ph = maxW / natAsp;
+    if (ph > maxH) { ph = maxH; pw = maxH * natAsp; }
+    photoPlane.scale.set(pw / maxW, ph / maxH, 1);
+    matBoard.scale.set((pw + 0.08) / (maxW + 0.08), (ph + 0.08) / (maxH + 0.08), 1);
+    goldTrim.scale.set((pw + 0.18) / (maxW + 0.18), (ph + 0.18) / (maxH + 0.18), 1);
+    backFrame.scale.set((pw + 0.28) / (maxW + 0.28), (ph + 0.28) / (maxH + 0.28), 1);
+    pTex.needsUpdate = true;
+  }
+  imgEl.onload = fitAspect;
+  imgEl.src = imgSrc;
+  if (imgEl.complete && imgEl.naturalWidth > 0) fitAspect();
+
+  // Caption plaque beneath frame
+  const capW = maxW + 0.12, capH = isVideoExhibit ? 0.38 : 0.32;
+  const line1 = item.title.length > 48 ? item.title.slice(0, 45) + "..." : item.title;
+  const line2 = isVideoExhibit ? `▶ VIDEO TƯ LIỆU & WEBAR • ${item.page || ""}` : `${item.code || ""} • ${(item.theme || "").slice(0, 42)}`;
+  const cap = new THREE.Mesh(
+    new THREE.PlaneGeometry(capW, capH),
+    new THREE.MeshStandardMaterial({ map: makePlaqueTex(line1, line2, 860, 180), roughness: 0.24, metalness: 0.26 })
+  );
+  cap.position.set(0, -(maxH / 2) - capH / 2 - 0.16, 0.05);
+  cap.userData = { item };
+  clickableMeshes.push(cap);
+  g.add(cap);
+
+  if (isVideoExhibit) {
+    const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 12), brassMat);
+    lampBar.rotation.z = Math.PI / 2; lampBar.position.set(0, maxH / 2 + 0.22, 0.22);
+    g.add(lampBar);
+  }
+
+  scene.add(g);
+
+  const camR = R_WALL - (isVideoExhibit ? 4.2 : 3.6);
+  viewTargets[item.key] = {
+    pos: new THREE.Vector3(Math.cos(angle) * camR, yPos, Math.sin(angle) * camR),
+    look: new THREE.Vector3(Math.cos(angle) * R_WALL, yPos - 0.05, Math.sin(angle) * R_WALL)
+  };
+}
+
+const actList = ARCH.activities || [];
+const actRow1 = actList.slice(0, 14);
+const actRow2 = actList.slice(14);
+
+actRow1.forEach((act, idx) => {
+  const span = 1.40;
+  const a = Math.PI / 2 - span / 2 + (actRow1.length > 1 ? (idx / (actRow1.length - 1)) * span : 0);
+  placeLandscapeFrame(act, a, 4.22, 1.66, 1.12, act.img, false);
+});
+actRow2.forEach((act, idx) => {
+  const span = 1.40;
+  const a = Math.PI / 2 - span / 2 + (actRow2.length > 1 ? (idx / (actRow2.length - 1)) * span : 0);
+  placeLandscapeFrame(act, a, 1.92, 1.66, 1.12, act.img, false);
+});
+
+// ---------------------------------------------------------------------
+// MẢNG 4 (PI): 17 ẢNH & 17 VIDEO TƯ LIỆU THỰC TẾ 60 NĂM (2018 – 2027)
+// ---------------------------------------------------------------------
+const _photoStore = window.MUSEUM_IMAGES || window.EXHIBITS_DATA || {};
+const pRow1 = PHOTO_EXHIBITS.slice(0, 9);
+const pRow2 = PHOTO_EXHIBITS.slice(9);
+
+pRow1.forEach((ex, idx) => {
+  ex.wing = "Mảng 4 • Đổi mới, Chuyển đổi số & 60 Năm";
+  const span = 1.38;
+  const a = Math.PI - span / 2 + (pRow1.length > 1 ? (idx / (pRow1.length - 1)) * span : 0);
+  placeLandscapeFrame(ex, a, 4.30, 2.26, 1.42, _photoStore[String(ex.id)] || "", true);
+});
+pRow2.forEach((ex, idx) => {
+  ex.wing = "Mảng 4 • Đổi mới, Chuyển đổi số & 60 Năm";
+  const span = 1.32;
+  const a = Math.PI - span / 2 + (pRow2.length > 1 ? (idx / (pRow2.length - 1)) * span : 0);
+  placeLandscapeFrame(ex, a, 1.85, 2.26, 1.42, _photoStore[String(ex.id)] || "", true);
+});
+
+// =====================================================================
+// 10. SMOOTH ORBIT CAMERA, RAYCAST, DIRECTORY SEARCH, TOUR & 2K SHOT
+// =====================================================================
+let camPos = viewTargets.overview.pos.clone();
+let camLook = viewTargets.overview.look.clone();
+let desiredPos = camPos.clone();
+let desiredLook = camLook.clone();
+let isDragging = false, dragMoved = false, prevX = 0, prevY = 0;
+let autoTour = false, tourIdx = 0, tourTimer = 0;
+const TOUR_STEP_DURATION = 6.5;
+
+const tourKeys = [
+  "overview", "center",
+  "mang1", "cer_order", "cer_stages", "cer_awards",
+  "mang2", "chief_01", "chief_03", "chief_10",
+  "mang3", "hist_04", "hist_10", "hist_23",
+  "mang4", "p6", "p13", "p17"
+];
+const tourLabels = {
+  overview:   "Toàn cảnh Phòng Trưng Bày Số 3D • 04 Mảng Không Gian (1967 – 2027)",
+  center:     "Đài Tưởng Niệm Trung Tâm • Biểu Trưng 60 Năm Thanh tra CAND",
+  mang1:      "Mảng 1: Khánh Tiết, Lịch Sử Phát Triển & Phần Thưởng Cao Quý",
+  cer_order:  "Huân chương Hồ Chí Minh (QĐ số 380/QĐ-CTN ngày 09/4/2007)",
+  cer_stages: "Niên biểu 04 Giai đoạn lịch sử phát triển (1967 – 2026)",
+  cer_awards: "Bảng vàng 09 Phần thưởng cao quý của Đảng, Nhà nước (1995 – 2025)",
+  mang2:      "Mảng 2: 43 Lãnh đạo Thanh tra Bộ Công an qua các thời kỳ (1967 – 2026)",
+  chief_01:   "Đồng chí Đinh Châu — Lãnh đạo giai đoạn đầu thành lập Ban Thanh tra (1967–1975)",
+  chief_03:   "Thiếu tướng AHLLVTND Phan Văn Lai — Chánh Thanh tra Bộ (1990–1996)",
+  chief_10:   "Trung tướng, TS. Bùi Quang Thanh — Chánh Thanh tra Bộ đương nhiệm (06/2025–nay)",
+  mang3:      "Mảng 3: 28 Ảnh Tư Liệu Hoạt Động Tiêu Biểu (1992 – 2017)",
+  hist_04:    "Lễ kỷ niệm 30 năm Ngày thành lập Thanh tra Bộ (28/5/1997)",
+  hist_10:    "Đại tướng Trần Đại Quang công bố QĐ thăng hàm cấp tướng (09/01/2016)",
+  hist_23:    "Hội thảo khoa học 50 năm Thanh tra CAND (03/05/2017)",
+  mang4:      "Mảng 4: Đổi Mới, Chuyển Đổi Số & 17 Video WebAR 60 Năm (2018 – 2027)",
+  p6:         "Lễ mừng công Danh hiệu Đơn vị Anh hùng LLVTND (29/12/2025)",
+  p13:        "Hệ thống thông tin & CSDL Thanh tra CAND (PX05 Cà Mau — Sạch 100%)",
+  p17:        "Số hóa hồ sơ cập nhật Hệ thống thông tin Thanh tra CAND"
+};
+let audioWasPlayingBeforeModal = false;
+
+function rotateOrbit(dx, dy) {
+  const offset = desiredPos.clone().sub(desiredLook);
+  const sph = new THREE.Spherical().setFromVector3(offset);
+  sph.theta -= dx * 0.0055;
+  sph.phi = Math.max(0.22, Math.min(Math.PI / 2 - 0.03, sph.phi - dy * 0.0048));
+  offset.setFromSpherical(sph);
+  desiredPos.copy(desiredLook).add(offset);
+}
+
+function zoomOrbit(delta) {
+  const offset = desiredPos.clone().sub(desiredLook);
+  const len = offset.length();
+  const nextLen = Math.max(2.0, Math.min(28.0, len * (1 + delta * 0.0012)));
+  offset.setLength(nextLen);
+  desiredPos.copy(desiredLook).add(offset);
+}
+
+const domEl = renderer.domElement;
+domEl.addEventListener("pointerdown", (e) => {
+  isDragging = true; dragMoved = false; prevX = e.clientX; prevY = e.clientY;
+  if (autoTour) toggleTour(false);
+});
+window.addEventListener("pointerup", () => { isDragging = false; });
+window.addEventListener("pointermove", (e) => {
+  if (isDragging) {
+    const dx = e.clientX - prevX, dy = e.clientY - prevY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+    prevX = e.clientX; prevY = e.clientY;
+    rotateOrbit(dx, dy);
+  }
+  handleHover(e);
+});
+domEl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (autoTour) toggleTour(false);
+  zoomOrbit(e.deltaY);
+}, { passive: false });
+
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+const hoverTip = document.getElementById("hoverTip");
+const htCode = document.getElementById("htCode");
+const htTitle = document.getElementById("htTitle");
+
+function pickItem(clientX, clientY) {
+  mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObjects(clickableMeshes, false);
+  return hits.length ? hits[0].object.userData.item : null;
+}
+
+function handleHover(e) {
+  if (isDragging) { hoverTip.style.opacity = "0"; return; }
+  const item = pickItem(e.clientX, e.clientY);
+  if (item) {
+    domEl.style.cursor = "pointer";
+    htCode.textContent = item.code ? `${item.code} • ${item.wing}` : item.wing;
+    htTitle.textContent = item.title;
+    hoverTip.style.left = Math.min(e.clientX + 16, window.innerWidth - 315) + "px";
+    hoverTip.style.top  = Math.min(e.clientY + 16, window.innerHeight - 90) + "px";
+    hoverTip.style.opacity = "1";
+  } else {
+    domEl.style.cursor = "grab";
+    hoverTip.style.opacity = "0";
+  }
+}
+
+domEl.addEventListener("click", (e) => {
+  if (dragMoved) return;
+  const item = pickItem(e.clientX, e.clientY);
+  if (item) openModal(item);
+});
+
+// Universal Modal (supports Leader, History, Ceremony Table, and Photo+Video+WebAR)
+const modalOverlay = document.getElementById("modalOverlay");
+const mBadge = document.getElementById("mBadge");
+const mTitle = document.getElementById("mTitle");
+const mMeta  = document.getElementById("mMeta");
+const mMedia = document.getElementById("mMedia");
+const mDesc  = document.getElementById("mDesc");
+const mFooter = document.getElementById("mFooter");
+
+function openModal(item) {
+  mBadge.textContent = item.code ? `${item.code} • ${item.wing}` : (item.page ? `${item.page} • ${item.wing}` : item.wing);
+  mTitle.textContent = item.title;
+
+  if (item.type === "leader") {
+    const metaParts = [item.cluster, item.status].filter(Boolean);
+    mMeta.textContent = metaParts.join("  |  ");
+  } else if (item.type === "history") {
+    mMeta.textContent = `Mốc thời gian: ${item.date || ""}  |  ${item.theme || ""}`;
+  } else {
+    mMeta.textContent = "Hồ sơ Phòng Trưng Bày Số 60 Năm Thanh tra CAND (1967 – 2027)  |  Thiết kế bởi TAMPX05CM";
+  }
+
+  mDesc.innerHTML = "";
+  mMedia.innerHTML = "";
+  mFooter.innerHTML = "";
+
+  const posterSrc = item.img || (_photoStore[String(item.id)] || "");
+
+  if (item.video && !bgAudio.paused) {
+    audioWasPlayingBeforeModal = true;
+    bgAudio.pause();
+    syncAudioUI();
+  } else if (!modalOverlay.classList.contains("open")) {
+    audioWasPlayingBeforeModal = false;
+  }
+
+  let showingVideo = Boolean(item.video);
+  function renderMedia() {
+    mMedia.innerHTML = "";
+    if (item.type === "leader") {
+      mMedia.style.display = "block";
+      mMedia.style.background = "transparent";
+      mMedia.style.border = "none";
+      const portraitHtml = posterSrc
+        ? `<div class="leader-portrait-box"><img src="${posterSrc}" alt="${item.title}" /></div>`
+        : `<div class="leader-portrait-box" style="padding:36px 18px;text-align:center;color:#ebd082;font-family:'Times New Roman',serif;"><div style="font-size:48px;">★</div><div style="font-weight:700;margin-top:8px;">KHUNG CHÂN DUNG CHUẨN<br/>(4,5 × 6,15 cm)</div><div style="font-size:12.5px;color:#bce8df;margin-top:10px;">${item.missingPhotoNote || ""}</div></div>`;
+      const rows = [
+        ["Cấp bậc, Họ và tên", `<strong>${item.title}</strong>`],
+        item.alias ? ["Bí danh", item.alias] : null,
+        ["Chức vụ", item.role || "—"],
+        ["Thời gian công tác", `<strong>${item.period || "—"}</strong>`],
+        ["Nhóm / Cụm trưng bày", item.cluster || "—"],
+        ["Trạng thái hồ sơ", item.status || "Tư liệu gốc"],
+        ["Tiểu sử & Dấu ấn nổi bật", item.desc || "—"],
+        item.missingPhotoNote ? ["Ghi chú bổ sung", `<span style="color:#ffd875;">${item.missingPhotoNote}</span>`] : null,
+        ["Quy cách trưng bày", item.specNote || "Khung chuẩn tỷ lệ 4,5 × 6,15 cm, bảng tên khắc đồng."]
+      ].filter(Boolean);
+      const trs = rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("");
+      mMedia.innerHTML = `<div class="leader-grid">${portraitHtml}<table class="leader-fields"><tbody>${trs}</tbody></table></div>`;
+      return;
+    }
+
+    mMedia.style.background = "#020c0c";
+    mMedia.style.border = "1px solid rgba(235, 208, 130, 0.28)";
+
+    if (showingVideo && item.video) {
+      mMedia.style.display = "flex";
+      const vid = document.createElement("video");
+      vid.src = item.video; vid.controls = true; vid.autoplay = true; vid.playsInline = true;
+      if (posterSrc) vid.poster = posterSrc;
+      mMedia.appendChild(vid);
+    } else if (item.tableRows && item.tableRows.length) {
+      const tbl = document.createElement("table");
+      tbl.className = "m-table";
+      const thead = document.createElement("thead");
+      const htr = document.createElement("tr");
+      (item.tableHeaders || []).forEach(h => { const th = document.createElement("th"); th.textContent = h; htr.appendChild(th); });
+      thead.appendChild(htr); tbl.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      item.tableRows.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(cell => { const td = document.createElement("td"); td.textContent = cell; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      mMedia.style.display = "block";
+      mMedia.appendChild(tbl);
+    } else if (posterSrc) {
+      mMedia.style.display = "flex";
+      const img = document.createElement("img");
+      img.src = posterSrc; img.alt = item.title;
+      mMedia.appendChild(img);
+    } else {
+      mMedia.style.display = "none";
+    }
+  }
+  renderMedia();
+
+  if (item.type === "history") {
+    mDesc.innerHTML = `<div class="theme-box"><strong>${item.theme || ""}</strong>${item.themeDesc || ""}</div><p>${item.desc || ""}</p>`;
+  } else if (item.type === "ceremony") {
+    const introBlock = ARCH.ceremony.intro ? `<div class="theme-box"><strong>Khái quát lịch sử Thanh tra Bộ Công an (1967 – 2026)</strong>${ARCH.ceremony.intro}</div>` : "";
+    mDesc.innerHTML = `${introBlock}<p>${item.desc || ""}</p>`;
+  } else if (item.type !== "leader") {
+    mDesc.textContent = item.desc || "";
+  }
+
+  if (item.video && posterSrc) {
+    const toggleBtn = document.createElement("button");
+    toggleBtn.className = "m-link secondary";
+    toggleBtn.textContent = "🖼 Xem ảnh tư liệu gốc";
+    toggleBtn.addEventListener("click", () => {
+      showingVideo = !showingVideo;
+      toggleBtn.textContent = showingVideo ? "🖼 Xem ảnh tư liệu gốc" : "🎬 Phát lại video tư liệu";
+      renderMedia();
+    });
+    mFooter.appendChild(toggleBtn);
+  }
+
+  if (item.type === "photo" && item.id) {
+    const arLink = document.createElement("a");
+    arLink.className = "m-link"; arLink.href = WEBAR_BASE + item.id; arLink.target = "_blank"; arLink.rel = "noopener";
+    arLink.textContent = `📱 Trải nghiệm WebAR (Ảnh ${item.id})`;
+    mFooter.appendChild(arLink);
+  }
+
+  if (item.yt) {
+    const a = document.createElement("a");
+    a.className = "m-link secondary"; a.href = item.yt; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = item.yt.includes("youtu") ? "▶ Xem bản đầy đủ trên YouTube" : "📰 Đọc bài viết gốc";
+    mFooter.appendChild(a);
+  }
+
+  if (item.type === "leader") {
+    const tblBtn = document.createElement("button");
+    tblBtn.className = "m-link secondary";
+    tblBtn.textContent = "📋 Bảng tổng hợp 43 Lãnh đạo (Phần II)";
+    tblBtn.addEventListener("click", () => { closeModal(); openDossier(2); });
+    mFooter.appendChild(tblBtn);
+  } else if (item.type === "history") {
+    const dosBtn = document.createElement("button");
+    dosBtn.className = "m-link secondary";
+    dosBtn.textContent = "📖 Xem trọn bộ 28 Ảnh Lịch sử (Phần V)";
+    dosBtn.addEventListener("click", () => { closeModal(); openDossier(5); });
+    mFooter.appendChild(dosBtn);
+  } else if (item.type === "ceremony") {
+    const dosBtn = document.createElement("button");
+    dosBtn.className = "m-link secondary";
+    dosBtn.textContent = "📖 Xem toàn văn Phần I & VI";
+    dosBtn.addEventListener("click", () => { closeModal(); openDossier(1); });
+    mFooter.appendChild(dosBtn);
+  }
+
+  if (viewTargets[item.key]) {
+    const flyBtn = document.createElement("button");
+    flyBtn.className = "m-link ghost";
+    flyBtn.textContent = "🎯 Định vị trên vách 3D";
+    flyBtn.addEventListener("click", () => { closeModal(); goToView(item.key); });
+    mFooter.appendChild(flyBtn);
+  }
+
+  const sameGroup = ALL_EXHIBITS.filter(x => x.type === item.type);
+  const curIdx = sameGroup.findIndex(x => x.key === item.key);
+  if (curIdx !== -1 && sameGroup.length > 1) {
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "m-link ghost"; prevBtn.textContent = "◀ Trước";
+    prevBtn.addEventListener("click", () => openModal(sameGroup[(curIdx - 1 + sameGroup.length) % sameGroup.length]));
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "m-link ghost"; nextBtn.textContent = "Tiếp ▶";
+    nextBtn.addEventListener("click", () => openModal(sameGroup[(curIdx + 1) % sameGroup.length]));
+    mFooter.appendChild(prevBtn);
+    mFooter.appendChild(nextBtn);
+  }
+  modalOverlay.classList.add("open");
+}
+
+// =====================================================================
+// FULL 6-PART WORD DOSSIER MODAL (TOÀN VĂN HỒ SƠ CHI TIẾT)
+// =====================================================================
+const dossierOverlay = document.getElementById("dossierOverlay");
+const dossierBody = document.getElementById("dossierBody");
+const dosTabs = Array.from(document.querySelectorAll(".dos-tab"));
+
+function jumpToExhibit(key) {
+  dossierOverlay.classList.remove("open");
+  const it = ALL_EXHIBITS.find(x => x.key === key);
+  if (autoTour) toggleTour(false);
+  if (viewTargets[key]) goToView(key);
+  if (it) openModal(it);
+}
+window.jumpToExhibit = jumpToExhibit;
+
+function renderDossierPart(partNum) {
+  dosTabs.forEach(t => t.classList.toggle("active", Number(t.dataset.part) === partNum));
+  let out = "";
+  if (partNum === 1) {
+    out += `<h3 class="dos-h3">PHẦN I. KHÁI QUÁT LỊCH SỬ, PHÂN KỲ PHÁT TRIỂN VÀ PHẦN THƯỞNG CAO QUÝ (1967 – 2026)</h3>`;
+    out += `<p class="dos-p">${ARCH.ceremony.intro || ""}</p>`;
+    out += `<h3 class="dos-h3">1.1. Phân kỳ 04 giai đoạn lịch sử phát triển (1967 – 2026)</h3>`;
+    out += `<table class="m-table"><thead><tr><th style="width:120px;">Giai đoạn</th><th style="width:260px;">Tên thời kỳ & Mô hình tổ chức</th><th>Dấu ấn lịch sử & Lãnh đạo tiêu biểu</th></tr></thead><tbody>`;
+    (ARCH.ceremony.stages || []).forEach(s => { out += `<tr><td><strong>${s.period}</strong></td><td><strong>${s.name}</strong></td><td>${s.detail}</td></tr>`; });
+    out += `</tbody></table>`;
+    out += `<h3 class="dos-h3">1.2. Niên biểu các Phần thưởng cao quý của Đảng, Nhà nước (1995 – 2025)</h3>`;
+    out += `<table class="m-table"><thead><tr><th style="width:120px;">Năm</th><th style="width:280px;">Danh hiệu / Phần thưởng cao quý</th><th>Ý nghĩa lịch sử</th></tr></thead><tbody>`;
+    (ARCH.ceremony.awards || []).forEach(a => { out += `<tr><td><strong>${a.year}</strong></td><td><strong>${a.name}</strong></td><td>${a.meaning}</td></tr>`; });
+    out += `</tbody></table>`;
+    out += `<h3 class="dos-h3">1.3. Tư liệu gốc: Huân chương Hồ Chí Minh (09/4/2007)</h3>`;
+    out += `<div class="leader-grid" style="margin-top:10px;"><div class="leader-portrait-box"><img src="${ARCH.ceremony.orderImg}" alt="Huân chương Hồ Chí Minh" /></div><div><p class="dos-p"><strong>${ARCH.ceremony.orderTitle}</strong></p><p class="dos-p">${ARCH.ceremony.orderDesc}</p><button class="m-link ghost" onclick="jumpToExhibit('cer_order')">🎯 Bay tới khung Huân chương trên Mảng 1</button></div></div>`;
+    out += `<h3 class="dos-h3">1.4. Tư liệu gốc: Bằng Danh hiệu Anh hùng Lực lượng vũ trang nhân dân (10/12/2025)</h3>`;
+    out += `<div class="leader-grid" style="margin-top:10px;"><div class="leader-portrait-box"><img src="${ARCH.ceremony.heroImg}" alt="Bằng Danh hiệu Anh hùng LLVTND 10/12/2025" /></div><div><p class="dos-p"><strong>${ARCH.ceremony.heroTitle}</strong></p><p class="dos-p">${ARCH.ceremony.heroDesc}</p><button class="m-link ghost" onclick="jumpToExhibit('cer_hero')">🎯 Bay tới Bằng Anh hùng LLVTND trên Mảng 1</button></div></div>`;
+  } else if (partNum === 2) {
+    const incKeys = new Set(ARCH.incumbentKeys || []);
+    const formerDeputies = (ARCH.deputies || []).filter(d => !incKeys.has(d.key));
+    const incumbents = [ARCH.chiefs[ARCH.chiefs.length - 1], ...(ARCH.deputies || []).filter(d => incKeys.has(d.key))].filter(Boolean);
+    out += `<p class="dos-p" style="color:#8cf7e6;"><em>💡 Mẹo: Nhấp vào bất kỳ dòng nào trong bảng để bay thẳng tới khung chân dung 3D và mở hồ sơ chi tiết của đồng chí đó.</em></p>`;
+    out += `<h3 class="dos-h3">2.1. Trưởng ban / Chánh Thanh tra Bộ Công an qua các thời kỳ (1967 – 2026) — 10 đồng chí</h3>`;
+    out += `<table class="m-table"><thead><tr><th style="width:48px;">STT</th><th style="width:230px;">Cấp bậc, Họ và tên</th><th style="width:220px;">Chức vụ</th><th style="width:130px;">Thời gian</th><th>Ghi chú / Tiểu sử nổi bật</th></tr></thead><tbody>`;
+    (ARCH.chiefs || []).forEach((c, idx) => {
+      out += `<tr class="dos-row-click" onclick="jumpToExhibit('${c.key}')"><td>${idx + 1}</td><td><strong>${c.shortName}</strong>${c.alias ? `<br/><span style="font-size:11.5px;color:#9fd8ce;">(Bí danh: ${c.alias})</span>` : ""}</td><td>${c.role}</td><td><strong>${c.period}</strong></td><td>${c.desc}</td></tr>`;
+    });
+    out += `</tbody></table>`;
+    out += `<h3 class="dos-h3">2.2. Nguyên Phó Trưởng ban / Nguyên Phó Chánh Thanh tra Bộ Công an (1975 – 2025) — ${formerDeputies.length} đồng chí</h3>`;
+    out += `<table class="m-table"><thead><tr><th style="width:48px;">STT</th><th style="width:230px;">Cấp bậc, Họ và tên</th><th style="width:220px;">Chức vụ</th><th style="width:130px;">Thời gian</th><th>Ghi chú / Trạng thái</th></tr></thead><tbody>`;
+    formerDeputies.forEach((d, idx) => {
+      out += `<tr class="dos-row-click" onclick="jumpToExhibit('${d.key}')"><td>${idx + 1}</td><td><strong>${d.shortName}</strong>${d.alias ? `<br/><span style="font-size:11.5px;color:#9fd8ce;">(Bí danh: ${d.alias})</span>` : ""}</td><td>${d.role}</td><td><strong>${d.period}</strong></td><td>${d.desc}</td></tr>`;
+    });
+    out += `</tbody></table>`;
+    out += `<h3 class="dos-h3">2.3. Ban Lãnh đạo Thanh tra Bộ Công an đương nhiệm (tính đến tháng 12/2026) — ${incumbents.length} đồng chí</h3>`;
+    out += `<p class="dos-p">Sắp xếp theo cơ cấu cấp ủy Đảng ủy Thanh tra Bộ: Bí thư Đảng ủy → Phó Bí thư Đảng ủy → Các Ủy viên Ban Thường vụ Đảng ủy.</p>`;
+    out += `<table class="m-table"><thead><tr><th style="width:48px;">STT</th><th style="width:230px;">Cấp bậc, Họ và tên</th><th style="width:240px;">Chức vụ Đảng & Chính quyền</th><th style="width:120px;">Bổ nhiệm</th><th>Tiểu sử công tác nổi bật</th></tr></thead><tbody>`;
+    incumbents.forEach((x, idx) => {
+      out += `<tr class="dos-row-click" onclick="jumpToExhibit('${x.key}')"><td>${idx + 1}</td><td><strong>${x.shortName}</strong></td><td>${x.role}</td><td><strong>${x.period}</strong></td><td>${x.desc}</td></tr>`;
+    });
+    out += `</tbody></table>`;
+  } else if (partNum === 3) {
+    out += `<h3 class="dos-h3">PHẦN III. CHÂN DUNG TRƯỞNG BAN / CHÁNH THANH TRA BỘ CÔNG AN (1967 – 2026)</h3>`;
+    out += `<p class="dos-p">Sắp xếp liên tục theo tiến trình lịch sử từ năm 1967 đến nay (10 đồng chí — đủ 10 ảnh chân dung sắc nét).</p><div class="dos-cards">`;
+    (ARCH.chiefs || []).forEach(c => {
+      out += `<div class="dos-card" onclick="jumpToExhibit('${c.key}')"><img src="${c.img}" alt="${c.shortName}" /><div class="dos-card-b"><div class="dos-card-code">${c.code} • ${c.status}</div><div class="dos-card-name">${c.title}</div><div class="dos-card-sub">${c.role}<br/><strong>${c.period}</strong></div></div></div>`;
+    });
+    out += `</div>`;
+  } else if (partNum === 4) {
+    out += `<h3 class="dos-h3">PHẦN IV. CHÂN DUNG PHÓ TRƯỞNG BAN / PHÓ CHÁNH THANH TRA BỘ CÔNG AN (1975 – 2026)</h3>`;
+    const clusters = [];
+    (ARCH.deputies || []).forEach(d => {
+      let cl = clusters.find(x => x.name === d.cluster);
+      if (!cl) { cl = { name: d.cluster, desc: d.clusterDesc, items: [] }; clusters.push(cl); }
+      cl.items.push(d);
+    });
+    clusters.forEach(cl => {
+      out += `<h3 class="dos-h3">${cl.name}</h3>${cl.desc ? `<p class="dos-p">${cl.desc}</p>` : ""}<div class="dos-cards">`;
+      cl.items.forEach(d => {
+        const imgTag = d.img ? `<img src="${d.img}" alt="${d.shortName}" />` : `<div style="height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#072422;color:#ebd082;padding:12px;text-align:center;"><div style="font-size:36px;">★</div><div style="font-size:12px;margin-top:6px;">Khung chờ bổ sung ảnh gốc (Phòng 1 – X05)</div></div>`;
+        out += `<div class="dos-card" onclick="jumpToExhibit('${d.key}')">${imgTag}<div class="dos-card-b"><div class="dos-card-code">${d.code} • ${d.status}</div><div class="dos-card-name">${d.title}</div><div class="dos-card-sub">${d.role}<br/><strong>${d.period}</strong></div></div></div>`;
+      });
+      out += `</div>`;
+    });
+  } else if (partNum === 5) {
+    out += `<h3 class="dos-h3">PHẦN V. TƯ LIỆU HÌNH ẢNH HOẠT ĐỘNG TIÊU BIỂU CỦA THANH TRA BỘ CÔNG AN (1992 – 2017)</h3>`;
+    out += `<p class="dos-p">Toàn bộ 28 ảnh tư liệu gốc đã được cắt tách sạch chữ in cũ và sắp xếp khoa học thành 04 chuyên đề trưng bày.</p>`;
+    (ARCH.themes || []).forEach(th => {
+      const items = (ARCH.activities || []).filter(a => a.theme === th.title);
+      out += `<h3 class="dos-h3">${th.title}</h3><p class="dos-p">${th.desc}</p><div class="dos-cards">`;
+      items.forEach(a => {
+        out += `<div class="dos-card land" onclick="jumpToExhibit('${a.key}')"><img src="${a.img}" alt="${a.code}" /><div class="dos-card-b"><div class="dos-card-code">${a.code}</div><div class="dos-card-sub" style="color:#e8f8f4;margin-top:4px;">${a.desc}</div></div></div>`;
+      });
+      out += `</div>`;
+    });
+  } else if (partNum === 6) {
+    out += `<h3 class="dos-h3">PHẦN VI. PHƯƠNG ÁN BỐ TRÍ PHÒNG TRƯNG BÀY & QUY CÁCH KỸ THUẬT HOÀN THIỆN</h3>`;
+    out += `<h3 class="dos-h3">6.1. Sơ đồ 04 mảng không gian trưng bày truyền thống (đã hiện thực hóa 100% trong không gian 3D)</h3>`;
+    out += `<table class="m-table"><thead><tr><th style="width:240px;">Không gian</th><th>Nội dung trưng bày chính</th><th style="width:260px;">Tư liệu sử dụng</th></tr></thead><tbody>`;
+    ((ARCH.part6 && ARCH.part6.zones) || []).forEach(z => { out += `<tr><td><strong>${z.zone}</strong></td><td>${z.content}</td><td>${z.source}</td></tr>`; });
+    out += `</tbody></table>`;
+    out += `<h3 class="dos-h3">6.2. Quy cách kỹ thuật in ấn & Hoàn thiện khung trưng bày</h3>`;
+    ((ARCH.part6 && ARCH.part6.specs) || []).forEach(sp => { out += `<p class="dos-p">${sp}</p>`; });
+  }
+  dossierBody.innerHTML = out;
+  dossierBody.scrollTop = 0;
+}
+
+function openDossier(partNum = 1) {
+  renderDossierPart(partNum);
+  dossierOverlay.classList.add("open");
+}
+document.getElementById("btnDossier").addEventListener("click", () => openDossier(1));
+document.getElementById("dossierClose").addEventListener("click", () => dossierOverlay.classList.remove("open"));
+dossierOverlay.addEventListener("click", (e) => { if (e.target === dossierOverlay) dossierOverlay.classList.remove("open"); });
+dosTabs.forEach(t => t.addEventListener("click", () => renderDossierPart(Number(t.dataset.part))));
+
+function closeModal() {
+  const v = mMedia.querySelector("video");
+  if (v) v.pause();
+  modalOverlay.classList.remove("open");
+  if (audioWasPlayingBeforeModal) {
+    audioWasPlayingBeforeModal = false;
+    bgAudio.play().then(syncAudioUI).catch(() => {});
+  }
+}
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); dirDrawer.classList.remove("open"); dossierOverlay.classList.remove("open"); } });
+
+// Interactive Directory & Search Drawer
+const dirDrawer = document.getElementById("dirDrawer");
+const dirSearch = document.getElementById("dirSearch");
+const dirList = document.getElementById("dirList");
+const dirCount = document.getElementById("dirCount");
+const btnDir = document.getElementById("btnDir");
+let activeFilter = "all";
+
+function normVN(s) {
+  return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+}
+
+function renderDirectory() {
+  const q = normVN(dirSearch.value.trim());
+  const filtered = ALL_EXHIBITS.filter((it) => {
+    if (activeFilter === "chief" && !(it.type === "leader" && it.isChief)) return false;
+    if (activeFilter === "deputy" && !(it.type === "leader" && !it.isChief)) return false;
+    if (activeFilter === "incumbent" && !(it.type === "leader" && (it.status || "").toUpperCase().includes("ĐƯƠNG NHIỆM"))) return false;
+    if (activeFilter === "history" && it.type !== "history") return false;
+    if (activeFilter === "photo" && it.type !== "photo") return false;
+    if (activeFilter === "ceremony" && it.type !== "ceremony") return false;
+    if (!q) return true;
+    const hay = normVN(`${it.title} ${it.role || ""} ${it.period || ""} ${it.alias || ""} ${it.desc || ""} ${it.code || ""} ${it.theme || ""}`);
+    return hay.includes(q);
+  });
+
+  dirList.innerHTML = "";
+  filtered.forEach((it) => {
+    const btn = document.createElement("button");
+    btn.className = "dir-item";
+    const src = it.img || (_photoStore[String(it.id)] || "");
+    const thumbHtml = src
+      ? `<img class="dir-thumb ${it.type !== "leader" ? "land" : ""}" src="${src}" alt="" loading="lazy" />`
+      : `<div class="dir-thumb" style="display:flex;align-items:center;justify-content:center;color:#ebd082;font-weight:700;">★</div>`;
+    const sub = it.type === "leader" ? `${it.role} (${it.period})` : (it.date || it.page || it.wing);
+    btn.innerHTML = `${thumbHtml}<div class="dir-meta"><div class="dir-code">${it.code || it.wing}</div><div class="dir-name">${it.title}</div><div class="dir-sub">${sub}</div></div>`;
+    btn.addEventListener("click", () => {
+      if (autoTour) toggleTour(false);
+      if (viewTargets[it.key]) goToView(it.key);
+      openModal(it);
+    });
+    dirList.appendChild(btn);
+  });
+  dirCount.textContent = `Hiển thị ${filtered.length} / ${ALL_EXHIBITS.length} tư liệu trưng bày`;
+}
+
+btnDir.addEventListener("click", () => {
+  dirDrawer.classList.toggle("open");
+  if (dirDrawer.classList.contains("open")) { renderDirectory(); dirSearch.focus(); }
+});
+document.getElementById("dirClose").addEventListener("click", () => dirDrawer.classList.remove("open"));
+dirSearch.addEventListener("input", renderDirectory);
+document.querySelectorAll(".dir-tab").forEach((tb) => {
+  tb.addEventListener("click", () => {
+    activeFilter = tb.dataset.filter;
+    document.querySelectorAll(".dir-tab").forEach(x => x.classList.toggle("active", x === tb));
+    renderDirectory();
+  });
+});
+
+// Narration Audio & Synchronized Auto-Tour HUD
+const bgAudio = document.getElementById("bgAudio");
+bgAudio.loop = true;
+const btnAudio = document.getElementById("btnAudio");
+const btnTour = document.getElementById("btnTour");
+const tourHud = document.getElementById("tourHud");
+const tourEq = document.getElementById("tourEq");
+const tourMeta = document.getElementById("tourMeta");
+const tourTitle = document.getElementById("tourTitle");
+const tourProgressBar = document.getElementById("tourProgressBar");
+
+function syncAudioUI() {
+  const playing = !bgAudio.paused;
+  btnAudio.classList.toggle("active", playing);
+  btnAudio.textContent = playing ? "⏸ Đang thuyết minh" : "🔊 Thuyết minh";
+  tourEq.classList.toggle("paused", !playing);
+  if (autoTour) {
+    const key = tourKeys[tourIdx];
+    tourMeta.textContent = `TRẠM ${tourIdx + 1}/${tourKeys.length} • ${playing ? "ĐANG PHÁT THUYẾT MINH" : "THUYẾT MINH TẠM DỪNG"}`;
+    tourTitle.textContent = tourLabels[key] || key;
+  }
+}
+bgAudio.addEventListener("play", syncAudioUI);
+bgAudio.addEventListener("pause", syncAudioUI);
+
+const dockBtns = Array.from(document.querySelectorAll(".dock-btn"));
+function goToView(key) {
+  const t = viewTargets[key];
+  if (!t) return;
+  desiredPos.copy(t.pos);
+  desiredLook.copy(t.look);
+  dockBtns.forEach(b => b.classList.toggle("active", b.dataset.view === key));
+  if (autoTour) {
+    const idx = tourKeys.indexOf(key);
+    if (idx !== -1) tourIdx = idx;
+    syncAudioUI();
+  }
+}
+dockBtns.forEach(btn => btn.addEventListener("click", () => {
+  if (autoTour) toggleTour(false);
+  goToView(btn.dataset.view);
+}));
+
+function toggleTour(state) {
+  autoTour = typeof state === "boolean" ? state : !autoTour;
+  btnTour.classList.toggle("active", autoTour);
+  btnTour.textContent = autoTour ? "⏸ Dừng tham quan" : "▶ Tham quan tự động";
+  tourHud.classList.toggle("show", autoTour);
+  if (autoTour) {
+    tourTimer = 0;
+    tourProgressBar.style.width = "0%";
+    goToView(tourKeys[tourIdx]);
+    if (bgAudio.paused) {
+      bgAudio.play().then(() => {
+        syncAudioUI();
+        showToast("▶ Đã bắt đầu Tham quan tự động 4 Mảng kèm thuyết minh!");
+      }).catch(() => {
+        syncAudioUI();
+        showToast("Đã bật Tham quan tự động. Nhấn '🔊 Thuyết minh' để mở âm thanh.");
+      });
+    } else {
+      syncAudioUI();
+    }
+  } else {
+    if (!bgAudio.paused) {
+      bgAudio.pause();
+      syncAudioUI();
+    }
+  }
+}
+btnTour.addEventListener("click", () => toggleTour());
+document.getElementById("btnTourPrev").addEventListener("click", () => {
+  tourTimer = 0;
+  tourIdx = (tourIdx - 1 + tourKeys.length) % tourKeys.length;
+  goToView(tourKeys[tourIdx]);
+});
+document.getElementById("btnTourNext").addEventListener("click", () => {
+  tourTimer = 0;
+  tourIdx = (tourIdx + 1) % tourKeys.length;
+  goToView(tourKeys[tourIdx]);
+});
+btnAudio.addEventListener("click", () => {
+  if (bgAudio.paused) {
+    bgAudio.play().then(syncAudioUI).catch(() => showToast("Nhấp lại để phát âm thanh thuyết minh."));
+  } else {
+    bgAudio.pause();
+    syncAudioUI();
+  }
+});
+
+const btnQuality = document.getElementById("btnQuality");
+const qLabels = ["✦ Mượt (1x)", "✦ Chuẩn (1.5x)", "✦ 2K Siêu nét"];
+btnQuality.addEventListener("click", () => {
+  qualityLevel = (qualityLevel + 1) % 3;
+  btnQuality.textContent = qLabels[qualityLevel];
+  applyQuality();
+  showToast(`Đã chuyển chế độ đồ họa: ${qLabels[qualityLevel]}`);
+});
+
+document.getElementById("btnShot").addEventListener("click", () => {
+  showToast("Đang kết xuất ảnh 2K (2560×1440)...");
+  setTimeout(() => {
+    const oldW = window.innerWidth, oldH = window.innerHeight;
+    const oldPR = renderer.getPixelRatio();
+    renderer.setPixelRatio(1);
+    renderer.setSize(2560, 1440, false);
+    camera.aspect = 2560 / 1440;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    const dataUrl = renderer.domElement.toDataURL("image/png");
+    renderer.setPixelRatio(oldPR);
+    renderer.setSize(oldW, oldH, false);
+    camera.aspect = oldW / oldH;
+    camera.updateProjectionMatrix();
+
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "Phong_Trung_Bay_So_3D_4Mang_Thanh_Tra_CAND.png";
+    a.click();
+    showToast("Đã lưu ảnh chụp 2K (2560×1440)!");
+  }, 60);
+});
+
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  applyQuality();
+});
+
+
+// =====================================================================
+// STUDIO ARCHITECTURAL POLISH: FLOOR INLAYS, GALLERY LIGHTS, RADAR & HOTKEYS
+// =====================================================================
+// Concentric brass floor inlay rings on the emerald-marble promenade
+[11.2, 16.4, 20.6].forEach((rr) => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.032, 12, 96), brassMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.012;
+  scene.add(ring);
+});
+
+// 4 Warm Museum Gallery Accent Lights illuminating each Mảng with architectural depth
+[
+  { a: -Math.PI / 2, color: 0xffe8b8, intensity: 1.55 },
+  { a: 0,            color: 0xfff0d0, intensity: 1.65 },
+  { a: Math.PI / 2,  color: 0xe6fff8, intensity: 1.45 },
+  { a: Math.PI,      color: 0xd6fff6, intensity: 1.55 }
+].forEach((zl) => {
+  const pt = new THREE.PointLight(zl.color, zl.intensity, 28, 1.5);
+  pt.position.set(Math.cos(zl.a) * 15.2, 7.6, Math.sin(zl.a) * 15.2);
+  scene.add(pt);
+});
+
+// Tactile Hover Elevation: gently scales hovered 3D frame for studio polish
+let hoveredFrameGroup = null;
+const origPickItem = pickItem;
+const _hoverTargets = new Set();
+
+// Cinematic Intro Fly-In from high sweeping architectural vantage
+camPos.set(14.5, 14.8, 25.5);
+camLook.set(0, 3.2, 0);
+
+// Cinema Mode Toggle (H key or 👁 button)
+const btnCinema = document.getElementById("btnCinema");
+const cinemaExitBtn = document.getElementById("cinemaExitBtn");
+function toggleCinemaMode(force) {
+  const next = typeof force === "boolean" ? force : !document.body.classList.contains("cinema-mode");
+  document.body.classList.toggle("cinema-mode", next);
+  if (next) showToast("Chế độ Toàn cảnh Studio • Bấm H hoặc nút góc trên phải để hiện lại giao diện");
+}
+btnCinema.addEventListener("click", () => toggleCinemaMode(true));
+cinemaExitBtn.addEventListener("click", () => toggleCinemaMode(false));
+
+// Update compact audio icon state
+const _origSyncAudioUI = syncAudioUI;
+syncAudioUI = function() {
+  _origSyncAudioUI();
+  btnAudio.textContent = bgAudio.paused ? "🔊" : "⏸";
+};
+
+// Update compact quality label
+const _qShort = ["✦ 1x", "✦ 1.5x", "✦ 2K"];
+btnQuality.textContent = _qShort[qualityLevel] || "✦ 2K";
+
+// Interactive 360° Compass Radar
+const compassCanvas = document.getElementById("compassCanvas");
+const compassCtx = compassCanvas ? compassCanvas.getContext("2d") : null;
+if (compassCanvas) {
+  compassCanvas.addEventListener("click", (e) => {
+    const rect = compassCanvas.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(dx, dy) < 16) { goToView("center"); return; }
+    const ang = Math.atan2(dy, dx);
+    if (ang >= -3*Math.PI/4 && ang < -Math.PI/4) goToView("mang1");
+    else if (ang >= -Math.PI/4 && ang < Math.PI/4) goToView("mang2");
+    else if (ang >= Math.PI/4 && ang < 3*Math.PI/4) goToView("mang3");
+    else goToView("mang4");
+  });
+}
+
+function drawCompassRadar() {
+  if (!compassCtx) return;
+  const ctx = compassCtx;
+  ctx.clearRect(0, 0, 192, 192);
+  // Subtle concentric radar rings
+  ctx.strokeStyle = "rgba(235,208,130,0.22)"; ctx.lineWidth = 1.5;
+  [36, 62, 84].forEach(r => { ctx.beginPath(); ctx.arc(96, 96, r, 0, Math.PI * 2); ctx.stroke(); });
+  // Crosshairs separating 4 Mảng
+  ctx.strokeStyle = "rgba(62,242,214,0.18)"; ctx.lineWidth = 1;
+  [Math.PI/4, 3*Math.PI/4].forEach(a => {
+    ctx.beginPath();
+    ctx.moveTo(96 + Math.cos(a)*84, 96 + Math.sin(a)*84);
+    ctx.lineTo(96 - Math.cos(a)*84, 96 - Math.sin(a)*84);
+    ctx.stroke();
+  });
+  // Camera look direction cone
+  const lookDir = camLook.clone().sub(camPos);
+  const yaw = Math.atan2(lookDir.z, lookDir.x);
+  ctx.save();
+  ctx.translate(96, 96);
+  const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 78);
+  grad.addColorStop(0, "rgba(235,208,130,0.52)");
+  grad.addColorStop(1, "rgba(62,242,214,0.04)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, 78, yaw - 0.44, yaw + 0.44);
+  ctx.closePath();
+  ctx.fill();
+  // Gold center dot
+  ctx.fillStyle = "#ffe596";
+  ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Keyboard Studio Shortcuts (1-4 zones, 0 overview, Space tour, H cinema, F search)
+window.addEventListener("keydown", (e) => {
+  if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "0") goToView("overview");
+  else if (e.key === "1") goToView("mang1");
+  else if (e.key === "2") goToView("mang2");
+  else if (e.key === "3") goToView("mang3");
+  else if (e.key === "4") goToView("mang4");
+  else if (e.key === "h" || e.key === "H") toggleCinemaMode();
+  else if (e.key === "f" || e.key === "F") { e.preventDefault(); dirDrawer.classList.add("open"); renderDirectory(); dirSearch.focus(); }
+  else if (e.code === "Space" && !modalOverlay.classList.contains("open") && !dossierOverlay.classList.contains("open")) {
+    e.preventDefault(); toggleTour();
+  }
+});
+
+
+// =====================================================================
+// MASTER 3D GRAPHICS UPGRADE — ARCHITECTURAL DOME, 4 PAVILION WALLS,
+// ASTROLABE MONUMENT, CEREMONIAL BOLLARDS, VOLUMETRIC CONES & HOVER LIFT
+// =====================================================================
+
+// A. 12 Curved Architectural Bronze Dome Ribs connecting columns to oculus
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2 + Math.PI / 12;
+  const pts = [];
+  for (let s = 0; s <= 14; s++) {
+    const t = s / 14;
+    const rr = (rotundaR - 0.9) * (1 - t) + 6.2 * t;
+    const yy = 13.7 + Math.sin(t * Math.PI * 0.62) * 2.55 - (1 - t) * 0.1;
+    pts.push(new THREE.Vector3(Math.cos(a) * rr, yy, Math.sin(a) * rr));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const rib = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.13, 8, false), bronzeMat);
+  scene.add(rib);
+  // Subtle inner gold trim spline along rib
+  const trimPts = pts.map(p => new THREE.Vector3(p.x * 0.992, p.y - 0.12, p.z * 0.992));
+  const trimRib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trimPts), 16, 0.032, 6, false), brassMat);
+  scene.add(trimRib);
+}
+
+// B. Bespoke Curved Architectural Museum Walls for ALL 4 Mảng (with Brass Cornice, Skirting & LED Cove)
+// Remove old Mảng 2-only backdrop and build a unified 4-pavilion gallery wall system
+if (typeof leaderBackdrop !== "undefined") scene.remove(leaderBackdrop);
+
+const pavilionWalls = [
+  { center: -Math.PI / 2, span: 1.46, color: 0x261016, ledMat: goldEnergyMat, hasDivider: false }, // Mảng 1: Imperial Crimson-Emerald
+  { center: 0,            span: 1.54, color: 0x3b0c10, ledMat: goldEnergyMat, hasDivider: true  }, // Mảng 2: Ceremonial Burgundy (43 Leaders)
+  { center: Math.PI / 2,  span: 1.52, color: 0x092426, ledMat: cyanEnergyMat, hasDivider: false }, // Mảng 3: Heritage Deep Teal
+  { center: Math.PI,      span: 1.50, color: 0x072024, ledMat: cyanEnergyMat, hasDivider: false }  // Mảng 4: Futuristic Emerald-Obsidian
+];
+
+pavilionWalls.forEach((pw) => {
+  // Three.js CylinderGeometry theta=0 is at +Z (x=sin(t), z=cos(t)); our angle a has x=cos(a), z=sin(a) => theta = PI/2 - a
+  const thetaCenter = Math.PI / 2 - pw.center;
+  const thetaStart = thetaCenter - pw.span / 2;
+  const wallR = 21.74;
+
+  // Main velvet/matte architectural wall panel
+  const panel = new THREE.Mesh(
+    new THREE.CylinderGeometry(wallR, wallR, 6.05, 48, 1, true, thetaStart, pw.span),
+    new THREE.MeshStandardMaterial({ color: pw.color, roughness: 0.72, metalness: 0.10, side: THREE.BackSide })
+  );
+  panel.position.y = 3.18;
+  scene.add(panel);
+
+  // Lower emerald-marble architectural skirting / plinth (y = 0..0.34)
+  const skirt = new THREE.Mesh(
+    new THREE.CylinderGeometry(wallR - 0.08, wallR - 0.04, 0.34, 40, 1, true, thetaStart, pw.span),
+    marblePedestalMat
+  );
+  skirt.material = marblePedestalMat.clone();
+  skirt.material.side = THREE.BackSide;
+  skirt.position.y = 0.17;
+  scene.add(skirt);
+
+  // Upper gilded brass cornice & glowing recessed cove light strip
+  const topTrim = new THREE.Mesh(
+    new THREE.CylinderGeometry(wallR - 0.06, wallR - 0.06, 0.12, 48, 1, true, thetaStart, pw.span),
+    new THREE.MeshStandardMaterial({ color: 0xd9a42e, roughness: 0.24, metalness: 0.82, side: THREE.BackSide })
+  );
+  topTrim.position.y = 6.22;
+  scene.add(topTrim);
+
+  const coveLed = new THREE.Mesh(
+    new THREE.CylinderGeometry(wallR - 0.09, wallR - 0.09, 0.045, 48, 1, true, thetaStart, pw.span),
+    pw.ledMat.clone()
+  );
+  coveLed.material.side = THREE.BackSide;
+  coveLed.position.y = 6.10;
+  scene.add(coveLed);
+
+  // Two fluted bronze & brass architectural pilasters framing left & right ends of each Mảng
+  [-pw.span / 2, pw.span / 2].forEach((offset) => {
+    const pa = pw.center + offset;
+    const pil = new THREE.Group();
+    pil.position.set(Math.cos(pa) * (wallR - 0.15), 0, Math.sin(pa) * (wallR - 0.15));
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), brassMat);
+    base.position.y = 0.21;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 5.75, 16), bronzeMat);
+    shaft.position.y = 3.22;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.22, 0.44), brassMat);
+    cap.position.y = 6.18;
+    pil.add(base, shaft, cap);
+    scene.add(pil);
+  });
+
+  // For Mảng 2 (43 Leaders): gleaming horizontal brass divider rail separating 10 Chiefs (top) from 33 Deputies (below)
+  if (pw.hasDivider) {
+    const divRail = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallR - 0.10, wallR - 0.10, 0.055, 48, 1, true, thetaStart + 0.03, pw.span - 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xf0d27a, emissive: 0x6b4d08, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.85, side: THREE.BackSide })
+    );
+    divRail.position.y = 3.74;
+    scene.add(divRail);
+  }
+
+  // Soft Volumetric Museum Spotlight Cone illuminating each Mảng from overhead
+  const spotCone = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.6, 6.4, 9.8, 32, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: pw.center === -Math.PI / 2 || pw.center === 0 ? 0xffefc2 : 0x86fff0,
+      transparent: true, opacity: 0.026,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+    })
+  );
+  spotCone.position.set(Math.cos(pw.center) * 18.2, 5.8, Math.sin(pw.center) * 18.2);
+  scene.add(spotCone);
+});
+
+// C. Grand Central Monument Upgrade: 3 Counter-Rotating Golden Astrolabe Rings + Rear Author Plaque
+const astrolabeRings = [];
+[
+  { r: 1.88, tube: 0.026, tiltX: 0.42, tiltZ: 0.25, speed: 0.22, mat: brassMat },
+  { r: 2.12, tube: 0.018, tiltX: -0.38, tiltZ: 0.55, speed: -0.17, mat: cyanEnergyMat },
+  { r: 2.34, tube: 0.022, tiltX: 0.22, tiltZ: -0.48, speed: 0.13, mat: goldEnergyMat }
+].forEach((cfg) => {
+  const rg = new THREE.Group();
+  rg.position.y = 3.28;
+  rg.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, cfg.tube, 14, 96), cfg.mat);
+  rg.add(torus);
+  // 4 small golden orbital star nodes on each ring
+  for (let k = 0; k < 4; k++) {
+    const ka = (k / 4) * Math.PI * 2;
+    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), goldEnergyMat);
+    node.position.set(Math.cos(ka) * cfg.r, Math.sin(ka) * cfg.r, 0);
+    rg.add(node);
+  }
+  rg.userData.speed = cfg.speed;
+  centerGroup.add(rg);
+  astrolabeRings.push(rg);
+});
+
+// Dignified engraved author & contest credit plaque on opposite side of central dais
+const authorPlaque = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.2, 0.54),
+  new THREE.MeshStandardMaterial({
+    map: makePlaqueTex("TRẦN NGUYỄN ĐỨC TÂM • PX05 CÀ MAU", "TÁC PHẨM DỰ THI 60 NĂM THANH TRA CAND • THIẾT KẾ BỞI TAMPX05CM"),
+    roughness: 0.25, metalness: 0.35
+  })
+);
+authorPlaque.position.set(0, 1.08, -1.50);
+authorPlaque.rotation.y = Math.PI;
+authorPlaque.rotation.x = -0.14;
+centerGroup.add(authorPlaque);
+
+// D. 8 Sculpted Brass-and-Lantern Ceremonial Bollards flanking the 4 Bridge Entrances
+for (let i = 0; i < 4; i++) {
+  const ba = (i / 4) * Math.PI * 2;
+  [-0.16, 0.16].forEach((da) => {
+    const a = ba + da;
+    const r = 8.75;
+    const bol = new THREE.Group();
+    bol.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.24, 16), marblePedestalMat);
+    foot.position.y = 0.12;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.10, 0.92, 16), bronzeMat);
+    stem.position.y = 0.68;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.10, 16), brassMat);
+    collar.position.y = 1.16;
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), goldEnergyMat);
+    orb.position.y = 1.32;
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: goldGlowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.45, depthWrite: false
+    }));
+    halo.scale.set(0.75, 0.75, 1); halo.position.y = 1.32;
+    bol.add(foot, stem, collar, orb, halo);
+    scene.add(bol);
+  });
+}
+
+// E. Warm Golden Floating Shimmer Particles (200 dust motes rising in dome light)
+const goldMoteCount = 200;
+const goldMotePos = new Float32Array(goldMoteCount * 3);
+for (let i = 0; i < goldMoteCount; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 1.5 + Math.random() * 19.5;
+  goldMotePos[i * 3]     = Math.cos(a) * r;
+  goldMotePos[i * 3 + 1] = 0.5 + Math.random() * 14.0;
+  goldMotePos[i * 3 + 2] = Math.sin(a) * r;
+}
+const goldMoteGeo = new THREE.BufferGeometry();
+goldMoteGeo.setAttribute("position", new THREE.BufferAttribute(goldMotePos, 3));
+const goldMotePoints = new THREE.Points(goldMoteGeo, new THREE.PointsMaterial({
+  size: 0.14, map: goldGlowTex, transparent: true, opacity: 0.65,
+  blending: THREE.AdditiveBlending, depthWrite: false
+}));
+scene.add(goldMotePoints);
+
+// F. Tactile 3D Frame Hover Elevation (smooth spring scale on hovered exhibit frame)
+let activeHoverGroup = null;
+const allFrameGroups = new Set();
+clickableMeshes.forEach(m => { if (m.parent && m.parent.isGroup) allFrameGroups.add(m.parent); });
+
+const _origHandleHover = handleHover;
+handleHover = function(e) {
+  _origHandleHover(e);
+  if (isDragging) { activeHoverGroup = null; return; }
+  mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObjects(clickableMeshes, false);
+  activeHoverGroup = (hits.length && hits[0].object.parent && hits[0].object.parent.isGroup) ? hits[0].object.parent : null;
+};
+
+// G. Lighting Mood Switcher (Hoàng Kim vs Sáng Hội Trường)
+let brightAuditoriumMode = false;
+const btnLightMood = document.getElementById("btnLightMood");
+if (btnLightMood) {
+  btnLightMood.addEventListener("click", () => {
+    brightAuditoriumMode = !brightAuditoriumMode;
+    btnLightMood.classList.toggle("active", brightAuditoriumMode);
+    renderer.toneMappingExposure = brightAuditoriumMode ? 1.48 : 1.15;
+    scene.fog.density = brightAuditoriumMode ? 0.0042 : 0.0085;
+    showToast(brightAuditoriumMode ? "☀ Chế độ Ánh sáng Hội trường (Sáng rõ cho máy chiếu)" : "✦ Chế độ Ánh sáng Hoàng kim Studio");
+  });
+}
+
+
+// =====================================================================
+// AUDIO-DRIVEN 100% SYNCHRONIZED MALE NARRATION TOUR ENGINE (NamMinhNeural)
+// =====================================================================
+const SYNC_AUDIO_MAP = window.TOUR_AUDIO_MAP || {};
+const SYNC_TOUR_KEYS = Object.keys(SYNC_AUDIO_MAP);
+if (SYNC_TOUR_KEYS.length > 0) {
+  tourKeys.length = 0;
+  SYNC_TOUR_KEYS.forEach(k => {
+    tourKeys.push(k);
+    tourLabels[k] = SYNC_AUDIO_MAP[k].label || tourLabels[k] || k;
+  });
+}
+
+bgAudio.loop = false;
+let audioNarrationEnabled = false;
+let tourAdvancePending = null;
+
+const tourSubEl = document.getElementById("tourSub");
+let lastGazeZone = null;
+let gazeHoldTimer = 0;
+let activeNarrationKey = "overview";
+
+function updateSubtitleHUD(key) {
+  const entry = SYNC_AUDIO_MAP[key];
+  if (!entry) return;
+  activeNarrationKey = key;
+  const idx = tourKeys.indexOf(key);
+  const playing = !bgAudio.paused;
+  if (idx !== -1) {
+    tourMeta.textContent = `TRẠM ${idx + 1}/${tourKeys.length} • ${playing ? "ĐANG THUYẾT MINH GIỌNG NAM" : "THUYẾT MINH TẠM DỪNG"}`;
+  } else {
+    tourMeta.textContent = playing ? "ĐANG THUYẾT MINH THEO GÓC NHÌN" : "THUYẾT MINH TẠM DỪNG";
+  }
+  tourTitle.textContent = entry.label || tourLabels[key] || key;
+  if (tourSubEl) tourSubEl.textContent = entry.sub || "";
+  if (audioNarrationEnabled || autoTour) tourHud.classList.add("show");
+}
+
+function playStopNarration(key, forcePlay = false) {
+  const entry = SYNC_AUDIO_MAP[key];
+  if (!entry) return;
+  if (!forcePlay && !audioNarrationEnabled && !autoTour) return;
+  const fullUrl = entry.src;
+  if (bgAudio.getAttribute("data-stop") !== key) {
+    bgAudio.setAttribute("data-stop", key);
+    bgAudio.src = fullUrl;
+  }
+  bgAudio.currentTime = 0;
+  updateSubtitleHUD(key);
+  bgAudio.play().then(() => {
+    audioNarrationEnabled = true;
+    updateSubtitleHUD(key);
+    syncAudioUI();
+  }).catch(() => {
+    syncAudioUI();
+  });
+}
+
+// Smart Gaze-Zone Detector: when audio is ON and user pans/rotates manually toward a Mảng, auto-narrate that zone!
+function detectManualGazeZone(dt) {
+  if (!audioNarrationEnabled || autoTour || isDragging || modalOverlay.classList.contains("open")) {
+    gazeHoldTimer = 0;
+    return;
+  }
+  const dir = camLook.clone().sub(camPos);
+  const distToOrigin = camPos.length();
+  let zone = null;
+  if (distToOrigin < 8.5 && camLook.length() < 3.5) {
+    zone = "center";
+  } else if (distToOrigin > 20.5 && camLook.length() < 3.0) {
+    zone = "overview";
+  } else {
+    const yaw = Math.atan2(dir.z, dir.x); // -PI..PI
+    if (yaw >= -3*Math.PI/4 && yaw < -Math.PI/4) zone = "mang1";
+    else if (yaw >= -Math.PI/4 && yaw < Math.PI/4) zone = "mang2";
+    else if (yaw >= Math.PI/4 && yaw < 3*Math.PI/4) zone = "mang3";
+    else zone = "mang4";
+  }
+  if (zone && zone !== activeNarrationKey) {
+    if (zone === lastGazeZone) {
+      gazeHoldTimer += dt;
+      if (gazeHoldTimer >= 1.15) {
+        gazeHoldTimer = 0;
+        dockBtns.forEach(b => b.classList.toggle("active", b.dataset.view === zone));
+        playStopNarration(zone, true);
+      }
+    } else {
+      lastGazeZone = zone;
+      gazeHoldTimer = 0;
+    }
+  } else {
+    gazeHoldTimer = 0;
+  }
+}
+
+// Auto-advance to the exact next 3D viewpoint when the current stop's male voiceover finishes!
+bgAudio.addEventListener("ended", () => {
+  if (autoTour && !modalOverlay.classList.contains("open")) {
+    clearTimeout(tourAdvancePending);
+    tourAdvancePending = setTimeout(() => {
+      if (!autoTour) return;
+      tourTimer = 0;
+      tourIdx = (tourIdx + 1) % tourKeys.length;
+      goToView(tourKeys[tourIdx]);
+    }, 650);
+  }
+});
+
+// Enhance goToView so camera movement & male voiceover are ALWAYS 100% synchronized!
+const _baseGoToView = goToView;
+goToView = function(key) {
+  clearTimeout(tourAdvancePending);
+  _baseGoToView(key);
+  if (SYNC_AUDIO_MAP[key] && (autoTour || audioNarrationEnabled)) {
+    playStopNarration(key, autoTour);
+  }
+};
+
+// Enhance toggleTour so starting tour plays Stop 1 audio cleanly and drives camera timing from audio
+const _baseToggleTour = toggleTour;
+toggleTour = function(state) {
+  clearTimeout(tourAdvancePending);
+  const willStart = typeof state === "boolean" ? state : !autoTour;
+  if (willStart) {
+    audioNarrationEnabled = true;
+    autoTour = true;
+    btnTour.classList.toggle("active", true);
+    btnTour.textContent = "⏸ Dừng tham quan";
+    tourHud.classList.toggle("show", true);
+    tourTimer = 0;
+    tourProgressBar.style.width = "0%";
+    const key = tourKeys[tourIdx] || "overview";
+    _baseGoToView(key);
+    playStopNarration(key, true);
+    showToast("▶ Đã bắt đầu Tham quan tự động — Thuyết minh giọng nam khớp từng góc nhìn!");
+  } else {
+    _baseToggleTour(false);
+    audioNarrationEnabled = false;
+  }
+};
+
+// Update btnAudio toggle to narrate the currently active zone!
+btnAudio.replaceWith(btnAudio.cloneNode(true));
+const newBtnAudio = document.getElementById("btnAudio");
+newBtnAudio.addEventListener("click", () => {
+  if (bgAudio.paused) {
+    audioNarrationEnabled = true;
+    const activeDock = document.querySelector(".dock-btn.active");
+    const curKey = autoTour ? tourKeys[tourIdx] : (activeDock ? activeDock.dataset.view : "overview");
+    if (SYNC_AUDIO_MAP[curKey]) {
+      playStopNarration(curKey, true);
+    } else {
+      bgAudio.play().then(syncAudioUI).catch(() => {});
+    }
+  } else {
+    audioNarrationEnabled = false;
+    bgAudio.pause();
+    if (!autoTour) tourHud.classList.remove("show");
+    syncAudioUI();
+  }
+});
+// Keep syncAudioUI updating the new button element
+const _syncBeforeAudioBtn = syncAudioUI;
+syncAudioUI = function() {
+  _syncBeforeAudioBtn();
+  const playing = !bgAudio.paused;
+  newBtnAudio.classList.toggle("active", playing);
+  newBtnAudio.textContent = playing ? "⏸" : "🔊";
+};
+
+// =====================================================================
+// 11. MAIN ANIMATION LOOP
+// =====================================================================
+const clock = new THREE.Clock();
+let lastKioskUpdate = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+
+  // Smooth cinematic camera easing
+  camPos.lerp(desiredPos, 1 - Math.exp(-4.8 * dt));
+  camLook.lerp(desiredLook, 1 - Math.exp(-5.6 * dt));
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+
+  // Audio-Synchronized Auto-tour progression with gentle cinematic orbital sway & real-time audio progress bar
+  if (autoTour && !modalOverlay.classList.contains("open")) {
+    tourTimer += dt;
+    const baseTarget = viewTargets[tourKeys[tourIdx]];
+    if (baseTarget) {
+      const sway = Math.sin(tourTimer * 0.45) * 0.085;
+      const offset = baseTarget.pos.clone().sub(baseTarget.look);
+      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), sway);
+      desiredPos.copy(baseTarget.look).add(offset);
+    }
+    if (!bgAudio.paused && bgAudio.duration && isFinite(bgAudio.duration)) {
+      tourProgressBar.style.width = Math.min(100, (bgAudio.currentTime / bgAudio.duration) * 100).toFixed(1) + "%";
+    } else if (bgAudio.paused) {
+      // Fallback timer only if user paused audio during tour
+      const curEntry = SYNC_AUDIO_MAP[tourKeys[tourIdx]];
+      const fallbackDur = (curEntry && curEntry.dur) ? curEntry.dur : TOUR_STEP_DURATION;
+      tourProgressBar.style.width = Math.min(100, (tourTimer / fallbackDur) * 100).toFixed(1) + "%";
+      if (tourTimer > fallbackDur) {
+        tourTimer = 0;
+        tourIdx = (tourIdx + 1) % tourKeys.length;
+        goToView(tourKeys[tourIdx]);
+      }
+    }
+  }
+
+  // Emblem & artifact subtle museum rotation
+  emblemRig.rotation.y = t * 0.34;
+  artifactTurners.forEach(item => { item.obj.rotation.y = t * item.speed; });
+  portalSpinners.forEach((sp, i) => { sp.rotation.z = t * (i % 2 === 0 ? 0.12 : -0.10); });
+
+  // Gentle water ripples & floating lotus blossoms
+  waterBump.offset.x = t * 0.014;
+  waterBump.offset.y = t * 0.009;
+  lotusGroups.forEach(lg => {
+    lg.position.y = lg.userData.baseY + Math.sin(t * 1.4 + lg.userData.phase) * 0.015;
+    lg.rotation.z = Math.sin(t * 0.9 + lg.userData.phase) * 0.018;
+  });
+
+  // Floating holographic data cubes
+  holoCubes.forEach(cg => {
+    cg.position.y = cg.userData.baseY + Math.sin(t * 1.1 + cg.userData.phase) * 0.24;
+    cg.rotation.x += cg.userData.rx;
+    cg.rotation.y += cg.userData.ry;
+  });
+
+  // Rising light motes
+  const mp = moteGeo.attributes.position.array;
+  for (let i = 0; i < moteCount; i++) {
+    mp[i * 3 + 1] += dt * 0.32;
+    if (mp[i * 3 + 1] > 14.2) mp[i * 3 + 1] = 0.4;
+  }
+  moteGeo.attributes.position.needsUpdate = true;
+
+  // Update HV-06 Kiosk screen at ~15 fps (crisp, bright, smooth crossfade & live visualizer)
+  if (kioskScreenUpdater && (t - lastKioskUpdate > 0.066)) {
+    lastKioskUpdate = t;
+    kioskScreenUpdater(t);
+  }
+
+  // Counter-rotating golden astrolabe rings on Central 60-Year Monument
+  astrolabeRings.forEach((rg) => { rg.rotation.y = t * rg.userData.speed; });
+
+  // Rising warm-gold shimmer motes
+  const gmp = goldMoteGeo.attributes.position.array;
+  for (let i = 0; i < goldMoteCount; i++) {
+    gmp[i * 3 + 1] += dt * 0.24;
+    if (gmp[i * 3 + 1] > 14.5) gmp[i * 3 + 1] = 0.5;
+  }
+  goldMoteGeo.attributes.position.needsUpdate = true;
+
+  // Tactile 3D Frame Hover Lift (smooth spring scaling)
+  const liftEase = 1 - Math.exp(-9.0 * dt);
+  allFrameGroups.forEach((fg) => {
+    const targetS = (fg === activeHoverGroup) ? 1.045 : 1.0;
+    const curS = fg.scale.x;
+    if (Math.abs(curS - targetS) > 0.0005) {
+      fg.scale.setScalar(curS + (targetS - curS) * liftEase);
+    }
+  });
+
+  detectManualGazeZone(dt);
+  if (!autoTour && audioNarrationEnabled && !bgAudio.paused && bgAudio.duration && isFinite(bgAudio.duration)) {
+    tourProgressBar.style.width = Math.min(100, (bgAudio.currentTime / bgAudio.duration) * 100).toFixed(1) + "%";
+  }
+  drawCompassRadar();
+  renderer.render(scene, camera);
+}
+
+// Hide loader gracefully once initial render completes
+animate();
+setTimeout(() => {
+  document.getElementById("loader").classList.add("hide");
+}, 550);
+</script>
+</body>
+</html>
