@@ -31,25 +31,29 @@
        ============================================================== */
     #splash {
       position: fixed; inset: 0; z-index: 999;
-      background:
-        radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.36) 0%, rgba(4, 18, 14, 0.68) 72%, rgba(3, 12, 10, 0.86) 100%),
-        url('./assets/bg-landscape.jpg') center center / cover no-repeat;
+      background-color: #083328;
+      background-image:
+        radial-gradient(ellipse at 50% 50%, rgba(5, 24, 19, 0.28) 0%, rgba(4, 18, 14, 0.72) 80%),
+        url('./assets/bg-landscape.jpg');
+      background-position: center center;
+      background-size: cover, contain;
+      background-repeat: no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
       text-align: center; overflow-y: auto;
     }
     @media (orientation: portrait) {
       #splash {
-        background:
-          radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.34) 0%, rgba(4, 18, 14, 0.66) 72%, rgba(3, 12, 10, 0.86) 100%),
-          url('./assets/bg-portrait.jpg') center center / cover no-repeat;
+        background-image:
+          radial-gradient(ellipse at 50% 50%, rgba(5, 24, 19, 0.28) 0%, rgba(4, 18, 14, 0.72) 80%),
+          url('./assets/bg-portrait.jpg');
       }
     }
     @media (orientation: landscape) {
       #splash {
-        background:
-          radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.34) 0%, rgba(4, 18, 14, 0.66) 72%, rgba(3, 12, 10, 0.86) 100%),
-          url('./assets/bg-landscape.jpg') center center / cover no-repeat;
+        background-image:
+          radial-gradient(ellipse at 50% 50%, rgba(5, 24, 19, 0.28) 0%, rgba(4, 18, 14, 0.72) 80%),
+          url('./assets/bg-landscape.jpg');
       }
     }
     .splash-card {
@@ -72,15 +76,14 @@
     }
 
     .cover-showcase {
-      position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 215px;
-      border-radius: 16px; overflow: hidden;
-      border: 1px solid rgba(240, 210, 122, 0.58);
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 14px; overflow: hidden;
+      border: 1.5px solid rgba(240, 210, 122, 0.65);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-      margin-bottom: 14px; background: #071e17;
+      margin-bottom: 14px; background: #0a3c30;
     }
     .cover-showcase img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: transform 6s ease;
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .cover-showcase::after {
       content: ""; position: absolute; inset: 0;
@@ -317,8 +320,7 @@
   <div id="splash">
     <div class="splash-card">
       <div class="cover-showcase">
-        <img src="./assets/bg-cover.jpg" alt="Hộp trang trí Bài dự thi 60 năm Thanh tra CAND - Công an tỉnh Cà Mau" />
-        <div class="cover-pill">★ 60 Năm Thanh tra CAND (1967 – 2027)</div>
+        <img src="./assets/bg-landscape.jpg" alt="Bài dự thi 60 năm Ngày truyền thống lực lượng Thanh tra CAND - Công an tỉnh Cà Mau" />
       </div>
       <h1>TRẢI NGHIỆM WEBAR – VIDEO TƯ LIỆU TRÊN TRANG GIẤY</h1>
       <p id="splash-desc">
