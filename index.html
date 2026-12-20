@@ -32,16 +32,30 @@
     #splash {
       position: fixed; inset: 0; z-index: 999;
       background:
-        radial-gradient(ellipse at 50% 18%, rgba(28, 92, 68, 0.45) 0%, rgba(7, 25, 20, 0.90) 62%, rgba(3, 12, 10, 0.98) 100%),
-        url('./assets/bg-cover.jpg') center center / cover no-repeat;
+        radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.36) 0%, rgba(4, 18, 14, 0.68) 72%, rgba(3, 12, 10, 0.86) 100%),
+        url('./assets/bg-landscape.jpg') center center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
       text-align: center; overflow-y: auto;
     }
+    @media (orientation: portrait) {
+      #splash {
+        background:
+          radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.34) 0%, rgba(4, 18, 14, 0.66) 72%, rgba(3, 12, 10, 0.86) 100%),
+          url('./assets/bg-portrait.jpg') center center / cover no-repeat;
+      }
+    }
+    @media (orientation: landscape) {
+      #splash {
+        background:
+          radial-gradient(ellipse at 50% 25%, rgba(6, 26, 20, 0.34) 0%, rgba(4, 18, 14, 0.66) 72%, rgba(3, 12, 10, 0.86) 100%),
+          url('./assets/bg-landscape.jpg') center center / cover no-repeat;
+      }
+    }
     .splash-card {
       position: relative; width: 100%; max-width: 440px;
       padding: 20px 20px 18px; border-radius: 24px;
-      background: linear-gradient(165deg, rgba(11, 40, 31, 0.88) 0%, rgba(5, 20, 16, 0.95) 100%);
+      background: linear-gradient(165deg, rgba(9, 34, 26, 0.80) 0%, rgba(4, 18, 14, 0.88) 100%);
       border: 1px solid rgba(240, 210, 122, 0.62);
       box-shadow:
         0 28px 70px rgba(0, 0, 0, 0.72),
