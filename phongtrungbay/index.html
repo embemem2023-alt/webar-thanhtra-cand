@@ -535,6 +535,47 @@
     .btn { padding: 7px 10px; font-size: 11px; }
     .dock-btn { padding: 6px 8px; font-size: 10.5px; }
   }
+
+  /* MOBILE-FIRST STUDIO RESPONSIVE OVERHAUL (ZERO OVERFLOW, SINGLE-ROW SCROLLABLE CAPSULES) */
+  @media (max-width: 820px) {
+    .hud-top {
+      flex-direction: column; align-items: stretch; gap: 6px;
+      top: max(8px, env(safe-area-inset-top)); left: 10px; right: 10px;
+    }
+    .brand-card {
+      width: 100%; justify-content: center; padding: 6px 12px; gap: 8px;
+    }
+    .brand-badge { width: 26px; height: 26px; font-size: 11px; }
+    .brand-title { font-size: 12.5px; letter-spacing: 0.3px; }
+    .brand-sub { display: none; }
+
+    .top-actions {
+      width: 100%; max-width: 100%; flex-wrap: nowrap !important;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      justify-content: flex-start; border-radius: 999px !important;
+      padding: 4px 6px; gap: 5px;
+    }
+    .top-actions::-webkit-scrollbar { display: none; }
+    .top-actions .btn { flex-shrink: 0; padding: 6px 10px; font-size: 11px; }
+
+    .hud-bottom {
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 10px; right: 10px; transform: none; max-width: none; width: auto;
+    }
+    .dock {
+      width: 100%; max-width: 100%; flex-wrap: nowrap !important;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      justify-content: flex-start; border-radius: 999px !important;
+      padding: 5px 7px; gap: 4px;
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .dock-btn { flex-shrink: 0; padding: 6px 11px; font-size: 11px; }
+    .hint-bar { display: none; }
+    #compassWrap { display: none; }
+    #tourHud { max-width: 100%; padding: 7px 10px; }
+    .tour-title { font-size: 13px; }
+  }
+
 </style>
 </head>
 <body>
@@ -2166,6 +2207,33 @@ window.addEventListener("pointermove", (e) => {
   }
   handleHover(e);
 });
+
+// Native 2-finger pinch-to-zoom for mobile touch screens
+let lastPinchDist = 0;
+domEl.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) {
+    isDragging = false;
+    lastPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+  }
+}, { passive: true });
+domEl.addEventListener("touchmove", (e) => {
+  if (e.touches.length === 2) {
+    e.preventDefault();
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    if (lastPinchDist > 0) {
+      zoomOrbit((lastPinchDist - dist) * 2.2);
+    }
+    lastPinchDist = dist;
+  }
+}, { passive: false });
+domEl.addEventListener("touchend", () => { lastPinchDist = 0; }, { passive: true });
+
 domEl.addEventListener("wheel", (e) => {
   e.preventDefault();
   if (autoTour) toggleTour(false);
