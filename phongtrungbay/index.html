@@ -520,6 +520,7 @@
   }
   @media (max-width: 1120px) {
     .brand-sub { display: none; }
+    .brand-slogan { display: none; }
     .dock { flex-wrap: wrap; border-radius: 16px; }
     .top-actions { flex-wrap: wrap; border-radius: 14px; }
     #compassWrap { display: none; }
@@ -531,6 +532,7 @@
 
   @media (max-width: 720px) {
     .brand-sub { display: none; }
+    .brand-slogan { display: none; }
     .brand-title { font-size: 12.5px; }
     .btn { padding: 7px 10px; font-size: 11px; }
     .dock-btn { padding: 6px 8px; font-size: 10.5px; }
@@ -548,6 +550,7 @@
     .brand-badge { width: 26px; height: 26px; font-size: 11px; }
     .brand-title { font-size: 12.5px; letter-spacing: 0.3px; }
     .brand-sub { display: none; }
+    .brand-slogan { display: none; }
 
     .top-actions {
       width: 100%; max-width: 100%; flex-wrap: nowrap !important;
@@ -576,6 +579,25 @@
     .tour-title { font-size: 13px; }
   }
 
+  .loader-slogan {
+    margin-top: 12px; max-width: 680px; padding: 9px 16px; border-radius: 12px;
+    background: rgba(240, 210, 122, 0.10); border: 1px solid rgba(240, 210, 122, 0.45);
+    color: #fff6d6; font-size: 13.5px; font-style: italic; line-height: 1.45; text-align: center;
+  }
+  .loader-slogan strong { color: #f0d27a; font-style: normal; text-transform: uppercase; letter-spacing: 0.6px; }
+  .brand-slogan {
+    margin-top: 3px; font-size: 11px; font-style: italic; color: #ffefc2;
+    max-width: 480px; line-height: 1.3; opacity: 0.95;
+  }
+  .dos-slogan-box {
+    margin: 10px 0 14px; padding: 11px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(240, 210, 122, 0.14), rgba(11, 56, 53, 0.55));
+    border: 1px solid rgba(240, 210, 122, 0.55);
+    color: #fff8de; font-size: 14px; line-height: 1.5; text-align: center;
+  }
+  .dos-slogan-box strong { display: block; color: #f0d27a; font-size: 12px; letter-spacing: 0.9px; text-transform: uppercase; margin-bottom: 4px; }
+  .dos-slogan-box em { font-weight: 700; color: #fffdf2; }
+
 </style>
 </head>
 <body>
@@ -584,6 +606,7 @@
   <div class="spinner"></div>
   <div class="loader-text">ĐANG KHỞI TẠO PHÒNG TRƯNG BÀY SỐ 3D 2K PBR...</div>
   <div class="loader-sub">Tải 04 Mảng không gian bảo tàng • 43 Lãnh đạo (1967–2026) • 28 Ảnh Lịch sử • 17 Video WebAR 60 Năm</div>
+  <div class="loader-slogan"><strong>Khẩu hiệu hành động năm 2027:</strong> “Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
 </div>
 
 <div id="canvasWrap"></div>
@@ -603,6 +626,7 @@
     <div>
       <div class="brand-title">60 NĂM THANH TRA CAND (1967 – 2027)</div>
       <div class="brand-sub">Trần Nguyễn Đức Tâm (PX05 Cà Mau) • 92 Tư Liệu • TAMPX05CM</div>
+      <div class="brand-slogan">“Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
     </div>
   </div>
   <div class="top-actions">
@@ -1643,7 +1667,7 @@ const mangBanners = [
   { angle: -Math.PI / 2, title: "MẢNG 1: KHÁNH TIẾT, LỊCH SỬ & PHẦN THƯỞNG CAO QUÝ", sub: "28/5/1967 – 28/5/2027 • HUÂN CHƯƠNG HỒ CHÍ MINH (09/4/2007) • ANH HÙNG LLVTND (10/12/2025)" },
   { angle: 0,            title: "MẢNG 2: LÃNH ĐẠO THANH TRA BỘ CÔNG AN QUA CÁC THỜI KỲ", sub: "43 ĐỒNG CHÍ (1967 – 2026) • 10 CHÁNH THANH TRA • 33 PHÓ CHÁNH THANH TRA" },
   { angle: Math.PI / 2,  title: "MẢNG 3: DẤU ẤN HOẠT ĐỘNG & TRUYỀN THỐNG NGÀNH (1992 – 2017)", sub: "28 TƯ LIỆU LỊCH SỬ GỐC TÁCH NÉT • 04 CHUYÊN ĐỀ TRƯNG BÀY TRUYỀN THỐNG" },
-  { angle: Math.PI,      title: "MẢNG 4: ĐỔI MỚI, CHUYỂN ĐỔI SỐ & HƯỚNG TỚI 60 NĂM (2018 – 2027)", sub: "17 ẢNH & 17 VIDEO TƯ LIỆU THỰC TẾ • WEBAR & CSDL THANH TRA CAND (X05 – PX05)" }
+  { angle: Math.PI,      title: "MẢNG 4: ĐỔI MỚI, CHUYỂN ĐỔI SỐ & HƯỚNG TỚI 60 NĂM (2018 – 2027)", sub: "ĐỔI MỚI PHƯƠNG THỨC, HOẠT ĐỘNG THANH TRA - ĐỘT PHÁ CHUYỂN ĐỔI SỐ - QUẢN TRỊ KẾT QUẢ - NÂNG CAO HIỆU LỰC QUẢN LÝ" }
 ];
 
 mangBanners.forEach((bm) => {
@@ -2473,6 +2497,7 @@ function renderDossierPart(partNum) {
   let out = "";
   if (partNum === 1) {
     out += `<h3 class="dos-h3">PHẦN I. KHÁI QUÁT LỊCH SỬ, PHÂN KỲ PHÁT TRIỂN VÀ PHẦN THƯỞNG CAO QUÝ (1967 – 2026)</h3>`;
+    out += `<div class="dos-slogan-box"><strong>Khẩu hiệu hành động năm 2027 của Thanh tra Bộ Công an</strong><em>“Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</em></div>`;
     out += `<p class="dos-p">${ARCH.ceremony.intro || ""}</p>`;
     out += `<h3 class="dos-h3">1.1. Phân kỳ 04 giai đoạn lịch sử phát triển (1967 – 2026)</h3>`;
     out += `<table class="m-table"><thead><tr><th style="width:120px;">Giai đoạn</th><th style="width:260px;">Tên thời kỳ & Mô hình tổ chức</th><th>Dấu ấn lịch sử & Lãnh đạo tiêu biểu</th></tr></thead><tbody>`;
@@ -3049,6 +3074,42 @@ authorPlaque.position.set(0, 1.08, -1.50);
 authorPlaque.rotation.y = Math.PI;
 authorPlaque.rotation.x = -0.14;
 centerGroup.add(authorPlaque);
+
+// Engraved 2027 Action Slogan plaques on Left & Right sides of central dais
+function makeSloganPlaqueTex() {
+  const w = 1280, h = 320;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#072625"); bg.addColorStop(0.5, "#0b3835"); bg.addColorStop(1, "#051b1b");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#ebd082"; ctx.lineWidth = 8; ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.strokeStyle = "rgba(62,242,214,0.5)"; ctx.lineWidth = 2; ctx.strokeRect(22, 22, w - 44, h - 44);
+  function drawFit(text, y, maxW, startSize, color, weight = "700") {
+    let fs = startSize;
+    ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    while (ctx.measureText(text).width > maxW && fs > 14) {
+      fs -= 2; ctx.font = `${weight} ${fs}px "Times New Roman", Times, Georgia, serif`;
+    }
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, w / 2, y);
+  }
+  drawFit("KHẨU HIỆU HÀNH ĐỘNG NĂM 2027 • THANH TRA BỘ CÔNG AN", h * 0.26, w - 84, 34, "#76ffea", "700");
+  drawFit("ĐỔI MỚI PHƯƠNG THỨC, HOẠT ĐỘNG THANH TRA - ĐỘT PHÁ CHUYỂN ĐỔI SỐ", h * 0.54, w - 84, 34, "#ffefc2", "700");
+  drawFit("QUẢN TRỊ KẾT QUẢ - NÂNG CAO HIỆU LỰC QUẢN LÝ", h * 0.78, w - 84, 34, "#ffefc2", "700");
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  return t;
+}
+const sloganPlaqueMat = new THREE.MeshStandardMaterial({ map: makeSloganPlaqueTex(), roughness: 0.25, metalness: 0.35 });
+[-1, 1].forEach((side) => {
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.54), sloganPlaqueMat);
+  sp.position.set(side * 1.50, 1.08, 0);
+  sp.rotation.y = side * (Math.PI / 2);
+  sp.rotation.order = "YXZ";
+  sp.rotation.x = -0.14;
+  centerGroup.add(sp);
+});
 
 // D. 8 Sculpted Brass-and-Lantern Ceremonial Bollards flanking the 4 Bridge Entrances
 for (let i = 0; i < 4; i++) {
