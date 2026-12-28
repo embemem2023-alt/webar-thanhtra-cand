@@ -4,10 +4,20 @@ Gioi_Thieu_*.mp4
 Phim_Tu_Lieu_*.mp4
 Phim_3D_*.mp4
 Video_Demo_*.mp4
+Intro_*.mp4
+Video_Chao_Mung_*.mp4
+Video_Cinetic_*.mp4
+Video_Gioi_Thieu_*.mp4
+Video_Huong_Dan_*.mp4
 HUONG_DAN_2_BUOC_WEBAR.txt
 targets_src/
 qr_codes/
 remotion-video/
 Video/
+cinetic-60nam-launch/
+hyperframes-*/
+hoàn chỉnh*/
+Hoàn hỉnh*/
+phongtrungbay2/anh/
 .DS_Store
 Thumbs.db
