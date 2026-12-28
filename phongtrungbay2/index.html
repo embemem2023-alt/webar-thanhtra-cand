@@ -605,7 +605,7 @@
 <div id="loader">
   <div class="spinner"></div>
   <div class="loader-text">ĐANG KHỞI TẠO PHÒNG TRƯNG BÀY SỐ 3D 2K PBR...</div>
-  <div class="loader-sub">Tải 04 Mảng không gian bảo tàng • 43 Lãnh đạo (1967–2026) • 28 Ảnh Lịch sử • 17 Video WebAR 60 Năm</div>
+  <div class="loader-sub">Tải 04 Mảng không gian bảo tàng • 43 Lãnh đạo (1967–2026) • 28 Ảnh Lịch sử • 21 Video WebAR 60 Năm</div>
   <div class="loader-slogan"><strong>Khẩu hiệu hành động năm 2027:</strong> “Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
 </div>
 
@@ -625,7 +625,7 @@
     <div class="brand-badge">60</div>
     <div>
       <div class="brand-title">60 NĂM THANH TRA CAND (1967 – 2027)</div>
-      <div class="brand-sub">Trần Nguyễn Đức Tâm (PX05 Cà Mau) • 92 Tư Liệu • TAMPX05CM</div>
+      <div class="brand-sub">Trần Nguyễn Đức Tâm (PX05 Cà Mau) • 96 Tư Liệu • TAMPX05CM</div>
       <div class="brand-slogan">“Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
     </div>
   </div>
@@ -662,7 +662,7 @@
     <button class="dock-btn" data-view="mang1">I. Khánh tiết</button>
     <button class="dock-btn" data-view="mang2">II. 43 Lãnh đạo</button>
     <button class="dock-btn" data-view="mang3">III. 28 Lịch sử</button>
-    <button class="dock-btn" data-view="mang4">IV. 17 Video</button>
+    <button class="dock-btn" data-view="mang4">IV. 21 Video</button>
   </div>
   <div class="hint-bar">Kéo xoay 360° • Cuộn thu phóng • Phím 1–4 chuyển Mảng • Phím H chế độ Toàn cảnh • Nhấp khung ảnh xem chi tiết</div>
 </div>
@@ -682,7 +682,7 @@
     <button class="dir-tab" data-filter="deputy">33 Phó Chánh TT</button>
     <button class="dir-tab" data-filter="incumbent">Đương nhiệm (7)</button>
     <button class="dir-tab" data-filter="history">28 Ảnh Lịch sử</button>
-    <button class="dir-tab" data-filter="photo">17 Video 60 Năm</button>
+    <button class="dir-tab" data-filter="photo">21 Video 60 Năm</button>
     <button class="dir-tab" data-filter="ceremony">Khánh tiết</button>
   </div>
   <div class="dir-list" id="dirList"></div>
@@ -806,7 +806,15 @@ const PHOTO_EXHIBITS = [
   { key: "p13", type: "photo", id: 13, wingIdx: 2, page: "Trang 87", wing: "Gian III • Chuyển đổi số & PX05", title: "Ảnh 13: Hệ thống thông tin & CSDL Thanh tra CAND (PX05 Cà Mau)",
     desc: "Tại Công an tỉnh Cà Mau (PX05), 03 Tổ công tác (QĐ 35/QĐ-PX05) giữ vững kỷ luật cập nhật 03–05 ngày, hoàn thành làm sạch, đồng bộ 100% dữ liệu hồ sơ thuộc diện quản lý (0 hồ sơ tồn đọng).", video: "../videos/v13.mp4" },
   { key: "p17", type: "photo", id: 17, wingIdx: 2, page: "Cập nhật 2026", wing: "Gian III • Hệ thống thông tin", title: "Ảnh 17: Số hóa hồ sơ cập nhật Hệ thống thông tin Thanh tra CAND",
-    desc: "Kiến tạo nền Thanh tra số mang tầm chiến lược trong kỷ nguyên mới, chuẩn hóa quy trình số hóa hồ sơ và cảnh báo sớm rủi ro xuyên suốt từ Bộ đến cơ sở.", video: "../videos/v17.mp4", yt: "https://www.youtube.com/watch?v=8yzvGuCT4nw&t=240s" }
+    desc: "Kiến tạo nền Thanh tra số mang tầm chiến lược trong kỷ nguyên mới, chuẩn hóa quy trình số hóa hồ sơ và cảnh báo sớm rủi ro xuyên suốt từ Bộ đến cơ sở.", video: "../videos/v17.mp4", yt: "https://www.youtube.com/watch?v=8yzvGuCT4nw&t=240s" },
+  { key: "p18", type: "photo", id: 18, wingIdx: 0, page: "Trang 42", wing: "Gian I • Phần thưởng cao quý", title: "Ảnh 18 (Bài viết: Ảnh 14): Bằng Huân chương Hồ Chí Minh (QĐ 380/QĐ-CTN, 09/4/2007)",
+    desc: "Bằng Huân chương Hồ Chí Minh do Chủ tịch nước Nguyễn Minh Triết ký Quyết định số 380/QĐ-CTN ngày 09/4/2007 tặng Thanh tra Bộ Công an (Nguồn: Phòng Truyền thống Thanh tra Bộ Công an).", video: "../videos/v18.mp4" },
+  { key: "p19", type: "photo", id: 19, wingIdx: 0, page: "Trang 22", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 19 (Bài viết: Ảnh 5): Lễ kỷ niệm 30 năm Ngày thành lập Thanh tra Bộ (28/5/1997)",
+    desc: "Đồng chí Trung tướng Lê Minh Hương, Ủy viên Bộ Chính trị, Bộ trưởng Bộ Nội vụ phát biểu tại Lễ kỷ niệm 30 năm Ngày thành lập Thanh tra Bộ ngày 28/5/1997 (Nguồn: Phòng Truyền thống Thanh tra Bộ Công an).", video: "../videos/v19.mp4", yt: "https://www.youtube.com/watch?v=B3d5KM_mOx0" },
+  { key: "p20", type: "photo", id: 20, wingIdx: 0, page: "Trang 25", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 20 (Bài viết: Ảnh 7): Bộ trưởng Tô Lâm chỉ đạo công tác phòng, chống tham nhũng (2016)",
+    desc: "Đồng chí Thượng tướng Tô Lâm, Ủy viên Bộ Chính trị, Bộ trưởng Bộ Công an chủ trì chỉ đạo công tác thanh tra và phòng, chống tham nhũng năm 2016 (Nguồn: Phòng Truyền thống Thanh tra Bộ Công an).", video: "../videos/v20.mp4" },
+  { key: "p21", type: "photo", id: 21, wingIdx: 0, page: "Trang 26", wing: "Gian I • Lịch sử & Truyền thống", title: "Ảnh 21 (Bài viết: Ảnh 8): Hội thảo khoa học “50 năm Thanh tra CAND” (03/5/2017)",
+    desc: "Đồng chí Thượng tướng Nguyễn Văn Thành, Thứ trưởng Bộ Công an cùng các đại biểu dự Hội thảo khoa học “50 năm Thanh tra CAND xây dựng, phát triển và trưởng thành” ngày 03/5/2017 (Nguồn: Phòng Truyền thống Thanh tra Bộ Công an).", video: "../videos/v21.mp4" }
 ];
 
 // =====================================================================
@@ -2505,23 +2513,23 @@ actRow2.forEach((act, idx) => {
 });
 
 // ---------------------------------------------------------------------
-// MẢNG 4 (PI): 17 ẢNH & 17 VIDEO TƯ LIỆU THỰC TẾ 60 NĂM (2018 – 2027)
+// MẢNG 4 (PI): 21 ẢNH & 21 VIDEO TƯ LIỆU THỰC TẾ 60 NĂM (2018 – 2027)
 // ---------------------------------------------------------------------
 const _photoStore = window.MUSEUM_IMAGES || window.EXHIBITS_DATA || {};
-const pRow1 = PHOTO_EXHIBITS.slice(0, 9);
-const pRow2 = PHOTO_EXHIBITS.slice(9);
+const pRow1 = PHOTO_EXHIBITS.slice(0, 11);
+const pRow2 = PHOTO_EXHIBITS.slice(11);
 
 pRow1.forEach((ex, idx) => {
   ex.wing = "Mảng 4 • Đổi mới, Chuyển đổi số & 60 Năm";
-  const span = 1.38;
+  const span = 1.44;
   const a = Math.PI - span / 2 + (pRow1.length > 1 ? (idx / (pRow1.length - 1)) * span : 0);
-  placeLandscapeFrame(ex, a, 4.30, 2.26, 1.42, _photoStore[String(ex.id)] || "", true);
+  placeLandscapeFrame(ex, a, 4.30, 1.88, 1.18, _photoStore[String(ex.id)] || "", true);
 });
 pRow2.forEach((ex, idx) => {
   ex.wing = "Mảng 4 • Đổi mới, Chuyển đổi số & 60 Năm";
-  const span = 1.32;
+  const span = 1.38;
   const a = Math.PI - span / 2 + (pRow2.length > 1 ? (idx / (pRow2.length - 1)) * span : 0);
-  placeLandscapeFrame(ex, a, 1.85, 2.26, 1.42, _photoStore[String(ex.id)] || "", true);
+  placeLandscapeFrame(ex, a, 1.85, 1.88, 1.18, _photoStore[String(ex.id)] || "", true);
 });
 
 // =====================================================================
@@ -2557,7 +2565,7 @@ const tourLabels = {
   hist_04:    "Lễ kỷ niệm 30 năm Ngày thành lập Thanh tra Bộ (28/5/1997)",
   hist_10:    "Đại tướng Trần Đại Quang công bố QĐ thăng hàm cấp tướng (09/01/2016)",
   hist_23:    "Hội thảo khoa học 50 năm Thanh tra CAND (03/05/2017)",
-  mang4:      "Mảng 4: Đổi Mới, Chuyển Đổi Số & 17 Video WebAR 60 Năm (2018 – 2027)",
+  mang4:      "Mảng 4: Đổi Mới, Chuyển Đổi Số & 21 Video WebAR 60 Năm (2018 – 2027)",
   p6:         "Lễ mừng công Danh hiệu Đơn vị Anh hùng LLVTND (29/12/2025)",
   p13:        "Hệ thống thông tin & CSDL Thanh tra CAND (PX05 Cà Mau — Sạch 100%)",
   p17:        "Số hóa hồ sơ cập nhật Hệ thống thông tin Thanh tra CAND"
