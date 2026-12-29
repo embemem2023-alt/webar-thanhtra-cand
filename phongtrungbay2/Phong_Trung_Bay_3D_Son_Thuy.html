@@ -2083,16 +2083,12 @@ function makeDongSonDrumTexture() {
     ctx.restore();
   };
 
-  // 12 soaring Chim Lạc flying counter-clockwise along the grand drum ring
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const rx = cx + Math.cos(a) * 408;
-    const ry = cy + Math.sin(a) * 408;
-    drawLacBird(rx, ry, a - Math.PI / 2, 1.05);
-  }
+  // Placeholder cleared: 12 authentic Chim Lạc images are stamped once chim_lac_gold.png loads
 
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = maxAniso;
+  window.drumCanvasRef = c;
+  window.drumTexRef = tex;
   return tex;
 }
 
@@ -2129,6 +2125,8 @@ function makeSingleLacBirdTexture() {
   ctx.restore();
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = maxAniso;
+  window.drumCanvasRef = c;
+  window.drumTexRef = tex;
   return tex;
 }
 
@@ -2156,10 +2154,29 @@ const drumHalo = new THREE.Mesh(
 drumHalo.position.set(0, 3.30, -0.45);
 centerGroup.add(drumHalo);
 
-// Orbiting celestial flock of 6 golden Chim Lạc above the 4 exhibition wings
-const lacBirdTex = makeSingleLacBirdTexture();
+const lacBirdLoader = new THREE.TextureLoader();
+const lacBirdTex = lacBirdLoader.load("./assets/chim_lac_gold.png", (loadedTex) => {
+  loadedTex.anisotropy = maxAniso;
+  // Once loaded, redraw the 12 authentic Chim Lạc onto the Trống Đồng drum canvas!
+  if (typeof drumCanvasRef !== "undefined" && drumCanvasRef && typeof drumTexRef !== "undefined" && drumTexRef) {
+    const ctx = drumCanvasRef.getContext("2d");
+    const cx = 512, cy = 512;
+    const img = loadedTex.image;
+    const aspect = img.width / Math.max(1, img.height);
+    const bw = 96, bh = bw / aspect;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.save();
+      ctx.translate(cx + Math.cos(a) * 408, cy + Math.sin(a) * 408);
+      ctx.rotate(a - Math.PI / 2);
+      ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
+      ctx.restore();
+    }
+    drumTexRef.needsUpdate = true;
+  }
+});
 const lacBirdMat = new THREE.MeshBasicMaterial({
-  map: lacBirdTex, transparent: true, alphaTest: 0.06,
+  map: lacBirdTex, transparent: true, alphaTest: 0.08,
   side: THREE.DoubleSide, depthWrite: false
 });
 const lacBirdRing = new THREE.Group();
@@ -2167,10 +2184,10 @@ const lacBirdCount = 6;
 for (let i = 0; i < lacBirdCount; i++) {
   const a = (i / lacBirdCount) * Math.PI * 2;
   const r = 10.6;
-  const b = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.18), lacBirdMat);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 1.27), lacBirdMat);
   b.position.set(Math.cos(a) * r, 6.25 + (i % 2) * 0.42, Math.sin(a) * r);
   b.rotation.y = -a + Math.PI / 2;
-  b.rotation.z = 0.08;
+  b.rotation.z = 0.04;
   b.userData = { baseY: b.position.y, phase: i * 1.1 };
   lacBirdRing.add(b);
 }
