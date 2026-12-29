@@ -645,13 +645,26 @@
       sceneEl.appendChild(target);
     });
 
-    // Detect Zalo / in-app browsers (Facebook, Messenger, Line, etc.)
+    // Detect Zalo / in-app browsers (including Android WebView)
     const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
     const isZalo = /Zalo|ZaloTheme|ZaloWebview/i.test(ua);
-    const isInApp = isZalo || /FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(ua);
+    const isInApp = isZalo || /FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/i.test(ua);
     const zaloBanner = document.getElementById("zaloBanner");
     const btnZaloPlayNow = document.getElementById("btnZaloPlayNow");
     const btnZaloCopyLink = document.getElementById("btnZaloCopyLink");
+
+    // On Android Zalo/WebView, rewrite copy/open button to launch Chrome directly via intent://
+    if (isAndroid && isInApp && btnZaloCopyLink) {
+      btnZaloCopyLink.textContent = "🌐 Mở bằng Chrome (Quét AR)";
+      btnZaloCopyLink.addEventListener("click", () => {
+        const clean = window.location.href.replace(/^https?:\/\//i, "");
+        window.location.href = `intent://${clean}#Intent;scheme=https;package=com.android.chrome;end`;
+        setTimeout(() => copyCurrentUrl(btnZaloCopyLink), 1200);
+      });
+    } else if (btnZaloCopyLink) {
+      btnZaloCopyLink.addEventListener("click", () => copyCurrentUrl(btnZaloCopyLink));
+    }
 
     function copyCurrentUrl(btn) {
       const url = window.location.href;
@@ -668,7 +681,6 @@
         window.prompt("Sao chép đường dẫn để mở bằng Safari / Chrome:", url);
       }
     }
-    if (btnZaloCopyLink) btnZaloCopyLink.addEventListener("click", () => copyCurrentUrl(btnZaloCopyLink));
 
     if (isInApp && zaloBanner) {
       zaloBanner.style.display = "block";
@@ -705,20 +717,27 @@
           }).catch(() => {});
         }
       }
-      sceneEl.addEventListener("arError", () => {
+      const showCameraFallback = () => {
         arReticle.classList.add("hidden");
-        statusText.textContent = "Camera bị hạn chế — bấm ☰ 22 Tư liệu để xem video!";
+        statusDot.classList.remove("locked");
+        statusText.textContent = "Zalo/WebView chặn camera — mở ☰ 22 Tư liệu hoặc ⋮ → Mở Chrome";
         if (reqId >= 1 && reqId <= ITEMS.length) openFullscreenVideo(ITEMS[reqId - 1]);
-        else catalogOverlay.classList.add("open");
-      }, { once: true });
+        else if (!fsOverlay.classList.contains("open")) catalogOverlay.classList.add("open");
+      };
+      sceneEl.addEventListener("arError", showCameraFallback, { once: true });
       try {
         const arSystem = sceneEl.systems["mindar-image-system"];
         if (arSystem) arSystem.start();
       } catch (e) {
-        statusText.textContent = "Camera bị hạn chế — mở danh mục video...";
-        if (reqId >= 1 && reqId <= ITEMS.length) openFullscreenVideo(ITEMS[reqId - 1]);
-        else catalogOverlay.classList.add("open");
+        showCameraFallback();
       }
+      // Watchdog: if WebView silently shows a broken/blank camera placeholder, fall back cleanly
+      setTimeout(() => {
+        const camVid = Array.from(document.querySelectorAll("video")).find(v => !v.id.startsWith("vid-") && v.id !== "fsVideo");
+        if (!camVid || camVid.videoWidth === 0 || camVid.readyState < 2) {
+          showCameraFallback();
+        }
+      }, 3200);
     });
 
     btnMute.addEventListener("click", () => {
