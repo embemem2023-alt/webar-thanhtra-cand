@@ -719,11 +719,39 @@
       }
       const showCameraFallback = () => {
         arReticle.classList.add("hidden");
+        arReticle.style.display = "none";
+        hudTop.style.display = "flex";
         statusDot.classList.remove("locked");
-        statusText.textContent = "Zalo/WebView chặn camera — mở ☰ 22 Tư liệu hoặc ⋮ → Mở Chrome";
+        statusText.textContent = "Zalo hạn chế camera trực tiếp — xem video ngay hoặc bấm ⋮ → Mở Chrome";
+        // Completely hide any broken MindAR <video> placeholder so Zalo never shows the blurry broken icon
+        document.querySelectorAll("video").forEach(v => {
+          if (!v.id.startsWith("vid-") && v.id !== "fsVideo") {
+            v.style.display = "none";
+          }
+        });
+        // Show splash with Zalo helper banner instead of leaving a dead black/broken screen behind
+        if (zaloBanner) zaloBanner.style.display = "block";
+        document.getElementById("splash").style.display = "flex";
         if (reqId >= 1 && reqId <= ITEMS.length) openFullscreenVideo(ITEMS[reqId - 1]);
         else if (!fsOverlay.classList.contains("open")) catalogOverlay.classList.add("open");
       };
+
+      // Pre-flight check: if camera API is missing or inside Zalo WebView, test getUserMedia cleanly BEFORE starting MindAR
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback();
+        return;
+      }
+      if (isZalo) {
+        try {
+          const testStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          // Wait — Zalo actually GRANTED camera! Stop test stream and proceed into MindAR immediately!
+          testStream.getTracks().forEach(t => t.stop());
+        } catch (permErr) {
+          showCameraFallback();
+          return;
+        }
+      }
+
       sceneEl.addEventListener("arError", showCameraFallback, { once: true });
       try {
         const arSystem = sceneEl.systems["mindar-image-system"];
@@ -737,7 +765,7 @@
         if (!camVid || camVid.videoWidth === 0 || camVid.readyState < 2) {
           showCameraFallback();
         }
-      }, 3200);
+      }, 2800);
     });
 
     btnMute.addEventListener("click", () => {
