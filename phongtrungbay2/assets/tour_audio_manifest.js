@@ -87,8 +87,8 @@ window.TOUR_AUDIO_MAP = {
   "mang4": {
     "src": "./assets/tour_audio/15_mang4.mp3",
     "dur": 21.82,
-    "label": "Mảng 4: Đổi Mới, Chuyển Đổi Số & 17 Video WebAR 60 Năm (2018 – 2027)",
-    "sub": "17 khung ảnh lớn tích hợp sẵn video tư liệu thực tế và công nghệ WebAR, phản ánh khí thế đổi mới mạnh mẽ của lực lượng trong kỷ nguyên số."
+    "label": "Mảng 4: Đổi Mới, Chuyển Đổi Số & 21 Video WebAR 60 Năm (2018 – 2027)",
+    "sub": "21 khung ảnh lớn tích hợp sẵn video tư liệu thực tế và công nghệ WebAR, phản ánh khí thế đổi mới mạnh mẽ của lực lượng trong kỷ nguyên số."
   },
   "p6": {
     "src": "./assets/tour_audio/16_p6.mp3",
