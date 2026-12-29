@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#071d17" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WebAR 60 Năm Thanh tra Công an nhân dân (1967 – 2027)" />
+  <meta property="og:description" content="Trải nghiệm 22 tư liệu WebAR & Phòng trưng bày số 3D Sơn Thủy 2K • Tác giả: Trần Nguyễn Đức Tâm • PX05 Cà Mau (TAMPX05CM)." />
+  <meta property="og:url" content="https://embemem2023-alt.github.io/webar-thanhtra-cand/" />
+  <meta property="og:image" content="https://embemem2023-alt.github.io/webar-thanhtra-cand/assets/bg-landscape.jpg" />
   <title>WebAR Studio – 60 Năm Thanh tra Công an nhân dân (1967 – 2027)</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -330,6 +335,20 @@
     }
     .fs-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
+    .zalo-banner {
+      display: none; width: 100%; margin: 0 0 11px; padding: 9px 11px; border-radius: 12px;
+      background: rgba(0, 104, 255, 0.16); border: 1px solid rgba(114, 179, 255, 0.72);
+      color: #eaf3ff; font-size: 12px; line-height: 1.42; text-align: left;
+    }
+    .zalo-banner strong { color: #9fd0ff; }
+    .zalo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .zalo-btn {
+      flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 9px;
+      border: 1px solid rgba(240, 210, 122, 0.75);
+      background: rgba(240, 210, 122, 0.18); color: #fff8de;
+      font-size: 11.8px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .zalo-btn.primary { background: linear-gradient(135deg, #0068ff, #0a84ff); border-color: #9fd0ff; color: #fff; }
     /* Hide default A-Frame VR/AR buttons */
     .a-enter-vr-button, .a-enter-ar-button { display: none !important; }
   </style>
@@ -342,6 +361,13 @@
         <img src="./assets/bg-landscape.jpg" alt="Bài dự thi 60 năm Ngày truyền thống lực lượng Thanh tra CAND - Công an tỉnh Cà Mau" />
       </div>
       <h1>TRẢI NGHIỆM WEBAR – VIDEO TƯ LIỆU TRÊN TRANG GIẤY</h1>
+      <div class="zalo-banner" id="zaloBanner">
+        <div><strong>Đang mở qua Zalo:</strong> Camera quét AR có thể bị hạn chế trong trình duyệt Zalo. Bạn có thể <strong>xem video tư liệu ngay</strong> hoặc bấm biểu tượng <strong>⋯ / ⋮</strong> góc trên chọn <strong>“Mở bằng trình duyệt”</strong> (Safari / Chrome) để bật camera quét ảnh AR.</div>
+        <div class="zalo-actions">
+          <button type="button" class="zalo-btn primary" id="btnZaloPlayNow" style="display:none;">▶ Xem video mục này ngay</button>
+          <button type="button" class="zalo-btn" id="btnZaloCopyLink">📋 Sao chép link mở Safari/Chrome</button>
+        </div>
+      </div>
       <div class="slogan-2027">
         <div class="slogan-2027-lbl">Khẩu hiệu hành động năm 2027 • Thanh tra Bộ Công an</div>
         <div class="slogan-2027-txt">“Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
@@ -619,13 +645,51 @@
       sceneEl.appendChild(target);
     });
 
-    if (reqId >= 18 && reqId <= ITEMS.length) {
+    // Detect Zalo / in-app browsers (Facebook, Messenger, Line, etc.)
+    const ua = navigator.userAgent || "";
+    const isZalo = /Zalo|ZaloTheme|ZaloWebview/i.test(ua);
+    const isInApp = isZalo || /FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(ua);
+    const zaloBanner = document.getElementById("zaloBanner");
+    const btnZaloPlayNow = document.getElementById("btnZaloPlayNow");
+    const btnZaloCopyLink = document.getElementById("btnZaloCopyLink");
+
+    function copyCurrentUrl(btn) {
+      const url = window.location.href;
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "✓ Đã sao chép link!";
+        setTimeout(() => { btn.textContent = old; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          window.prompt("Sao chép đường dẫn để mở bằng Safari / Chrome:", url);
+        });
+      } else {
+        window.prompt("Sao chép đường dẫn để mở bằng Safari / Chrome:", url);
+      }
+    }
+    if (btnZaloCopyLink) btnZaloCopyLink.addEventListener("click", () => copyCurrentUrl(btnZaloCopyLink));
+
+    if (isInApp && zaloBanner) {
+      zaloBanner.style.display = "block";
+      if (reqId >= 1 && reqId <= ITEMS.length && btnZaloPlayNow) {
+        const reqItem = ITEMS[reqId - 1];
+        btnZaloPlayNow.style.display = "inline-block";
+        btnZaloPlayNow.addEventListener("click", () => openFullscreenVideo(reqItem));
+        // Auto-open the exact video immediately when scanned from Zalo QR so user never gets stuck
+        const openReqNow = () => openFullscreenVideo(reqItem);
+        if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", openReqNow);
+        else openReqNow();
+      }
+    }
+
+    if (reqId >= 18 && reqId <= ITEMS.length && !isInApp) {
       const openReq = () => openFullscreenVideo(ITEMS[reqId - 1]);
       if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", openReq);
       else openReq();
     }
 
-    // Unlock audio & start MindAR on user tap
+    // Unlock audio & start MindAR on user tap (with graceful fallback for Zalo/blocked camera)
     document.getElementById("startBtn").addEventListener("click", async () => {
       document.getElementById("splash").style.display = "none";
       hudTop.style.display = "flex";
@@ -641,8 +705,20 @@
           }).catch(() => {});
         }
       }
-      const arSystem = sceneEl.systems["mindar-image-system"];
-      if (arSystem) arSystem.start();
+      sceneEl.addEventListener("arError", () => {
+        arReticle.classList.add("hidden");
+        statusText.textContent = "Camera bị hạn chế — bấm ☰ 22 Tư liệu để xem video!";
+        if (reqId >= 1 && reqId <= ITEMS.length) openFullscreenVideo(ITEMS[reqId - 1]);
+        else catalogOverlay.classList.add("open");
+      }, { once: true });
+      try {
+        const arSystem = sceneEl.systems["mindar-image-system"];
+        if (arSystem) arSystem.start();
+      } catch (e) {
+        statusText.textContent = "Camera bị hạn chế — mở danh mục video...";
+        if (reqId >= 1 && reqId <= ITEMS.length) openFullscreenVideo(ITEMS[reqId - 1]);
+        else catalogOverlay.classList.add("open");
+      }
     });
 
     btnMute.addEventListener("click", () => {
