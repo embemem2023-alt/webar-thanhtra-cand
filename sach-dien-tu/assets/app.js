@@ -1056,6 +1056,25 @@
         renderSpreadInstant(false);
       }
     });
+
+    // Touch swipe navigation on mobile
+    let touchStartX = 0, touchStartY = 0;
+    const bookStage = document.getElementById("book-stage");
+    bookStage.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest(".table-wrap")) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    bookStage.addEventListener("touchend", (e) => {
+      if (!touchStartX || STATE.mode !== "book") return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = 0; touchStartY = 0;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goToSpread(STATE.spreadIndex + 1, "next");
+        else goToSpread(STATE.spreadIndex - 1, "prev");
+      }
+    }, { passive: true });
   }
 
   // ==================== INIT ====================
