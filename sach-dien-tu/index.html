@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sách điện tử — Lãnh đạo &amp; Tư liệu trưng bày Thanh tra Bộ Công an (1967 – 2026)</title>
+  <meta name="description" content="Hồ sơ tư liệu bổ sung Phòng trưng bày truyền thống — Lãnh đạo và dấu ấn hoạt động Thanh tra Bộ Công an qua các thời kỳ (1967 – 2026), hướng tới Kỷ niệm 60 năm Ngày truyền thống lực lượng Thanh tra Công an nhân dân (28/5/1967 – 28/5/2027)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body class="mode-book">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="btn-toc" title="Mục lục (M)" aria-label="Mở mục lục">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="16" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="btn-label">Mục lục</span>
+      </button>
+      <div class="brand">
+        <div class="brand-logos">
+          <img src="assets/images/logo_cand.png" alt="Logo Công an nhân dân" class="brand-logo" />
+          <img src="assets/images/logo_thanhtra_bca.png" alt="Logo Thanh tra Bộ Công an" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Thanh tra Bộ Công an</div>
+          <div class="brand-sub">60 năm Truyền thống · 1967 – 2027</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="mode-switch" role="tablist" aria-label="Chế độ đọc">
+        <button class="mode-btn active" id="btn-mode-book" data-mode="book" title="Chế độ lật trang sách 3D">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22.5v-17Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2.5v-17Z"/></svg>
+          <span>Chế độ Sách</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-scroll" data-mode="scroll" title="Chế độ cuộn liên tục">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+          <span>Cuộn dọc</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="btn-search" title="Tìm kiếm (Ctrl+K)" aria-label="Tìm kiếm">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="btn-label">Tìm kiếm</span>
+      </button>
+      <div class="font-controls" aria-label="Cỡ chữ">
+        <button class="icon-btn compact" id="btn-font-dec" title="Giảm cỡ chữ">A−</button>
+        <button class="icon-btn compact" id="btn-font-inc" title="Tăng cỡ chữ">A+</button>
+      </div>
+      <button class="icon-btn compact" id="btn-fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+      <button class="icon-btn compact" id="btn-print" title="In / Lưu PDF" aria-label="In hoặc lưu PDF">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS DRAWER -->
+  <div class="drawer-backdrop" id="toc-backdrop"></div>
+  <aside class="toc-drawer" id="toc-drawer" aria-label="Mục lục sách điện tử">
+    <div class="toc-header">
+      <div>
+        <div class="toc-kicker">KỶ NIỆM 60 NĂM (1967 – 2027)</div>
+        <h2>Mục lục tác phẩm</h2>
+      </div>
+      <button class="icon-btn compact" id="btn-toc-close" aria-label="Đóng mục lục">✕</button>
+    </div>
+    <div class="toc-stats" id="toc-stats"></div>
+    <nav class="toc-list" id="toc-list"></nav>
+  </aside>
+
+  <!-- SEARCH MODAL -->
+  <div class="modal-backdrop" id="search-backdrop">
+    <div class="search-modal" role="dialog" aria-label="Tìm kiếm nội dung sách">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Tìm lãnh đạo, năm, số quyết định (VD: 295/QĐ-BCA, Bùi Quang Thanh, 2007)..." autocomplete="off" />
+        <button class="icon-btn compact" id="btn-search-close" aria-label="Đóng tìm kiếm">Esc</button>
+      </div>
+      <div class="search-meta" id="search-meta">Nhập từ khóa để tra cứu toàn văn trong hồ sơ trưng bày.</div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX FOR IMAGES -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Xem ảnh tư liệu phóng to">
+    <div class="lightbox-top">
+      <div class="lightbox-counter" id="lb-counter"></div>
+      <div class="lightbox-actions">
+        <button class="icon-btn compact" id="lb-zoom" title="Phóng to / Thu nhỏ">Phóng to</button>
+        <button class="icon-btn compact" id="lb-close" title="Đóng (Esc)">✕ Đóng</button>
+      </div>
+    </div>
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="Ảnh trước">‹</button>
+    <div class="lightbox-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="" />
+    </div>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="Ảnh tiếp">›</button>
+    <div class="lightbox-caption" id="lb-caption"></div>
+  </div>
+
+  <!-- BOOK MODE STAGE (STUDIO SURFACE) -->
+  <main class="book-stage" id="book-stage">
+    <button class="side-nav side-prev" id="btn-prev" aria-label="Trang trước" title="Trang trước (←)">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="book-viewport" id="book-viewport">
+      <div class="book-spread" id="book-spread"></div>
+    </div>
+
+    <button class="side-nav side-next" id="btn-next" aria-label="Trang sau" title="Trang sau (→)">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </main>
+
+  <!-- SCROLL MODE CONTAINER -->
+  <main class="scroll-stage" id="scroll-stage"></main>
+
+  <!-- BOTTOM FOOTER BAR (BOOK MODE) -->
+  <footer class="bottombar" id="bottombar">
+    <div class="bottom-left">
+      <button class="page-ctrl-btn" id="btn-first" title="Về bìa sách (Home)">⟪</button>
+      <button class="page-ctrl-btn" id="btn-prev-sm" title="Trang trước">‹ Trước</button>
+    </div>
+
+    <div class="bottom-center">
+      <label class="page-jump">
+        <span>Trang</span>
+        <input type="number" id="page-input" min="1" value="1" aria-label="Số trang" />
+        <span id="page-total">/ 1</span>
+      </label>
+      <div class="progress-track" id="progress-track" title="Kéo hoặc nhấn để chuyển nhanh">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="current-section-label" id="current-section-label">Bìa sách</span>
+    </div>
+
+    <div class="bottom-right">
+      <button class="page-ctrl-btn" id="btn-next-sm" title="Trang sau">Sau ›</button>
+      <button class="page-ctrl-btn" id="btn-last" title="Đến trang cuối (End)">⟫</button>
+    </div>
+  </footer>
+
+  <script src="assets/book_data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
