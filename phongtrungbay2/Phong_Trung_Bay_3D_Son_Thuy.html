@@ -519,7 +519,7 @@
     box-shadow: 0 28px 80px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.10);
   }
   @media (max-width: 1120px) {
-    .brand-sub { display: none; }
+    .brand-sub { display: block; font-size: 10px; white-space: normal; }
     .brand-slogan { display: none; }
     .dock { flex-wrap: wrap; border-radius: 16px; }
     .top-actions { flex-wrap: wrap; border-radius: 14px; }
@@ -531,9 +531,9 @@
   }
 
   @media (max-width: 720px) {
-    .brand-sub { display: none; }
+    .brand-sub { display: block; font-size: 9.8px; line-height: 1.28; white-space: normal; text-align: center; }
     .brand-slogan { display: none; }
-    .brand-title { font-size: 12.5px; }
+    .brand-title { font-size: 12.2px; }
     .btn { padding: 7px 10px; font-size: 11px; }
     .dock-btn { padding: 6px 8px; font-size: 10.5px; }
   }
@@ -546,10 +546,14 @@
     }
     .brand-card {
       width: 100%; justify-content: center; padding: 6px 12px; gap: 8px;
+      border-radius: 18px !important;
     }
-    .brand-badge { width: 26px; height: 26px; font-size: 11px; }
-    .brand-title { font-size: 12.5px; letter-spacing: 0.3px; }
-    .brand-sub { display: none; }
+    .brand-badge { width: 26px; height: 26px; font-size: 11px; flex-shrink: 0; }
+    .brand-title { font-size: 12.2px; letter-spacing: 0.3px; text-align: center; }
+    .brand-sub {
+      display: block !important; font-size: 9.8px; line-height: 1.28;
+      white-space: normal !important; text-align: center; color: #bfece4; margin-top: 2px;
+    }
     .brand-slogan { display: none; }
 
     .top-actions {
@@ -625,7 +629,7 @@
     <div class="brand-badge">60</div>
     <div>
       <div class="brand-title">60 NĂM THANH TRA CAND (1967 – 2027)</div>
-      <div class="brand-sub">Trần Nguyễn Đức Tâm (PX05 Cà Mau) • 96 Tư Liệu • TAMPX05CM</div>
+      <div class="brand-sub">Thiết kế bởi Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau</div>
       <div class="brand-slogan">“Đổi mới phương thức, hoạt động thanh tra - Đột phá chuyển đổi số - Quản trị kết quả - Nâng cao hiệu lực quản lý”</div>
     </div>
   </div>
