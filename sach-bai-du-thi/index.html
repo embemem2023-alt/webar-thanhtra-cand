@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sách điện tử Bài dự thi – 60 năm Thanh tra Công an nhân dân (1967 – 2027)</title>
+<meta property="og:title" content="Sách điện tử Bài dự thi 60 năm Thanh tra CAND (1967 – 2027)">
+<meta property="og:description" content="Thiết kế bởi Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau">
+<style>
+  :root {
+    --bg: #041d14;
+    --panel: #082e20;
+    --panel2: #0d402c;
+    --gold: #d8b144;
+    --gold-hi: #f6e29c;
+    --mint: #8ee0b4;
+    --text: #eef6f1;
+    --muted: #9eb9ab;
+    --red: #9b161c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", Georgia, serif;
+    background: radial-gradient(circle at 50% 25%, #0d432e 0%, #041d14 75%);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    background: rgba(6, 32, 22, 0.96);
+    border-bottom: 1.5px solid rgba(216, 177, 68, 0.45);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge60 {
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #062a1c;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    letter-spacing: .5px;
+  }
+  .brand h1 { font-size: 16px; color: var(--gold-hi); letter-spacing: .3px; }
+  .brand small { display: block; font-size: 12px; color: var(--mint); font-family: system-ui, sans-serif; }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: system-ui, sans-serif;
+  }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid rgba(216, 177, 68, 0.45);
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #145b3f; border-color: var(--gold-hi); color: var(--gold-hi); }
+  .btn.active { background: var(--gold); color: #062a1c; border-color: var(--gold-hi); }
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13, 64, 44, 0.9);
+    border: 1px solid rgba(216, 177, 68, 0.55);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+  }
+  .audio-bar audio { height: 28px; width: 215px; accent-color: var(--gold); }
+  .audio-lbl { color: var(--gold-hi); font-weight: 700; white-space: nowrap; }
+
+  .workspace {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+  aside.drawer {
+    width: 310px;
+    max-width: 86vw;
+    background: rgba(6, 34, 24, 0.98);
+    border-right: 1px solid rgba(216, 177, 68, 0.35);
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s ease;
+    z-index: 25;
+    font-family: system-ui, sans-serif;
+  }
+  aside.drawer.closed { display: none; }
+  .drawer-tabs { display: flex; border-bottom: 1px solid rgba(216, 177, 68, 0.25); }
+  .drawer-tabs button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .drawer-tabs button.active { color: var(--gold-hi); border-bottom: 2px solid var(--gold); background: rgba(216,177,68,0.08); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 10px; }
+  .toc-item {
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .toc-item:hover { background: rgba(216, 177, 68, 0.16); color: var(--gold-hi); }
+  .toc-item .pg { color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .search-box {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(216,177,68,0.5);
+    background: #041d14;
+    color: #fff;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .search-res {
+    padding: 8px 9px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.04);
+    margin-bottom: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .search-res:hover { background: rgba(216,177,68,0.18); }
+  .search-res b { color: var(--gold-hi); }
+  .search-res mark { background: var(--gold); color: #041d14; padding: 0 2px; border-radius: 2px; }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: auto;
+    padding: 18px 54px;
+    perspective: 2200px;
+  }
+  .book-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .22s ease;
+    transform-origin: center center;
+  }
+  .spread {
+    display: flex;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(216, 177, 68, 0.35);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f5f2e8;
+    position: relative;
+    transition: transform .28s ease, opacity .2s ease;
+  }
+  .spread.flip-next { animation: flipNext .32s ease; }
+  .spread.flip-prev { animation: flipPrev .32s ease; }
+  @keyframes flipNext {
+    0% { transform: rotateY(-12deg) scale(0.985); opacity: .75; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes flipPrev {
+    0% { transform: rotateY(12deg) scale(0.985); opacity: .75; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+  .page-slot {
+    position: relative;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .page-slot img {
+    display: block;
+    max-height: calc(100vh - 138px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .spread.double .page-slot.left::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 22px;
+    background: linear-gradient(to left, rgba(0,0,0,0.22), transparent);
+    pointer-events: none;
+  }
+  .spread.double .page-slot.right::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 18px;
+    background: linear-gradient(to right, rgba(0,0,0,0.16), transparent);
+    pointer-events: none;
+  }
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 68px;
+    border-radius: 10px;
+    border: 1px solid rgba(216,177,68,0.55);
+    background: rgba(6, 36, 24, 0.85);
+    color: var(--gold-hi);
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 15;
+    transition: all .15s ease;
+  }
+  .nav-arrow:hover { background: var(--gold); color: #062a1c; }
+  .nav-arrow.prev { left: 10px; }
+  .nav-arrow.next { right: 10px; }
+
+  footer {
+    background: rgba(6, 32, 22, 0.96);
+    border-top: 1px solid rgba(216, 177, 68, 0.35);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+  }
+  .slider-wrap { flex: 1; display: flex; align-items: center; gap: 10px; max-width: 560px; }
+  .slider-wrap input[type=range] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+  .pg-input {
+    width: 54px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(216,177,68,0.5);
+    background: #041d14;
+    color: var(--gold-hi);
+    text-align: center;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    aside.drawer { position: absolute; top: 0; bottom: 0; left: 0; box-shadow: 8px 0 30px rgba(0,0,0,.6); }
+    .brand h1 { font-size: 13px; }
+    .brand small { font-size: 10.5px; }
+    .page-slot img { max-width: calc(100vw - 70px); max-height: calc(100vh - 150px); }
+    footer > div:last-child { display: none; }
+    .stage { padding: 10px 42px; }
+    .audio-bar audio { width: 155px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge60">60 NĂM</span>
+    <div>
+      <h1>Sách điện tử Bài dự thi • 60 năm Thanh tra CAND (1967 – 2027)</h1>
+      <small>Thiết kế bởi Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau • 125 trang</small>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn active" id="btnDrawer">☰ Mục lục & Tìm kiếm</button>
+    <button class="btn" id="btnMode">📖 2 Trang</button>
+    <button class="btn" id="btnZoomOut">－</button>
+    <button class="btn" id="btnZoomReset">100%</button>
+    <button class="btn" id="btnZoomIn">＋</button>
+    <button class="btn" id="btnFull">⛶ Toàn màn hình</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="drawer" id="drawer">
+    <div class="drawer-tabs">
+      <button class="active" id="tabToc">📑 Mục lục nhanh</button>
+      <button id="tabSearch">🔍 Tìm kiếm (125 tr.)</button>
+    </div>
+    <div class="drawer-body" id="paneToc"></div>
+    <div class="drawer-body" id="paneSearch" style="display:none;">
+      <input type="text" class="search-box" id="searchInput" placeholder="Nhập từ khóa (vd: Anh hùng, 84/2025, Cà Mau)...">
+      <div id="searchResults" style="color:var(--muted);font-size:12px;">Nhập từ khóa để tra cứu tức thời trên cả 125 trang.</div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <button class="nav-arrow prev" id="btnPrev" title="Trang trước (←)">‹</button>
+    <div class="book-wrap" id="bookWrap">
+      <div class="spread double" id="spread"></div>
+    </div>
+    <button class="nav-arrow next" id="btnNext" title="Trang sau (→)">›</button>
+  </main>
+</div>
+
+<footer>
+  <div style="color:var(--mint);font-weight:600;" id="statusText">Trang 1 / 125</div>
+  <div class="slider-wrap">
+    <input type="range" id="pgSlider" min="1" max="125" value="1">
+    <input type="number" id="pgJump" class="pg-input" min="1" max="125" value="1">
+    <span style="color:var(--muted)">/ 125</span>
+  </div>
+  <div style="color:var(--gold-hi);font-size:12px;">← / → hoặc vuốt để lật trang • Chạm 2 lần để phóng to</div>
+</footer>
+
+<script src="./pages/search_index.js"></script>
+<script>
+const TOTAL = 125;
+const TOC = [
+ {
+  "t": "Bìa & thông tin bài dự thi",
+  "p": 1,
+  "l": 1
+ },
+ {
+  "t": "Mục lục",
+  "p": 3,
+  "l": 1
+ },
+ {
+  "t": "LỜI NÓI ĐẦU",
+  "p": 7,
+  "l": 1
+ },
+ {
+  "t": "CÂU 1 (30 ĐIỂM)",
+  "p": 9,
+  "l": 1
+ },
+ {
+  "t": "1.1. Bối cảnh lịch sử và tổ chức tiền thân của công tác thanh tra, kiểm tra trong Công an nhân dân (1945 - 1967)",
+  "p": 11,
+  "l": 2
+ },
+ {
+  "t": "1.2. Quá trình hình thành và phát triển của lực lượng Thanh tra Công an nhân dân qua các thời kỳ lịch sử (1967 - 2027)",
+  "p": 14,
+  "l": 2
+ },
+ {
+  "t": "1.2.1. Giai đoạn 1967 - 1975: Thành lập Ban Thanh tra Bộ Công an, phục vụ sự nghiệp chống Mỹ, cứu nước và bảo vệ hậu phương miền Bắc",
+  "p": 14,
+  "l": 3
+ },
+ {
+  "t": "1.2.2. Giai đoạn 1975 - 1986: Mở rộng hệ thống Thanh tra CAND trên phạm vi cả nước sau thống nhất Tổ quốc và trước Đổi mới",
+  "p": 17,
+  "l": 3
+ },
+ {
+  "t": "1.2.3. Giai đoạn 1986 - 1996: Thanh tra CAND trong 10 năm đầu công cuộc Đổi mới",
+  "p": 18,
+  "l": 3
+ },
+ {
+  "t": "1.2.4. Giai đoạn 1997 - 2007: Tiếp tục đổi mới tổ chức và hoạt động thanh tra phục vụ sự nghiệp công nghiệp hóa, hiện đại hóa đất nước",
+  "p": 21,
+  "l": 3
+ },
+ {
+  "t": "1.2.5. Giai đoạn 2007 - 2017: Đổi mới toàn diện, đẩy mạnh thanh tra chuyên ngành và phòng, chống tham nhũng trong tình hình mới",
+  "p": 24,
+  "l": 3
+ },
+ {
+  "t": "1.2.6. Giai đoạn 2018 - 2027: Kiện toàn tổ chức tinh gọn, hoàn thiện thể chế hiện đại và bứt phá chuyển đổi số hướng tới 60 năm Ngày truyền thống",
+  "p": 28,
+  "l": 3
+ },
+ {
+  "t": "1.3. Ý nghĩa lịch sử, chính trị và thực tiễn sự ra đời của Ban Thanh tra Bộ Công an (28/5/1967)",
+  "p": 34,
+  "l": 2
+ },
+ {
+  "t": "1.3.1. Khẳng định tầm nhìn chiến lược của Đảng ủy Công an Trung ương và Lãnh đạo Bộ Công an về cơ chế tự kiểm soát quyền lực",
+  "p": 34,
+  "l": 3
+ },
+ {
+  "t": "1.3.2. Đánh dấu chuyển biến quan trọng từ hoạt động kiểm tra phân tán sang hệ thống Thanh tra CAND chuyên trách, chính quy",
+  "p": 35,
+  "l": 3
+ },
+ {
+  "t": "1.3.3. Thiết lập kênh bảo vệ pháp chế xã hội chủ nghĩa và quyền làm chủ, quyền khiếu nại, tố cáo của Nhân dân",
+  "p": 35,
+  "l": 3
+ },
+ {
+  "t": "1.3.4. Tạo động lực to lớn xây dựng lực lượng CAND trong sạch, vững mạnh, bảo vệ cán bộ tốt và giữ vững đoàn kết nội bộ",
+  "p": 36,
+  "l": 3
+ },
+ {
+  "t": "1.3.5. Đặt nền móng cho việc mở rộng chức năng thanh tra chuyên ngành quản lý nhà nước về an ninh, trật tự",
+  "p": 36,
+  "l": 3
+ },
+ {
+  "t": "1.4. Những danh hiệu, phần thưởng cao quý mà Đảng, Nhà nước đã tặng thưởng cho lực lượng Thanh tra CAND và Thanh tra Bộ Công an",
+  "p": 37,
+  "l": 2
+ },
+ {
+  "t": "1.4.1. Đỉnh cao vinh dự: Danh hiệu “Đơn vị Anh hùng Lực lượng vũ trang nhân dân” tặng Tập thể Thanh tra Bộ Công an (năm 2025)",
+  "p": 38,
+  "l": 3
+ },
+ {
+  "t": "1.4.2. Hệ thống Huân chương, Cờ thi đua và Bằng khen cấp Nhà nước tặng thưởng cho Thanh tra Bộ Công an qua các thời kỳ",
+  "p": 38,
+  "l": 3
+ },
+ {
+  "t": "1.4.3. Những thành tích, phần thưởng tiêu biểu của lực lượng Thanh tra Công an các địa phương và Thanh tra Công an tỉnh Cà Mau",
+  "p": 43,
+  "l": 3
+ },
+ {
+  "t": "1.4.4. Bài học truyền thống rút ra từ chặng đường 60 năm xây dựng và trưởng thành của lực lượng Thanh tra CAND",
+  "p": 43,
+  "l": 3
+ },
+ {
+  "t": "1.4.5. Một số hình ảnh tư liệu tiêu biểu minh chứng chặng đường phát triển của lực lượng Thanh tra CAND",
+  "p": 45,
+  "l": 3
+ },
+ {
+  "t": "1.4.6. Tầm vóc mới của lực lượng Thanh tra CAND trước thềm kỷ niệm 60 năm Ngày truyền thống (28/5/2027)",
+  "p": 53,
+  "l": 3
+ },
+ {
+  "t": "Tiểu kết Câu 1",
+  "p": 56,
+  "l": 1
+ },
+ {
+  "t": "CÂU 2 (30 ĐIỂM)",
+  "p": 58,
+  "l": 1
+ },
+ {
+  "t": "2.1. Quan điểm của Đảng, Nhà nước, tư tưởng Hồ Chí Minh và Đảng ủy Công an Trung ương về công tác thanh tra và công tác thanh tra CAND",
+  "p": 58,
+  "l": 2
+ },
+ {
+  "t": "2.1.1. Tư tưởng Hồ Chí Minh - Nền tảng kim chỉ nam cho công tác thanh tra và đạo đức người cán bộ thanh tra",
+  "p": 58,
+  "l": 3
+ },
+ {
+  "t": "2.1.2. Quan điểm nhất quán của Đảng và Nhà nước về công tác thanh tra",
+  "p": 60,
+  "l": 3
+ },
+ {
+  "t": "2.1.3. Quan điểm của Đảng ủy Công an Trung ương và Lãnh đạo Bộ Công an về công tác thanh tra CAND",
+  "p": 61,
+  "l": 3
+ },
+ {
+  "t": "2.2. Cơ sở pháp lý để thực hiện công tác thanh tra Công an nhân dân",
+  "p": 65,
+  "l": 2
+ },
+ {
+  "t": "2.2.1. Tầng thứ nhất: Hiến pháp và hệ thống các đạo luật của Quốc hội",
+  "p": 65,
+  "l": 3
+ },
+ {
+  "t": "2.2.2. Tầng thứ hai: Hệ thống Nghị định của Chính phủ",
+  "p": 67,
+  "l": 3
+ },
+ {
+  "t": "2.2.3. Tầng thứ ba: Hệ thống Thông tư, Quy chế, Quy trình nghiệp vụ của Bộ trưởng Bộ Công an",
+  "p": 68,
+  "l": 3
+ },
+ {
+  "t": "2.3. Vị trí, vai trò của công tác thanh tra CAND trong công tác xây dựng lực lượng",
+  "p": 71,
+  "l": 2
+ },
+ {
+  "t": "2.3.1. Vị trí pháp lý và thiết chế tổ chức đặc thù của Thanh tra CAND",
+  "p": 71,
+  "l": 3
+ },
+ {
+  "t": "2.3.2. Năm vai trò trụ cột của công tác thanh tra CAND trong công tác xây dựng lực lượng",
+  "p": 72,
+  "l": 3
+ },
+ {
+  "t": "2.4. Cảm nhận về một thành tích tiêu biểu của lực lượng Thanh tra Công an nhân dân",
+  "p": 75,
+  "l": 2
+ },
+ {
+  "t": "2.4.1. Lựa chọn thành tích tiêu biểu: Tập thể Thanh tra Bộ Công an vinh dự đón nhận danh hiệu “Đơn vị Anh hùng Lực lượng vũ trang nhân dân” (tháng 12/2025)",
+  "p": 75,
+  "l": 3
+ },
+ {
+  "t": "2.4.2. Sức lay động từ những chiến công thầm lặng trên “mặt trận không tiếng súng”",
+  "p": 76,
+  "l": 3
+ },
+ {
+  "t": "2.4.3. Sự cộng hưởng giữa truyền thống Anh hùng của Thanh tra Bộ với thực tiễn Thanh tra Công an tỉnh Cà Mau",
+  "p": 77,
+  "l": 3
+ },
+ {
+  "t": "2.4.4. Bốn bài học tâm huyết và cam kết trách nhiệm của bản thân người cán bộ Thanh tra CAND hôm nay",
+  "p": 78,
+  "l": 3
+ },
+ {
+  "t": "2.4.5. Một số hình ảnh minh họa sức lan tỏa từ phong trào thi đua lập thành tích trong lực lượng Thanh tra CAND",
+  "p": 80,
+  "l": 3
+ },
+ {
+  "t": "Tiểu kết Câu 2",
+  "p": 83,
+  "l": 1
+ },
+ {
+  "t": "CÂU 3 (30 ĐIỂM)",
+  "p": 85,
+  "l": 1
+ },
+ {
+  "t": "3.1. Đánh giá thực tiễn công tác thanh tra Công an nhân dân hiện nay: Thành tựu, những vấn đề đặt ra và nguyên nhân",
+  "p": 85,
+  "l": 2
+ },
+ {
+  "t": "3.1.1. Những kết quả, chuyển biến tích cực từ thực tiễn công tác thanh tra CAND giai đoạn gần đây",
+  "p": 85,
+  "l": 3
+ },
+ {
+  "t": "3.1.2. Những tồn tại, hạn chế và các nhóm nguy cơ thực tiễn đặt ra đối với công tác thanh tra hiện nay",
+  "p": 87,
+  "l": 3
+ },
+ {
+  "t": "3.1.3. Nguyên nhân chủ yếu của những tồn tại, hạn chế",
+  "p": 88,
+  "l": 3
+ },
+ {
+  "t": "3.2. Định hướng chiến lược theo Nghị quyết số 32-NQ/TW ngày 06/11/2026 của Bộ Chính trị và yêu cầu đặt ra trong giai đoạn mới",
+  "p": 89,
+  "l": 2
+ },
+ {
+  "t": "3.3. Hệ thống 05 nhóm giải pháp trọng tâm phát huy vai trò công tác thanh tra CAND từ thực tiễn hiện nay",
+  "p": 91,
+  "l": 2
+ },
+ {
+  "t": "3.3.1. Giải pháp 1: Phòng ngừa từ sớm, từ xa - tuyệt đối không “khoán trắng”; đề cao trách nhiệm nêu gương của người đứng đầu và tinh thần “tự soi, tự sửa”",
+  "p": 91,
+  "l": 3
+ },
+ {
+  "t": "3.3.2. Giải pháp 2: Triển khai đồng bộ phương châm “04 chủ động” và nguyên tắc “6 rõ” nhằm nâng cao chất lượng, hiệu lực các cuộc thanh tra, kiểm tra",
+  "p": 92,
+  "l": 3
+ },
+ {
+  "t": "3.3.3. Giải pháp 3: Nâng cao chất lượng công tác tiếp công dân, giải quyết khiếu nại, tố cáo ngay từ cơ sở; hóa giải đơn thư vượt cấp, kéo dài và bảo vệ cán bộ tốt",
+  "p": 94,
+  "l": 3
+ },
+ {
+  "t": "3.3.4. Giải pháp 4: Đẩy mạnh chuyển đổi số, xây dựng cơ sở dữ liệu số hóa quy trình thanh tra, tiếp dân và cảnh báo sớm rủi ro gắn với bảo vệ tuyệt đối bí mật nhà nước",
+  "p": 96,
+  "l": 3
+ },
+ {
+  "t": "3.3.5. Giải pháp 5: Xây dựng đội ngũ cán bộ thanh tra CAND chuyên trách và kiêm nhiệm “vừa hồng, vừa chuyên”, tăng cường cơ chế phối hợp liên ngành",
+  "p": 105,
+  "l": 3
+ },
+ {
+  "t": "3.4. Các kiến nghị cụ thể đối với các cấp có thẩm quyền nhằm nâng cao hiệu lực, hiệu quả công tác thanh tra CAND",
+  "p": 107,
+  "l": 2
+ },
+ {
+  "t": "3.4.1. Kiến nghị đối với Quốc hội và Chính phủ",
+  "p": 107,
+  "l": 3
+ },
+ {
+  "t": "3.4.2. Kiến nghị đối với Bộ Công an và Thanh tra Bộ Công an (X05)",
+  "p": 108,
+  "l": 3
+ },
+ {
+  "t": "3.4.3. Kiến nghị đối với Đảng ủy, Giám đốc Công an các tỉnh, thành phố (gắn với thực tiễn Công an tỉnh Cà Mau)",
+  "p": 109,
+  "l": 3
+ },
+ {
+  "t": "3.4.4. Mô hình thí điểm đề xuất triển khai ngay tại Thanh tra Công an tỉnh Cà Mau hướng tới kỷ niệm 60 năm Ngày truyền thống (28/5/2027)",
+  "p": 110,
+  "l": 3
+ },
+ {
+  "t": "Tiểu kết Câu 3",
+  "p": 113,
+  "l": 1
+ },
+ {
+  "t": "KẾT LUẬN CHUNG",
+  "p": 114,
+  "l": 1
+ },
+ {
+  "t": "DANH MỤC TÀI LIỆU THAM KHẢO",
+  "p": 116,
+  "l": 1
+ },
+ {
+  "t": "DANH MỤC HÌNH ẢNH MINH HỌA TRONG BÀI DỰ THI",
+  "p": 121,
+  "l": 1
+ },
+ {
+  "t": "PHỤ LỤC: Hướng dẫn khai thác 22 video, tư liệu QR & WebAR",
+  "p": 125,
+  "l": 1
+ }
+];
+
+let curPage = 1;
+let doubleMode = window.innerWidth > 960;
+let zoom = 1;
+
+const spread = document.getElementById("spread");
+const bookWrap = document.getElementById("bookWrap");
+const pgSlider = document.getElementById("pgSlider");
+const pgJump = document.getElementById("pgJump");
+const statusText = document.getElementById("statusText");
+const btnMode = document.getElementById("btnMode");
+
+function pad3(n) { return String(n).padStart(3, "0"); }
+
+function render(animClass = "") {
+  curPage = Math.max(1, Math.min(TOTAL, curPage));
+  spread.className = "spread " + (doubleMode && curPage > 1 ? "double" : "single");
+  if (animClass) {
+    void spread.offsetWidth;
+    spread.classList.add(animClass);
+  }
+  spread.innerHTML = "";
+
+  if (!doubleMode || curPage === 1) {
+    spread.innerHTML = `<div class="page-slot"><img src="./pages/p${pad3(curPage)}.jpg" alt="Trang ${curPage}"></div>`;
+    statusText.textContent = `Trang ${curPage} / ${TOTAL}`;
+  } else {
+    const left = curPage % 2 === 0 ? curPage : curPage - 1;
+    const right = left + 1;
+    let html = `<div class="page-slot left"><img src="./pages/p${pad3(left)}.jpg" alt="Trang ${left}"></div>`;
+    if (right <= TOTAL) {
+      html += `<div class="page-slot right"><img src="./pages/p${pad3(right)}.jpg" alt="Trang ${right}"></div>`;
+      statusText.textContent = `Trang ${left} – ${right} / ${TOTAL}`;
+    } else {
+      statusText.textContent = `Trang ${left} / ${TOTAL}`;
+    }
+    spread.innerHTML = html;
+    curPage = left;
+  }
+  pgSlider.value = curPage;
+  pgJump.value = curPage;
+  btnMode.textContent = doubleMode ? "📖 2 Trang" : "📄 1 Trang";
+  bookWrap.style.transform = `scale(${zoom})`;
+}
+
+function goNext() {
+  if (!doubleMode) { if (curPage < TOTAL) { curPage++; render("flip-next"); } }
+  else {
+    if (curPage === 1) { curPage = 2; render("flip-next"); }
+    else if (curPage + 2 <= TOTAL) { curPage += 2; render("flip-next"); }
+  }
+}
+function goPrev() {
+  if (!doubleMode) { if (curPage > 1) { curPage--; render("flip-prev"); } }
+  else {
+    if (curPage <= 2) { curPage = 1; render("flip-prev"); }
+    else { curPage -= 2; render("flip-prev"); }
+  }
+}
+
+document.getElementById("btnNext").onclick = goNext;
+document.getElementById("btnPrev").onclick = goPrev;
+btnMode.onclick = () => { doubleMode = !doubleMode; render(); };
+document.getElementById("btnZoomIn").onclick = () => { zoom = Math.min(2.0, +(zoom + 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom*100) + "%"; };
+document.getElementById("btnZoomOut").onclick = () => { zoom = Math.max(0.6, +(zoom - 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom*100) + "%"; };
+document.getElementById("btnZoomReset").onclick = () => { zoom = 1; bookWrap.style.transform = "scale(1)"; document.getElementById("btnZoomReset").textContent = "100%"; };
+document.getElementById("btnFull").onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+pgSlider.oninput = (e) => { curPage = parseInt(e.target.value, 10); render(); };
+pgJump.onchange = (e) => { curPage = parseInt(e.target.value, 10) || 1; render(); };
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") goNext();
+  if (e.key === "ArrowLeft") goPrev();
+});
+
+// Drawer & TOC
+const drawer = document.getElementById("drawer");
+const btnDrawer = document.getElementById("btnDrawer");
+btnDrawer.onclick = () => { drawer.classList.toggle("closed"); btnDrawer.classList.toggle("active"); };
+
+const paneToc = document.getElementById("paneToc");
+TOC.forEach(item => {
+  const el = document.createElement("div");
+  el.className = "toc-item";
+  el.style.paddingLeft = (10 + (item.l - 1) * 14) + "px";
+  if (item.l === 1) el.style.fontWeight = "700";
+  if (item.l === 3) el.style.fontSize = "12px";
+  el.innerHTML = `<span>${item.t}</span><span class="pg">tr. ${item.p}</span>`;
+  el.onclick = () => { curPage = item.p; render("flip-next"); };
+  paneToc.appendChild(el);
+});
+
+const tabToc = document.getElementById("tabToc");
+const tabSearch = document.getElementById("tabSearch");
+const paneSearch = document.getElementById("paneSearch");
+tabToc.onclick = () => { tabToc.classList.add("active"); tabSearch.classList.remove("active"); paneToc.style.display = "block"; paneSearch.style.display = "none"; };
+tabSearch.onclick = () => { tabSearch.classList.add("active"); tabToc.classList.remove("active"); paneToc.style.display = "none"; paneSearch.style.display = "block"; document.getElementById("searchInput").focus(); };
+
+// Instant offline full-text search
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length < 2) {
+    searchResults.innerHTML = '<div style="color:var(--muted)">Nhập ít nhất 2 ký tự để tìm kiếm trên 125 trang...</div>';
+    return;
+  }
+  const idx = window.FLIPBOOK_SEARCH_INDEX || [];
+  const hits = [];
+  for (const row of idx) {
+    const pos = row.t.toLowerCase().indexOf(q);
+    if (pos !== -1) {
+      const start = Math.max(0, pos - 42);
+      const end = Math.min(row.t.length, pos + q.length + 68);
+      const raw = (start > 0 ? "..." : "") + row.t.slice(start, end) + (end < row.t.length ? "..." : "");
+      const safe = raw.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "gi");
+      hits.push({ p: row.p, snip: safe.replace(re, m => `<mark>${m}</mark>`) });
+    }
+  }
+  if (!hits.length) {
+    searchResults.innerHTML = '<div style="color:var(--muted)">Không tìm thấy kết quả phù hợp.</div>';
+    return;
+  }
+  searchResults.innerHTML = `<div style="margin-bottom:8px;color:var(--mint);">Tìm thấy <b>${hits.length}</b> trang khớp:</div>` +
+    hits.slice(0, 40).map(h => `<div class="search-res" data-p="${h.p}"><b>Trang ${h.p}:</b> ${h.snip}</div>`).join("");
+  searchResults.querySelectorAll(".search-res").forEach(el => {
+    el.onclick = () => { curPage = parseInt(el.dataset.p, 10); render("flip-next"); };
+  });
+});
+
+
+// Mobile enhancements
+if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
+let tx0 = null, ty0 = null;
+const stageEl = document.getElementById("stage");
+stageEl.addEventListener("touchstart", e => { if (e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
+stageEl.addEventListener("touchend", e => {
+  if (tx0 === null) return;
+  const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && zoom <= 1) { dx < 0 ? goNext() : goPrev(); }
+  tx0 = null;
+}, { passive: true });
+stageEl.addEventListener("dblclick", () => {
+  zoom = zoom > 1 ? 1 : 1.8;
+  bookWrap.style.transform = `scale(${zoom})`;
+  document.getElementById("btnZoomReset").textContent = Math.round(zoom * 100) + "%";
+});
+document.querySelectorAll("#paneToc .toc-item").forEach(el => el.addEventListener("click", () => {
+  if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
+}));
+
+render();
+</script>
+</body>
+</html>
