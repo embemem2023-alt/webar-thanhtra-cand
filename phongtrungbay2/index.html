@@ -579,8 +579,10 @@
     .dock-btn { flex-shrink: 0; padding: 6px 11px; font-size: 11px; }
     .hint-bar { display: none; }
     #compassWrap { display: none; }
-    #tourHud { max-width: 100%; padding: 7px 10px; }
-    .tour-title { font-size: 13px; }
+    #tourHud { max-width: 100%; padding: 7px 10px; gap: 8px; }
+    .tour-title { font-size: 12.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+    .tour-sub { font-size: 11px; -webkit-line-clamp: 3; line-height: 1.3; }
+    .tour-nav button { padding: 5px 8px; font-size: 10.5px; }
   }
 
   .loader-slogan {
@@ -831,6 +833,57 @@ scene.background = new THREE.Color(0x120d10);
 scene.fog = new THREE.FogExp2(0x2a1f1d, 0.0042);
 
 const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 380);
+
+// Responsive horizontal-preserving FOV + portrait camera pull-back so wide exhibits fit edge-to-edge on phones
+function getResponsiveFov() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  if (aspect >= 1.15) return 48;
+  const vRad = (48 * Math.PI) / 180;
+  const hHalf = Math.tan(vRad / 2) * 1.10;
+  const calc = (2 * Math.atan(hHalf / Math.max(aspect, 0.44)) * 180) / Math.PI;
+  return Math.min(76, Math.max(48, calc));
+}
+
+function updateResponsiveCameraFov() {
+  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.fov = getResponsiveFov();
+  camera.updateProjectionMatrix();
+}
+
+function getResponsiveCamPos(baseTarget, key) {
+  const pos = baseTarget.pos.clone();
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  if (aspect >= 0.98) return pos;
+
+  const look = baseTarget.look;
+  const offset = pos.clone().sub(look);
+  const baseDist = offset.length();
+  const fovRad = (camera.fov * Math.PI) / 180;
+  const tanH = Math.tan(fovRad / 2) * aspect;
+  // Compensate narrow portrait horizontal FOV so certificates, boards, and photos fit 100% edge-to-edge
+  const widthFactor = Math.min(2.25, Math.max(1.0, 0.66 / Math.max(tanH, 0.22)));
+
+  const isWideView = key === "overview" || key === "center" || key === "mang1" || key === "mang2" || key === "mang3" || key === "mang4";
+  const mult = isWideView
+    ? 1 + (widthFactor - 1) * 0.36
+    : 1 + (widthFactor - 1) * 0.95;
+
+  let newDist = baseDist * mult;
+  // Keep wall-exhibit cameras safely in front of the central 60-year pedestal (r >= 6.0)
+  const lookR = Math.hypot(look.x, look.z);
+  if (lookR > 18 && !isWideView) {
+    const maxSafeDist = Math.max(baseDist, lookR - 6.0);
+    newDist = Math.min(newDist, maxSafeDist);
+  } else {
+    newDist = Math.min(newDist, 28.5);
+  }
+
+  offset.setLength(newDist);
+  const out = look.clone().add(offset);
+  if (!isWideView) out.y = Math.max(2.1, out.y - 0.12);
+  return out;
+}
+updateResponsiveCameraFov();
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: "high-performance",
@@ -2314,31 +2367,40 @@ function makeCeremonyBoardTex(header, subheader, rows, accentColor = "#ebd082") 
   ctx.fillStyle = "#7efce8"; ctx.font = 'italic 600 24px "Times New Roman", Times, serif';
   ctx.fillText(subheader, 700, 142);
 
-  // Rows
-  let y = 205;
-  const availH = 665;
+  // Rows (auto-compact typography when 6+ rows so bottom lines never collide with footer)
+  let y = 194;
+  const availH = 660;
   const rowH = Math.floor(availH / rows.length);
+  const compact = rows.length >= 6;
+  const leftFs = compact ? 23 : 27;
+  const titleFs = compact ? 22 : 26;
+  const detailFs = compact ? 18 : 21;
+  const detailLineH = compact ? 22 : 27;
+  const detailOffset = compact ? 38 : 48;
+  const maxLines = compact ? 2 : 3;
+
   rows.forEach((r, idx) => {
+    const boxH = rowH - (compact ? 8 : 12);
     ctx.fillStyle = idx % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(235,208,130,0.07)";
-    ctx.fillRect(58, y, 1284, rowH - 12);
+    ctx.fillRect(58, y, 1284, boxH);
     ctx.strokeStyle = "rgba(235,208,130,0.3)"; ctx.lineWidth = 1.5;
-    ctx.strokeRect(58, y, 1284, rowH - 12);
+    ctx.strokeRect(58, y, 1284, boxH);
 
     ctx.textAlign = "left"; ctx.textBaseline = "top";
-    ctx.fillStyle = "#ffe494"; ctx.font = '700 28px "Times New Roman", Times, serif';
-    ctx.fillText(r.left, 80, y + 14);
+    ctx.fillStyle = "#ffe494"; ctx.font = `700 ${leftFs}px "Times New Roman", Times, serif`;
+    ctx.fillText(r.left, 78, y + (compact ? 10 : 14));
 
-    ctx.fillStyle = "#ffffff"; ctx.font = '700 26px "Times New Roman", Times, serif';
-    ctx.fillText(r.title, 315, y + 12);
+    ctx.fillStyle = "#ffffff"; ctx.font = `700 ${titleFs}px "Times New Roman", Times, serif`;
+    ctx.fillText(r.title, 305, y + (compact ? 8 : 12));
 
-    ctx.fillStyle = "#c9efe8"; ctx.font = '400 21px "Times New Roman", Times, serif';
-    drawWrappedText(ctx, r.detail, 315, y + 48, 1005, 28, 3);
+    ctx.fillStyle = "#c9efe8"; ctx.font = `400 ${detailFs}px "Times New Roman", Times, serif`;
+    drawWrappedText(ctx, r.detail, 305, y + detailOffset, 1020, detailLineH, maxLines);
     y += rowH;
   });
 
-  ctx.textAlign = "center"; ctx.fillStyle = "rgba(235,208,130,0.85)";
-  ctx.font = 'italic 600 20px "Times New Roman", Times, serif';
-  ctx.fillText("★ Nhấp vào bảng để xem chi tiết đầy đủ • Thiết kế bởi TAMPX05CM ★", 700, 882);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(235,208,130,0.9)";
+  ctx.font = 'italic 600 19px "Times New Roman", Times, serif';
+  ctx.fillText("★ Nhấp vào bảng để xem chi tiết đầy đủ • Trần Nguyễn Đức Tâm – Thanh tra Công an tỉnh Cà Mau ★", 700, 882);
 
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
   return t;
@@ -2751,7 +2813,8 @@ pRow2.forEach((ex, idx) => {
 // =====================================================================
 // 10. SMOOTH ORBIT CAMERA, RAYCAST, DIRECTORY SEARCH, TOUR & 2K SHOT
 // =====================================================================
-let camPos = viewTargets.overview.pos.clone();
+let activeViewKey = "overview";
+let camPos = getResponsiveCamPos(viewTargets.overview, "overview");
 let camLook = viewTargets.overview.look.clone();
 let desiredPos = camPos.clone();
 let desiredLook = camLook.clone();
@@ -3282,7 +3345,8 @@ const dockBtns = Array.from(document.querySelectorAll(".dock-btn"));
 function goToView(key) {
   const t = viewTargets[key];
   if (!t) return;
-  desiredPos.copy(t.pos);
+  activeViewKey = key;
+  desiredPos.copy(getResponsiveCamPos(t, key));
   desiredLook.copy(t.look);
   dockBtns.forEach(b => b.classList.toggle("active", b.dataset.view === key));
   if (autoTour) {
@@ -3360,13 +3424,13 @@ document.getElementById("btnShot").addEventListener("click", () => {
     renderer.setPixelRatio(1);
     renderer.setSize(2560, 1440, false);
     camera.aspect = 2560 / 1440;
+    camera.fov = 48;
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
     const dataUrl = renderer.domElement.toDataURL("image/png");
     renderer.setPixelRatio(oldPR);
     renderer.setSize(oldW, oldH, false);
-    camera.aspect = oldW / oldH;
-    camera.updateProjectionMatrix();
+    updateResponsiveCameraFov();
 
     const a = document.createElement("a");
     a.href = dataUrl;
@@ -3386,9 +3450,11 @@ function showToast(msg) {
 }
 
 window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  updateResponsiveCameraFov();
   applyQuality();
+  if (activeViewKey && viewTargets[activeViewKey]) {
+    desiredPos.copy(getResponsiveCamPos(viewTargets[activeViewKey], activeViewKey));
+  }
 });
 
 
@@ -4192,10 +4258,13 @@ function animate() {
   // Audio-Synchronized Auto-tour progression with gentle cinematic orbital sway & real-time audio progress bar
   if (autoTour && !modalOverlay.classList.contains("open")) {
     tourTimer += dt;
-    const baseTarget = viewTargets[tourKeys[tourIdx]];
+    const curKey = tourKeys[tourIdx];
+    const baseTarget = viewTargets[curKey];
     if (baseTarget) {
-      const sway = Math.sin(tourTimer * 0.45) * 0.085;
-      const offset = baseTarget.pos.clone().sub(baseTarget.look);
+      const isPortrait = window.innerWidth < window.innerHeight;
+      const sway = Math.sin(tourTimer * 0.45) * (isPortrait ? 0.032 : 0.085);
+      const rPos = getResponsiveCamPos(baseTarget, curKey);
+      const offset = rPos.sub(baseTarget.look);
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), sway);
       desiredPos.copy(baseTarget.look).add(offset);
     }
