@@ -103,7 +103,7 @@ window.TOUR_AUDIO_MAP = {
     "sub": "Thanh tra Bộ (X05) tiên phong Nghị quyết 57 đi trước 16 ngày; PX05 Cà Mau triển khai nghiêm túc, làm sạch đồng bộ 100% hồ sơ thuộc diện quản lý."
   },
   "p17": {
-    "src": "./assets/tour_audio/18_p17.mp3",
+    "src": "./assets/tour_audio/18_p17.mp3?v=20270101",
     "dur": 25.57,
     "label": "Kiến tạo nền thanh tra số mang tầm chiến lược trong kỷ nguyên mới (Ảnh 45, Tr.105)",
     "sub": "Chương trình đào tạo, tập huấn quản lý, khai thác và bảo mật Hệ thống thông tin Thanh tra CAND (STT 53/59) và mô hình tiếp công dân trực tuyến. Trân trọng cảm ơn quý vị đã tham quan!"
