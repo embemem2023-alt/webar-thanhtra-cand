@@ -5,157 +5,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sách điện tử Bài dự thi – 60 năm Thanh tra Công an nhân dân (1967 – 2027)</title>
 <meta property="og:title" content="Sách điện tử Bài dự thi 60 năm Thanh tra CAND (1967 – 2027)">
-<meta property="og:description" content="Thiết kế bởi Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau">
+<meta property="og:description" content="Tác giả: Đại úy, Cán bộ Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau">
+
 <style>
   :root {
-    --bg: #041d14;
-    --panel: #082e20;
-    --panel2: #0d402c;
-    --gold: #d8b144;
-    --gold-hi: #f6e29c;
+    --bg-0: #02110d;
+    --bg-1: #06281e;
+    --panel: rgba(5, 28, 21, 0.92);
+    --panel2: rgba(11, 52, 39, 0.85);
+    --gold: #e6c15a;
+    --gold-hi: #fff3c8;
+    --cyan: #62f2db;
     --mint: #8ee0b4;
-    --text: #eef6f1;
-    --muted: #9eb9ab;
-    --red: #9b161c;
+    --text: #f3f8f5;
+    --muted: #a4c3b7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-0);
+  }
   body {
-    font-family: "Times New Roman", Georgia, serif;
-    background: radial-gradient(circle at 50% 25%, #0d432e 0%, #041d14 75%);
+    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 48%, rgba(16, 82, 62, 0.55) 0%, rgba(4, 24, 18, 0.88) 62%, #02110d 100%);
     color: var(--text);
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     user-select: none;
+    -webkit-font-smoothing: antialiased;
+    opacity: 0;
+    animation: pageEnter .42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+  body.leaving {
+    opacity: 0 !important;
+    transform: scale(0.988);
+    transition: opacity .26s cubic-bezier(0.4, 0, 0.2, 1), transform .26s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes pageEnter {
+    from { opacity: 0; transform: scale(1.012); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Subtle futuristic digital grid behind the 3D book */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(rgba(98, 242, 219, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(230, 193, 90, 0.028) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(230, 193, 90, 0.028) 1px, transparent 1px);
+    background-size: 34px 34px, 110px 110px, 110px 110px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
   header {
-    background: rgba(6, 32, 22, 0.96);
-    border-bottom: 1.5px solid rgba(216, 177, 68, 0.45);
-    padding: 8px 16px;
+    position: relative;
+    z-index: 40;
+    background: rgba(3, 20, 15, 0.92);
+    border-bottom: 1px solid rgba(230, 193, 90, 0.38);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(98, 242, 219, 0.14);
+    backdrop-filter: blur(14px);
+    padding: 9px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    z-index: 30;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
   .badge60 {
-    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
-    color: #062a1c;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    letter-spacing: .5px;
+    background: linear-gradient(135deg, #faeaab, #cfa034);
+    color: #052218;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    letter-spacing: .4px;
+    box-shadow: 0 4px 12px rgba(230, 193, 90, 0.25);
   }
-  .brand h1 { font-size: 16px; color: var(--gold-hi); letter-spacing: .3px; }
-  .brand small { display: block; font-size: 12px; color: var(--mint); font-family: system-ui, sans-serif; }
+  .brand h1 { font-size: 15.5px; font-weight: 700; color: var(--gold-hi); letter-spacing: .2px; }
+  .brand small { display: block; font-size: 12px; color: var(--cyan); font-weight: 500; margin-top: 1px; }
   .controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
-    font-family: system-ui, sans-serif;
   }
   .btn {
-    background: var(--panel2);
+    background: rgba(11, 52, 39, 0.72);
     color: var(--text);
-    border: 1px solid rgba(216, 177, 68, 0.45);
-    padding: 6px 11px;
-    border-radius: 7px;
+    border: 1px solid rgba(230, 193, 90, 0.38);
+    padding: 6px 12px;
+    border-radius: 9px;
     cursor: pointer;
-    font-size: 13px;
+    font-family: inherit;
+    font-size: 12.5px;
     font-weight: 600;
-    transition: all .18s ease;
+    text-decoration: none;
+    transition: transform .16s cubic-bezier(0.22,1,0.36,1), background .16s ease, border-color .16s ease, box-shadow .16s ease;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
-  .btn:hover { background: #145b3f; border-color: var(--gold-hi); color: var(--gold-hi); }
-  .btn.active { background: var(--gold); color: #062a1c; border-color: var(--gold-hi); }
-  .audio-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(13, 64, 44, 0.9);
-    border: 1px solid rgba(216, 177, 68, 0.55);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-family: system-ui, sans-serif;
-    font-size: 12px;
+  .btn:hover { background: rgba(20, 88, 64, 0.9); border-color: var(--gold-hi); color: var(--gold-hi); transform: translateY(-1px); }
+  .btn.active, .btn.home-btn {
+    background: linear-gradient(135deg, #faeaab, #d8ab40);
+    color: #052218;
+    border-color: #fff3c8;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(230, 193, 90, 0.25);
   }
-  .audio-bar audio { height: 28px; width: 215px; accent-color: var(--gold); }
-  .audio-lbl { color: var(--gold-hi); font-weight: 700; white-space: nowrap; }
 
   .workspace {
+    position: relative;
+    z-index: 1;
     flex: 1;
     display: flex;
-    position: relative;
     overflow: hidden;
   }
+
+  /* Smooth GPU-sliding TOC & Search Drawer */
   aside.drawer {
-    width: 310px;
+    width: 316px;
     max-width: 86vw;
-    background: rgba(6, 34, 24, 0.98);
-    border-right: 1px solid rgba(216, 177, 68, 0.35);
+    background: rgba(4, 24, 18, 0.95);
+    border-right: 1px solid rgba(230, 193, 90, 0.32);
+    backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
-    transition: transform .25s ease;
-    z-index: 25;
-    font-family: system-ui, sans-serif;
+    z-index: 30;
+    margin-left: 0;
+    opacity: 1;
+    transition: margin-left .34s cubic-bezier(0.22, 1, 0.36, 1), opacity .26s ease, transform .34s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  aside.drawer.closed { display: none; }
-  .drawer-tabs { display: flex; border-bottom: 1px solid rgba(216, 177, 68, 0.25); }
+  aside.drawer.closed {
+    margin-left: -316px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .drawer-tabs { display: flex; border-bottom: 1px solid rgba(230, 193, 90, 0.22); }
   .drawer-tabs button {
     flex: 1;
     background: transparent;
     border: none;
     color: var(--muted);
-    padding: 10px;
+    padding: 11px 10px;
+    font-family: inherit;
     font-weight: 700;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12.5px;
+    transition: color .18s ease, background .18s ease;
   }
-  .drawer-tabs button.active { color: var(--gold-hi); border-bottom: 2px solid var(--gold); background: rgba(216,177,68,0.08); }
-  .drawer-body { flex: 1; overflow-y: auto; padding: 10px; }
+  .drawer-tabs button.active {
+    color: var(--gold-hi);
+    border-bottom: 2px solid var(--gold);
+    background: rgba(230, 193, 90, 0.09);
+  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 10px; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
   .toc-item {
     padding: 8px 10px;
-    border-radius: 7px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--text);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background .16s ease, transform .16s ease, color .16s ease;
   }
-  .toc-item:hover { background: rgba(216, 177, 68, 0.16); color: var(--gold-hi); }
+  .toc-item:hover { background: rgba(230, 193, 90, 0.16); color: var(--gold-hi); transform: translateX(3px); }
+  .toc-item.current { background: rgba(98, 242, 219, 0.13); border-left: 3px solid var(--cyan); color: var(--gold-hi); }
   .toc-item .pg { color: var(--gold); font-weight: 700; flex-shrink: 0; }
   .search-box {
     width: 100%;
-    padding: 8px 10px;
-    border-radius: 7px;
-    border: 1px solid rgba(216,177,68,0.5);
-    background: #041d14;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(230, 193, 90, 0.48);
+    background: rgba(2, 17, 13, 0.9);
     color: #fff;
+    font-family: inherit;
     font-size: 13px;
     margin-bottom: 10px;
+    outline: none;
   }
+  .search-box:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(98, 242, 219, 0.16); }
   .search-res {
-    padding: 8px 9px;
-    border-radius: 7px;
+    padding: 9px 10px;
+    border-radius: 8px;
     background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.05);
     margin-bottom: 7px;
     cursor: pointer;
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.48;
+    transition: background .16s ease, border-color .16s ease;
   }
-  .search-res:hover { background: rgba(216,177,68,0.18); }
+  .search-res:hover { background: rgba(230, 193, 90, 0.16); border-color: rgba(230, 193, 90, 0.45); }
   .search-res b { color: var(--gold-hi); }
-  .search-res mark { background: var(--gold); color: #041d14; padding: 0 2px; border-radius: 2px; }
+  .search-res mark { background: var(--gold); color: #041d14; padding: 0 3px; border-radius: 3px; font-weight: 700; }
 
+  /* 3D HOLOGRAPHIC BOOK STAGE */
   .stage {
     flex: 1;
     display: flex;
@@ -163,115 +218,297 @@
     justify-content: center;
     position: relative;
     overflow: auto;
-    padding: 18px 54px;
-    perspective: 2200px;
+    padding: 16px 60px;
+    perspective: 2600px;
   }
+  /* Ambient holographic aura underneath the book */
+  .stage::before {
+    content: "";
+    position: absolute;
+    width: min(860px, 78vw);
+    height: min(560px, 68vh);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(98, 242, 219, 0.12) 0%, rgba(230, 193, 90, 0.08) 42%, transparent 72%);
+    filter: blur(22px);
+    pointer-events: none;
+  }
+
   .book-wrap {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform .22s ease;
+    transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1);
     transform-origin: center center;
+    transform-style: preserve-3d;
   }
+
   .spread {
     display: flex;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(216, 177, 68, 0.35);
-    border-radius: 6px;
-    overflow: hidden;
-    background: #f5f2e8;
     position: relative;
-    transition: transform .28s ease, opacity .2s ease;
+    border-radius: 7px;
+    background: #f5f2e8;
+    box-shadow:
+      0 30px 75px rgba(0, 0, 0, 0.72),
+      0 0 32px rgba(98, 242, 219, 0.1),
+      0 0 0 2px rgba(230, 193, 90, 0.48),
+      -5px 0 0 -1px #dfd8c5,
+      -9px 0 0 -2px #bfb69f,
+      5px 0 0 -1px #dfd8c5,
+      9px 0 0 -2px #bfb69f;
+    transform-style: preserve-3d;
+    transition: box-shadow .35s ease;
   }
-  .spread.flip-next { animation: flipNext .32s ease; }
-  .spread.flip-prev { animation: flipPrev .32s ease; }
-  @keyframes flipNext {
-    0% { transform: rotateY(-12deg) scale(0.985); opacity: .75; }
-    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  .spread.single {
+    box-shadow:
+      0 30px 75px rgba(0, 0, 0, 0.72),
+      0 0 32px rgba(98, 242, 219, 0.12),
+      0 0 0 2px rgba(230, 193, 90, 0.52),
+      5px 0 0 -1px #dfd8c5,
+      9px 0 0 -2px #bfb69f;
   }
-  @keyframes flipPrev {
-    0% { transform: rotateY(12deg) scale(0.985); opacity: .75; }
-    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  .spread.is-turning {
+    box-shadow:
+      0 36px 90px rgba(0, 0, 0, 0.8),
+      0 0 46px rgba(98, 242, 219, 0.22),
+      0 0 0 2px rgba(248, 224, 150, 0.75),
+      -5px 0 0 -1px #dfd8c5,
+      -9px 0 0 -2px #bfb69f,
+      5px 0 0 -1px #dfd8c5,
+      9px 0 0 -2px #bfb69f;
   }
+
   .page-slot {
     position: relative;
-    background: #fff;
+    background: #faf8f2;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
   }
-  .page-slot img {
+  .page-slot.left  { border-radius: 6px 0 0 6px; }
+  .page-slot.right { border-radius: 0 6px 6px 0; }
+  .spread.single .page-slot { border-radius: 6px; }
+
+  .page-slot img, .leaf-face img {
     display: block;
-    max-height: calc(100vh - 138px);
+    max-height: calc(100vh - 142px);
     width: auto;
     height: auto;
     object-fit: contain;
+    pointer-events: none;
   }
+
+  /* Realistic book spine crease & subtle page curvature lighting */
   .spread.double .page-slot.left::after {
     content: "";
     position: absolute;
     top: 0; right: 0; bottom: 0;
-    width: 22px;
-    background: linear-gradient(to left, rgba(0,0,0,0.22), transparent);
+    width: 34px;
+    background: linear-gradient(to left, rgba(12, 18, 15, 0.28) 0%, rgba(12, 18, 15, 0.08) 45%, transparent 100%);
     pointer-events: none;
+    z-index: 3;
   }
   .spread.double .page-slot.right::before {
     content: "";
     position: absolute;
     top: 0; left: 0; bottom: 0;
-    width: 18px;
-    background: linear-gradient(to right, rgba(0,0,0,0.16), transparent);
+    width: 30px;
+    background: linear-gradient(to right, rgba(12, 18, 15, 0.24) 0%, rgba(12, 18, 15, 0.06) 45%, transparent 100%);
     pointer-events: none;
+    z-index: 3;
   }
+
+  /* Interactive outer edge click zones with subtle hover corner glow */
+  .edge-zone {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 18%;
+    z-index: 8;
+    cursor: pointer;
+    transition: background .22s ease;
+  }
+  .edge-zone.prev-zone { left: 0; border-radius: 6px 0 0 6px; }
+  .edge-zone.next-zone { right: 0; border-radius: 0 6px 6px 0; }
+  .edge-zone.prev-zone:hover { background: linear-gradient(90deg, rgba(230, 193, 90, 0.14), transparent); }
+  .edge-zone.next-zone:hover { background: linear-gradient(270deg, rgba(230, 193, 90, 0.14), transparent); }
+
+  /* Dynamic cast shadow onto the page underneath during a 3D turn */
+  .under-shadow {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 14, 11, 0.42);
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+  }
+
+  /* TRUE 3D HINGED TURNING LEAF */
+  .turn-leaf {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transform-style: preserve-3d;
+    z-index: 20;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .turn-leaf.hinge-left {
+    left: 50%;
+    width: 50%;
+    transform-origin: left center;
+  }
+  .turn-leaf.hinge-right {
+    left: 0;
+    width: 50%;
+    transform-origin: right center;
+  }
+  .turn-leaf.hinge-single {
+    left: 0;
+    width: 100%;
+    transform-origin: left center;
+  }
+
+  .leaf-face {
+    position: absolute;
+    inset: 0;
+    background: #faf8f2;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .leaf-face img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: fill;
+  }
+  .leaf-face.front {
+    border-radius: 0 6px 6px 0;
+    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.18), 0 0 1px rgba(230, 193, 90, 0.55);
+  }
+  .turn-leaf.hinge-right .leaf-face.front {
+    border-radius: 6px 0 0 6px;
+  }
+  .turn-leaf.hinge-single .leaf-face.front {
+    border-radius: 6px;
+  }
+  .leaf-face.back {
+    transform: rotateY(180deg);
+    border-radius: 6px 0 0 6px;
+    box-shadow: 2px 0 14px rgba(0, 0, 0, 0.22), 0 0 1px rgba(98, 242, 219, 0.55);
+  }
+  .turn-leaf.hinge-right .leaf-face.back {
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Specular light & curl shading overlay sweeping across turning leaf */
+  .leaf-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.28) 38%, rgba(98,242,219,0.12) 52%, rgba(0,0,0,0.14) 100%);
+    opacity: 0;
+  }
+
+  /* High-tech Holographic Laser Sweep for multi-page TOC / Search chapter jumps */
+  .holo-scan {
+    position: absolute;
+    inset: 0;
+    border-radius: 7px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .holo-scan::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--gold-hi), var(--cyan), transparent);
+    box-shadow: 0 0 18px 4px rgba(98, 242, 219, 0.72), 0 0 34px 8px rgba(230, 193, 90, 0.45);
+    animation: laserSweep .48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes laserSweep {
+    0%   { top: -4%; opacity: 0.95; }
+    85%  { opacity: 0.95; }
+    100% { top: 104%; opacity: 0; }
+  }
+
   .nav-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 42px;
-    height: 68px;
-    border-radius: 10px;
-    border: 1px solid rgba(216,177,68,0.55);
-    background: rgba(6, 36, 24, 0.85);
+    width: 44px;
+    height: 74px;
+    border-radius: 14px;
+    border: 1px solid rgba(230, 193, 90, 0.45);
+    background: rgba(5, 28, 21, 0.82);
+    backdrop-filter: blur(10px);
     color: var(--gold-hi);
-    font-size: 24px;
+    font-size: 26px;
     cursor: pointer;
     z-index: 15;
-    transition: all .15s ease;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: transform .18s cubic-bezier(0.22,1,0.36,1), background .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
-  .nav-arrow:hover { background: var(--gold); color: #062a1c; }
-  .nav-arrow.prev { left: 10px; }
-  .nav-arrow.next { right: 10px; }
+  .nav-arrow:hover {
+    background: linear-gradient(135deg, #faeaab, #d8ab40);
+    color: #052218;
+    border-color: #fff3c8;
+    transform: translateY(-50%) scale(1.06);
+    box-shadow: 0 12px 30px rgba(230, 193, 90, 0.35);
+  }
+  .nav-arrow:active { transform: translateY(-50%) scale(0.97); }
+  .nav-arrow.prev { left: 12px; }
+  .nav-arrow.next { right: 12px; }
 
   footer {
-    background: rgba(6, 32, 22, 0.96);
-    border-top: 1px solid rgba(216, 177, 68, 0.35);
-    padding: 8px 18px;
+    position: relative;
+    z-index: 40;
+    background: rgba(3, 20, 15, 0.92);
+    border-top: 1px solid rgba(230, 193, 90, 0.32);
+    backdrop-filter: blur(14px);
+    padding: 8px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    font-family: system-ui, sans-serif;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .slider-wrap { flex: 1; display: flex; align-items: center; gap: 10px; max-width: 560px; }
   .slider-wrap input[type=range] { flex: 1; accent-color: var(--gold); cursor: pointer; }
   .pg-input {
-    width: 54px;
+    width: 56px;
     padding: 4px 6px;
-    border-radius: 6px;
-    border: 1px solid rgba(216,177,68,0.5);
-    background: #041d14;
+    border-radius: 7px;
+    border: 1px solid rgba(230, 193, 90, 0.48);
+    background: rgba(2, 17, 13, 0.9);
     color: var(--gold-hi);
+    font-family: inherit;
     text-align: center;
     font-weight: 700;
   }
+
   @media (max-width: 900px) {
-    aside.drawer { position: absolute; top: 0; bottom: 0; left: 0; box-shadow: 8px 0 30px rgba(0,0,0,.6); }
-    .brand h1 { font-size: 13px; }
-    .brand small { font-size: 10.5px; }
-    .page-slot img { max-width: calc(100vw - 70px); max-height: calc(100vh - 150px); }
+    aside.drawer {
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      margin-left: 0 !important;
+      box-shadow: 12px 0 36px rgba(0,0,0,.7);
+    }
+    aside.drawer.closed {
+      transform: translateX(-105%);
+      opacity: 0;
+    }
+    .brand h1 { font-size: 13.5px; }
+    .brand small { font-size: 11px; }
+    .page-slot img { max-width: calc(100vw - 74px); max-height: calc(100vh - 152px); }
     footer > div:last-child { display: none; }
-    .stage { padding: 10px 42px; }
-    .audio-bar audio { width: 155px; }
+    .stage { padding: 10px 44px; }
   }
 </style>
 </head>
@@ -281,11 +518,12 @@
     <span class="badge60">60 NĂM</span>
     <div>
       <h1>Sách điện tử Bài dự thi • 60 năm Thanh tra CAND (1967 – 2027)</h1>
-      <small>Thiết kế bởi Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau • 125 trang</small>
+      <small>Tác giả: Đại úy, Cán bộ Trần Nguyễn Đức Tâm • Thanh tra Công an tỉnh Cà Mau</small>
     </div>
   </div>
   <div class="controls">
-    <button class="btn active" id="btnDrawer">☰ Mục lục & Tìm kiếm</button>
+    <a class="btn home-btn" id="btnHome" href="../">🏠 Trang chủ</a>
+    <button class="btn active" id="btnDrawer">☰ Mục lục &amp; Tìm kiếm</button>
     <button class="btn" id="btnMode">📖 2 Trang</button>
     <button class="btn" id="btnZoomOut">－</button>
     <button class="btn" id="btnZoomReset">100%</button>
@@ -298,12 +536,12 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-tabs">
       <button class="active" id="tabToc">📑 Mục lục nhanh</button>
-      <button id="tabSearch">🔍 Tìm kiếm (125 tr.)</button>
+      <button id="tabSearch">🔍 Tìm kiếm</button>
     </div>
     <div class="drawer-body" id="paneToc"></div>
     <div class="drawer-body" id="paneSearch" style="display:none;">
       <input type="text" class="search-box" id="searchInput" placeholder="Nhập từ khóa (vd: Anh hùng, 84/2025, Cà Mau)...">
-      <div id="searchResults" style="color:var(--muted);font-size:12px;">Nhập từ khóa để tra cứu tức thời trên cả 125 trang.</div>
+      <div id="searchResults" style="color:var(--muted);font-size:12px;">Nhập từ khóa để tra cứu tức thời toàn văn bài dự thi.</div>
     </div>
   </aside>
 
@@ -317,13 +555,13 @@
 </div>
 
 <footer>
-  <div style="color:var(--mint);font-weight:600;" id="statusText">Trang 1 / 125</div>
+  <div style="color:var(--cyan);font-weight:600;" id="statusText">Trang 1 / 125</div>
   <div class="slider-wrap">
     <input type="range" id="pgSlider" min="1" max="125" value="1">
     <input type="number" id="pgJump" class="pg-input" min="1" max="125" value="1">
     <span style="color:var(--muted)">/ 125</span>
   </div>
-  <div style="color:var(--gold-hi);font-size:12px;">← / → hoặc vuốt để lật trang • Chạm 2 lần để phóng to</div>
+  <div style="color:var(--gold-hi);font-size:12px;">Nhấp mép trang, phím ← / → hoặc cuộn chuột để lật trang 3D • Nhấp đúp để phóng to</div>
 </footer>
 
 <script src="./pages/search_index.js"></script>
@@ -670,6 +908,7 @@ const TOC = [
 let curPage = 1;
 let doubleMode = window.innerWidth > 960;
 let zoom = 1;
+let activeFlip = null;
 
 const spread = document.getElementById("spread");
 const bookWrap = document.getElementById("bookWrap");
@@ -677,72 +916,380 @@ const pgSlider = document.getElementById("pgSlider");
 const pgJump = document.getElementById("pgJump");
 const statusText = document.getElementById("statusText");
 const btnMode = document.getElementById("btnMode");
+const btnHome = document.getElementById("btnHome");
+
+btnHome.addEventListener("click", (e) => {
+  const href = btnHome.getAttribute("href");
+  if (!href || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  document.body.classList.add("leaving");
+  setTimeout(() => { window.location.href = href; }, 230);
+});
+window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
 
 function pad3(n) { return String(n).padStart(3, "0"); }
+function pageSrc(n) { return `./pages/p${pad3(n)}.jpg`; }
 
-function render(animClass = "") {
-  curPage = Math.max(1, Math.min(TOTAL, curPage));
-  spread.className = "spread " + (doubleMode && curPage > 1 ? "double" : "single");
-  if (animClass) {
-    void spread.offsetWidth;
-    spread.classList.add(animClass);
-  }
-  spread.innerHTML = "";
+const imgCache = new Map();
+function preloadPage(n) {
+  if (n < 1 || n > TOTAL) return null;
+  if (imgCache.has(n)) return imgCache.get(n);
+  const im = new Image();
+  im.src = pageSrc(n);
+  const ready = im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+  const entry = { im, ready };
+  imgCache.set(n, entry);
+  return entry;
+}
 
-  if (!doubleMode || curPage === 1) {
-    spread.innerHTML = `<div class="page-slot"><img src="./pages/p${pad3(curPage)}.jpg" alt="Trang ${curPage}"></div>`;
-    statusText.textContent = `Trang ${curPage} / ${TOTAL}`;
+function preloadNeighbors(center) {
+  for (let d = -3; d <= 6; d++) preloadPage(center + d);
+}
+
+async function waitPagesReady(nums) {
+  const tasks = nums.filter(n => n >= 1 && n <= TOTAL).map(n => preloadPage(n).ready);
+  await Promise.race([
+    Promise.all(tasks),
+    new Promise(r => setTimeout(r, 120))
+  ]);
+}
+
+function normalizePage(p) {
+  p = Math.max(1, Math.min(TOTAL, p));
+  if (!doubleMode || p === 1) return p;
+  return p % 2 === 0 ? p : p - 1;
+}
+
+function getSpreadPair(p) {
+  const norm = normalizePage(p);
+  if (!doubleMode || norm === 1) return [norm];
+  const right = norm + 1 <= TOTAL ? norm + 1 : null;
+  return right ? [norm, right] : [norm];
+}
+
+function updateHud(pair) {
+  if (pair.length === 2) {
+    statusText.textContent = `Trang ${pair[0]} – ${pair[1]} / ${TOTAL}`;
   } else {
-    const left = curPage % 2 === 0 ? curPage : curPage - 1;
-    const right = left + 1;
-    let html = `<div class="page-slot left"><img src="./pages/p${pad3(left)}.jpg" alt="Trang ${left}"></div>`;
-    if (right <= TOTAL) {
-      html += `<div class="page-slot right"><img src="./pages/p${pad3(right)}.jpg" alt="Trang ${right}"></div>`;
-      statusText.textContent = `Trang ${left} – ${right} / ${TOTAL}`;
-    } else {
-      statusText.textContent = `Trang ${left} / ${TOTAL}`;
-    }
-    spread.innerHTML = html;
-    curPage = left;
+    statusText.textContent = `Trang ${pair[0]} / ${TOTAL}`;
   }
-  pgSlider.value = curPage;
-  pgJump.value = curPage;
+  pgSlider.value = pair[0];
+  pgJump.value = pair[0];
   btnMode.textContent = doubleMode ? "📖 2 Trang" : "📄 1 Trang";
   bookWrap.style.transform = `scale(${zoom})`;
+  highlightActiveToc(pair[0]);
+}
+
+function attachEdgeZones() {
+  const prevZ = document.createElement("div");
+  prevZ.className = "edge-zone prev-zone";
+  prevZ.title = "Lật về trang trước";
+  prevZ.onclick = (e) => { if (zoom <= 1.02) { e.stopPropagation(); goPrev(); } };
+
+  const nextZ = document.createElement("div");
+  nextZ.className = "edge-zone next-zone";
+  nextZ.title = "Lật sang trang tiếp";
+  nextZ.onclick = (e) => { if (zoom <= 1.02) { e.stopPropagation(); goNext(); } };
+
+  spread.appendChild(prevZ);
+  spread.appendChild(nextZ);
+}
+
+function renderStatic(pageNum, withLaser = false) {
+  curPage = normalizePage(pageNum);
+  const pair = getSpreadPair(curPage);
+  spread.style.width = "";
+  spread.style.height = "";
+  spread.className = "spread " + (pair.length === 2 ? "double" : "single");
+
+  if (pair.length === 1) {
+    spread.innerHTML = `<div class="page-slot"><img src="${pageSrc(pair[0])}" alt="Trang ${pair[0]}"></div>`;
+  } else {
+    spread.innerHTML =
+      `<div class="page-slot left"><img src="${pageSrc(pair[0])}" alt="Trang ${pair[0]}"></div>` +
+      `<div class="page-slot right"><img src="${pageSrc(pair[1])}" alt="Trang ${pair[1]}"></div>`;
+  }
+  attachEdgeZones();
+
+  if (withLaser) {
+    const scan = document.createElement("div");
+    scan.className = "holo-scan";
+    spread.appendChild(scan);
+    spread.animate(
+      [
+        { transform: "scale(0.968) translateZ(-24px)", opacity: 0.82 },
+        { transform: "scale(1) translateZ(0px)", opacity: 1 }
+      ],
+      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+    setTimeout(() => scan.remove(), 500);
+  }
+
+  updateHud(pair);
+  preloadNeighbors(curPage);
+}
+
+async function turnToPage(targetRaw, modeHint = "auto") {
+  const target = normalizePage(targetRaw);
+  if (target === curPage) return;
+
+  // If a previous turn is mid-flight, snap it cleanly to completion before starting the next
+  if (activeFlip) {
+    activeFlip.cancel();
+    activeFlip = null;
+  }
+
+  const oldPair = getSpreadPair(curPage);
+  const newPair = getSpreadPair(target);
+  await waitPagesReady([...oldPair, ...newPair]);
+
+  const firstSlot = spread.querySelector(".page-slot");
+  const slotRect = firstSlot ? firstSlot.getBoundingClientRect() : null;
+  const pw = slotRect ? Math.round(slotRect.width / zoom) : 0;
+  const ph = slotRect ? Math.round(slotRect.height / zoom) : 0;
+
+  const isJump = Math.abs(target - curPage) > 2 && !(curPage === 1 && target === 2) && !(curPage === 2 && target === 1);
+  if (!pw || !ph || modeHint === "laser" || isJump) {
+    renderStatic(target, true);
+    return;
+  }
+
+  const forward = target > curPage;
+  const DURATION = 540;
+  const EASING = "cubic-bezier(0.24, 0.94, 0.26, 1)";
+
+  // CASE A: 2-Page Spread <-> Adjacent 2-Page Spread (True 3D physical hinged page turn!)
+  if (oldPair.length === 2 && newPair.length === 2) {
+    spread.style.width = (pw * 2) + "px";
+    spread.style.height = ph + "px";
+    spread.className = "spread double is-turning";
+
+    if (forward) {
+      // Base: [oldLeft | newRight]
+      spread.innerHTML =
+        `<div class="page-slot left" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(oldPair[0])}" style="width:100%;height:100%;max-height:none;object-fit:fill"></div>` +
+        `<div class="page-slot right" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(newPair[1])}" style="width:100%;height:100%;max-height:none;object-fit:fill"><div class="under-shadow" id="uShadow"></div></div>`;
+
+      const leaf = document.createElement("div");
+      leaf.className = "turn-leaf hinge-left";
+      leaf.innerHTML =
+        `<div class="leaf-face front"><img src="${pageSrc(oldPair[1])}"><div class="leaf-shade" id="fShade"></div></div>` +
+        `<div class="leaf-face back"><img src="${pageSrc(newPair[0])}"><div class="leaf-shade" id="bShade"></div></div>`;
+      spread.appendChild(leaf);
+
+      const uShadow = document.getElementById("uShadow");
+      const fShade = document.getElementById("fShade");
+      const bShade = document.getElementById("bShade");
+
+      uShadow.animate([{ opacity: 0.46 }, { opacity: 0.28, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, easing: EASING });
+      fShade.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.5 }, { opacity: 0.35 }], { duration: DURATION, easing: EASING });
+      bShade.animate([{ opacity: 0.55 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, easing: EASING });
+
+      const anim = leaf.animate(
+        [
+          { transform: "rotateY(0deg)" },
+          { transform: "rotateY(-92deg) translateZ(2px)", offset: 0.48 },
+          { transform: "rotateY(-180deg)" }
+        ],
+        { duration: DURATION, easing: EASING, fill: "forwards" }
+      );
+      curPage = target;
+      updateHud(newPair);
+      preloadNeighbors(curPage);
+      activeFlip = anim;
+      try { await anim.finished; } catch { return; }
+      if (activeFlip === anim) {
+        activeFlip = null;
+        renderStatic(target, false);
+      }
+      return;
+    } else {
+      // Backward: Base [newLeft | oldRight], leaf hinges on right of left-half from 0 -> +180deg
+      spread.innerHTML =
+        `<div class="page-slot left" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(newPair[0])}" style="width:100%;height:100%;max-height:none;object-fit:fill"><div class="under-shadow" id="uShadow"></div></div>` +
+        `<div class="page-slot right" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(oldPair[1])}" style="width:100%;height:100%;max-height:none;object-fit:fill"></div>`;
+
+      const leaf = document.createElement("div");
+      leaf.className = "turn-leaf hinge-right";
+      leaf.innerHTML =
+        `<div class="leaf-face front"><img src="${pageSrc(oldPair[0])}"><div class="leaf-shade" id="fShade"></div></div>` +
+        `<div class="leaf-face back"><img src="${pageSrc(newPair[1])}"><div class="leaf-shade" id="bShade"></div></div>`;
+      spread.appendChild(leaf);
+
+      const uShadow = document.getElementById("uShadow");
+      const fShade = document.getElementById("fShade");
+      const bShade = document.getElementById("bShade");
+
+      uShadow.animate([{ opacity: 0.46 }, { opacity: 0.28, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, easing: EASING });
+      fShade.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.5 }, { opacity: 0.35 }], { duration: DURATION, easing: EASING });
+      bShade.animate([{ opacity: 0.55 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, easing: EASING });
+
+      const anim = leaf.animate(
+        [
+          { transform: "rotateY(0deg)" },
+          { transform: "rotateY(92deg) translateZ(2px)", offset: 0.48 },
+          { transform: "rotateY(180deg)" }
+        ],
+        { duration: DURATION, easing: EASING, fill: "forwards" }
+      );
+      curPage = target;
+      updateHud(newPair);
+      preloadNeighbors(curPage);
+      activeFlip = anim;
+      try { await anim.finished; } catch { return; }
+      if (activeFlip === anim) {
+        activeFlip = null;
+        renderStatic(target, false);
+      }
+      return;
+    }
+  }
+
+  // CASE B: Opening Hardcover (Page 1 -> Pages 2-3) or Closing Hardcover (Pages 2-3 -> Page 1) in 2-Page Mode!
+  if (doubleMode && oldPair.length === 1 && oldPair[0] === 1 && newPair.length === 2) {
+    spread.style.width = (pw * 2) + "px";
+    spread.style.height = ph + "px";
+    spread.className = "spread double is-turning";
+    spread.innerHTML =
+      `<div class="page-slot left" style="width:${pw}px;height:${ph}px;background:transparent;box-shadow:none"></div>` +
+      `<div class="page-slot right" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(newPair[1])}" style="width:100%;height:100%;max-height:none;object-fit:fill"><div class="under-shadow" id="uShadow"></div></div>`;
+
+    const leaf = document.createElement("div");
+    leaf.className = "turn-leaf hinge-left";
+    leaf.innerHTML =
+      `<div class="leaf-face front"><img src="${pageSrc(1)}"><div class="leaf-shade" id="fShade"></div></div>` +
+      `<div class="leaf-face back"><img src="${pageSrc(newPair[0])}"><div class="leaf-shade" id="bShade"></div></div>`;
+    spread.appendChild(leaf);
+
+    document.getElementById("uShadow").animate([{ opacity: 0.48 }, { opacity: 0 }], { duration: DURATION, easing: EASING });
+    spread.animate([{ transform: `translateX(-${Math.round(pw * 0.24)}px)` }, { transform: "translateX(0px)" }], { duration: DURATION, easing: EASING });
+    const anim = leaf.animate(
+      [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }],
+      { duration: DURATION, easing: EASING, fill: "forwards" }
+    );
+    curPage = target;
+    updateHud(newPair);
+    preloadNeighbors(curPage);
+    activeFlip = anim;
+    try { await anim.finished; } catch { return; }
+    if (activeFlip === anim) { activeFlip = null; renderStatic(target, false); }
+    return;
+  }
+
+  if (doubleMode && oldPair.length === 2 && newPair.length === 1 && newPair[0] === 1) {
+    spread.style.width = (pw * 2) + "px";
+    spread.style.height = ph + "px";
+    spread.className = "spread double is-turning";
+    spread.innerHTML =
+      `<div class="page-slot left" style="width:${pw}px;height:${ph}px;background:transparent"></div>` +
+      `<div class="page-slot right" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(oldPair[1])}" style="width:100%;height:100%;max-height:none;object-fit:fill"></div>`;
+
+    const leaf = document.createElement("div");
+    leaf.className = "turn-leaf hinge-right";
+    leaf.innerHTML =
+      `<div class="leaf-face front"><img src="${pageSrc(oldPair[0])}"></div>` +
+      `<div class="leaf-face back"><img src="${pageSrc(1)}"></div>`;
+    spread.appendChild(leaf);
+
+    const anim = leaf.animate(
+      [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }],
+      { duration: DURATION, easing: EASING, fill: "forwards" }
+    );
+    curPage = target;
+    updateHud(newPair);
+    activeFlip = anim;
+    try { await anim.finished; } catch { return; }
+    if (activeFlip === anim) { activeFlip = null; renderStatic(target, false); }
+    return;
+  }
+
+  // CASE C: 1-Page Mode Smooth 3D Single-Leaf Turn!
+  spread.style.width = pw + "px";
+  spread.style.height = ph + "px";
+  spread.className = "spread single is-turning";
+  const underPage = forward ? newPair[0] : oldPair[0];
+  const topPage   = forward ? oldPair[0] : newPair[0];
+
+  spread.innerHTML =
+    `<div class="page-slot" style="width:${pw}px;height:${ph}px"><img src="${pageSrc(underPage)}" style="width:100%;height:100%;max-height:none;object-fit:fill"><div class="under-shadow" id="uShadow"></div></div>`;
+
+  const leaf = document.createElement("div");
+  leaf.className = "turn-leaf hinge-single";
+  leaf.innerHTML = `<div class="leaf-face front"><img src="${pageSrc(topPage)}"><div class="leaf-shade" id="fShade"></div></div>`;
+  spread.appendChild(leaf);
+
+  const uShadow = document.getElementById("uShadow");
+  const anim = forward
+    ? leaf.animate([{ transform: "rotateY(0deg)", opacity: 1 }, { transform: "rotateY(-112deg)", opacity: 0 }], { duration: 450, easing: EASING, fill: "forwards" })
+    : leaf.animate([{ transform: "rotateY(-112deg)", opacity: 0 }, { transform: "rotateY(0deg)", opacity: 1 }], { duration: 450, easing: EASING, fill: "forwards" });
+  uShadow.animate(forward ? [{ opacity: 0.42 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0.35 }], { duration: 450, easing: EASING });
+
+  curPage = target;
+  updateHud(newPair);
+  preloadNeighbors(curPage);
+  activeFlip = anim;
+  try { await anim.finished; } catch { return; }
+  if (activeFlip === anim) { activeFlip = null; renderStatic(target, false); }
 }
 
 function goNext() {
-  if (!doubleMode) { if (curPage < TOTAL) { curPage++; render("flip-next"); } }
-  else {
-    if (curPage === 1) { curPage = 2; render("flip-next"); }
-    else if (curPage + 2 <= TOTAL) { curPage += 2; render("flip-next"); }
+  if (!doubleMode) {
+    if (curPage < TOTAL) turnToPage(curPage + 1);
+  } else {
+    if (curPage === 1) turnToPage(2);
+    else if (curPage + 2 <= TOTAL) turnToPage(curPage + 2);
   }
 }
+
 function goPrev() {
-  if (!doubleMode) { if (curPage > 1) { curPage--; render("flip-prev"); } }
-  else {
-    if (curPage <= 2) { curPage = 1; render("flip-prev"); }
-    else { curPage -= 2; render("flip-prev"); }
+  if (!doubleMode) {
+    if (curPage > 1) turnToPage(curPage - 1);
+  } else {
+    if (curPage <= 2) turnToPage(1);
+    else turnToPage(curPage - 2);
   }
 }
 
 document.getElementById("btnNext").onclick = goNext;
 document.getElementById("btnPrev").onclick = goPrev;
-btnMode.onclick = () => { doubleMode = !doubleMode; render(); };
-document.getElementById("btnZoomIn").onclick = () => { zoom = Math.min(2.0, +(zoom + 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom*100) + "%"; };
-document.getElementById("btnZoomOut").onclick = () => { zoom = Math.max(0.6, +(zoom - 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom*100) + "%"; };
+btnMode.onclick = () => { doubleMode = !doubleMode; renderStatic(curPage, true); };
+document.getElementById("btnZoomIn").onclick = () => { zoom = Math.min(2.0, +(zoom + 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom * 100) + "%"; };
+document.getElementById("btnZoomOut").onclick = () => { zoom = Math.max(0.6, +(zoom - 0.15).toFixed(2)); bookWrap.style.transform = `scale(${zoom})`; document.getElementById("btnZoomReset").textContent = Math.round(zoom * 100) + "%"; };
 document.getElementById("btnZoomReset").onclick = () => { zoom = 1; bookWrap.style.transform = "scale(1)"; document.getElementById("btnZoomReset").textContent = "100%"; };
 document.getElementById("btnFull").onclick = () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
   else document.exitFullscreen?.();
 };
-pgSlider.oninput = (e) => { curPage = parseInt(e.target.value, 10); render(); };
-pgJump.onchange = (e) => { curPage = parseInt(e.target.value, 10) || 1; render(); };
+
+let sliderDebounce = null;
+pgSlider.oninput = (e) => {
+  const v = parseInt(e.target.value, 10);
+  statusText.textContent = `Chuyển tới trang ${v} / ${TOTAL}`;
+  clearTimeout(sliderDebounce);
+  sliderDebounce = setTimeout(() => turnToPage(v, "laser"), 90);
+};
+pgJump.onchange = (e) => { turnToPage(parseInt(e.target.value, 10) || 1, "laser"); };
+
 document.addEventListener("keydown", (e) => {
   if (document.activeElement.tagName === "INPUT") return;
-  if (e.key === "ArrowRight") goNext();
-  if (e.key === "ArrowLeft") goPrev();
+  if (e.key === "ArrowRight" || e.key === "PageDown") goNext();
+  if (e.key === "ArrowLeft"  || e.key === "PageUp")   goPrev();
+  if (e.key === "Home") turnToPage(1, "laser");
+  if (e.key === "End")  turnToPage(TOTAL, "laser");
 });
+
+// Mouse wheel smooth flip (debounced so trackpads don't skip 10 pages)
+let lastWheelTime = 0;
+const stageEl = document.getElementById("stage");
+stageEl.addEventListener("wheel", (e) => {
+  if (zoom > 1.02 || e.ctrlKey) return;
+  const now = performance.now();
+  if (now - lastWheelTime < 360) return;
+  if (Math.abs(e.deltaY) > 26 || Math.abs(e.deltaX) > 26) {
+    lastWheelTime = now;
+    (e.deltaY > 0 || e.deltaX > 0) ? goNext() : goPrev();
+  }
+}, { passive: true });
 
 // Drawer & TOC
 const drawer = document.getElementById("drawer");
@@ -750,16 +1297,31 @@ const btnDrawer = document.getElementById("btnDrawer");
 btnDrawer.onclick = () => { drawer.classList.toggle("closed"); btnDrawer.classList.toggle("active"); };
 
 const paneToc = document.getElementById("paneToc");
+const tocEls = [];
 TOC.forEach(item => {
   const el = document.createElement("div");
   el.className = "toc-item";
+  el.dataset.p = item.p;
   el.style.paddingLeft = (10 + (item.l - 1) * 14) + "px";
   if (item.l === 1) el.style.fontWeight = "700";
   if (item.l === 3) el.style.fontSize = "12px";
   el.innerHTML = `<span>${item.t}</span><span class="pg">tr. ${item.p}</span>`;
-  el.onclick = () => { curPage = item.p; render("flip-next"); };
+  el.onclick = () => {
+    turnToPage(item.p);
+    if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
+  };
   paneToc.appendChild(el);
+  tocEls.push({ p: item.p, el });
 });
+
+function highlightActiveToc(p) {
+  let active = null;
+  for (const row of tocEls) {
+    if (row.p <= p + 1) active = row.el;
+    row.el.classList.remove("current");
+  }
+  if (active) active.classList.add("current");
+}
 
 const tabToc = document.getElementById("tabToc");
 const tabSearch = document.getElementById("tabSearch");
@@ -767,13 +1329,12 @@ const paneSearch = document.getElementById("paneSearch");
 tabToc.onclick = () => { tabToc.classList.add("active"); tabSearch.classList.remove("active"); paneToc.style.display = "block"; paneSearch.style.display = "none"; };
 tabSearch.onclick = () => { tabSearch.classList.add("active"); tabToc.classList.remove("active"); paneToc.style.display = "none"; paneSearch.style.display = "block"; document.getElementById("searchInput").focus(); };
 
-// Instant offline full-text search
 const searchInput = document.getElementById("searchInput");
 const searchResults = document.getElementById("searchResults");
 searchInput.addEventListener("input", () => {
   const q = searchInput.value.trim().toLowerCase();
   if (q.length < 2) {
-    searchResults.innerHTML = '<div style="color:var(--muted)">Nhập ít nhất 2 ký tự để tìm kiếm trên 125 trang...</div>';
+    searchResults.innerHTML = '<div style="color:var(--muted)">Nhập ít nhất 2 ký tự để tìm kiếm toàn văn...</div>';
     return;
   }
   const idx = window.FLIPBOOK_SEARCH_INDEX || [];
@@ -796,20 +1357,20 @@ searchInput.addEventListener("input", () => {
   searchResults.innerHTML = `<div style="margin-bottom:8px;color:var(--mint);">Tìm thấy <b>${hits.length}</b> trang khớp:</div>` +
     hits.slice(0, 40).map(h => `<div class="search-res" data-p="${h.p}"><b>Trang ${h.p}:</b> ${h.snip}</div>`).join("");
   searchResults.querySelectorAll(".search-res").forEach(el => {
-    el.onclick = () => { curPage = parseInt(el.dataset.p, 10); render("flip-next"); };
+    el.onclick = () => {
+      turnToPage(parseInt(el.dataset.p, 10));
+      if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
+    };
   });
 });
 
-
-// Mobile enhancements
 if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
 let tx0 = null, ty0 = null;
-const stageEl = document.getElementById("stage");
 stageEl.addEventListener("touchstart", e => { if (e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
 stageEl.addEventListener("touchend", e => {
   if (tx0 === null) return;
   const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && zoom <= 1) { dx < 0 ? goNext() : goPrev(); }
+  if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.35 && zoom <= 1.02) { dx < 0 ? goNext() : goPrev(); }
   tx0 = null;
 }, { passive: true });
 stageEl.addEventListener("dblclick", () => {
@@ -817,11 +1378,8 @@ stageEl.addEventListener("dblclick", () => {
   bookWrap.style.transform = `scale(${zoom})`;
   document.getElementById("btnZoomReset").textContent = Math.round(zoom * 100) + "%";
 });
-document.querySelectorAll("#paneToc .toc-item").forEach(el => el.addEventListener("click", () => {
-  if (window.innerWidth < 900) { drawer.classList.add("closed"); btnDrawer.classList.remove("active"); }
-}));
 
-render();
+renderStatic(1, false);
 </script>
 </body>
 </html>
