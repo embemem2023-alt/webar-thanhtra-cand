@@ -104,8 +104,8 @@ window.TOUR_AUDIO_MAP = {
   },
   "p17": {
     "src": "./assets/tour_audio/18_p17.mp3",
-    "dur": 19.2,
-    "label": "Số hóa hồ sơ cập nhật Hệ thống thông tin Thanh tra CAND",
-    "sub": "Số hóa toàn trình hồ sơ nghiệp vụ, kiến tạo nền thanh tra số mang tầm chiến lược trong kỷ nguyên mới. Trân trọng cảm ơn quý vị đã tham quan!"
+    "dur": 25.57,
+    "label": "Kiến tạo nền thanh tra số mang tầm chiến lược trong kỷ nguyên mới (Ảnh 45, Tr.105)",
+    "sub": "Chương trình đào tạo, tập huấn quản lý, khai thác và bảo mật Hệ thống thông tin Thanh tra CAND (STT 53/59) và mô hình tiếp công dân trực tuyến. Trân trọng cảm ơn quý vị đã tham quan!"
   }
 };
