@@ -228,83 +228,7 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // ------------------------------------------------------------------------
-  // 5. LIVE COMMAND TELEMETRY HUD & SHA-256 DIGITAL INTEGRITY SCANNER
-  // ------------------------------------------------------------------------
-  const topStrip = document.querySelector(".top-strip");
-  if (topStrip) {
-    const hud = document.createElement("div");
-    hud.className = "cmd-hud";
-    hud.innerHTML = `
-      <div class="hud-telemetry">
-        <span class="hud-pulse"></span>
-        <span id="hudEngineStat">${PORTAL_IS_WEB ? "GITHUB PAGES • HTTPS • MOBILE OPTIMIZED • 60 FPS" : "NATIVE C# ENGINE v2 • HTTP/206 STREAM • 100% OFFLINE • 60 FPS"}</span>
-      </div>
-      <div class="hud-countdown">
-        <span>⏳ Hướng tới Kỷ niệm 60 năm (28/05/2027):</span>
-        <strong id="hudCountdownClock">-- ngày --:--:--</strong>
-      </div>
-      <div class="hud-actions">
-        <button class="hud-pill gold" id="hudVerifyBtn" title="Kiểm định toàn vẹn chữ ký số SHA-256 của hồ sơ bài dự thi">
-          🛡️ Chứng thực SHA-256
-        </button>
-        <button class="hud-pill" id="hudMindmapBtn">
-          🧠 Sơ đồ 3 Câu hỏi
-        </button>
-        <button class="hud-pill" id="hudAiBtn">
-          🤖 Trợ lý AI RAG
-        </button>
-      </div>
-    `;
-    topStrip.parentNode.insertBefore(hud, topStrip.nextSibling);
-
-    function updateCountdown() {
-      const target = new Date("2027-05-28T00:00:00+07:00").getTime();
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
-      const el = document.getElementById("hudCountdownClock");
-      if (!el) return;
-      if (diff === 0) {
-        el.textContent = "CHÀO MỪNG KỶ NIỆM 60 NĂM (28/05/2027)!";
-        return;
-      }
-      const days = Math.floor(diff / 86400000);
-      const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
-      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-      el.textContent = `${days} ngày ${hrs}:${mins}:${secs}`;
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-
-    async function pollTelemetry() {
-      if (PORTAL_IS_WEB) return;
-      try {
-        const t0 = performance.now();
-        const r = await fetch(getApiBase() + "/api/ping");
-        if (r.ok) {
-          const d = await r.json();
-          const lat = Math.max(1, Math.round(performance.now() - t0));
-          const statEl = document.getElementById("hudEngineStat");
-          if (statEl && d && d.ok) {
-            statEl.textContent = `C# ENGINE :${d.port} • LATENCY ${lat}ms • HTTP/206 • ${d.requests || 1} REQ`;
-          }
-        }
-      } catch {}
-    }
-    if (!PORTAL_IS_WEB) {
-      setTimeout(pollTelemetry, 400);
-      setInterval(pollTelemetry, 6000);
-    }
-
-    document.getElementById("hudVerifyBtn").addEventListener("click", openIntegrityModal);
-    document.getElementById("hudMindmapBtn").addEventListener("click", () => {
-      playClickChime();
-      const mm = document.getElementById("mindmapSection");
-      if (mm) mm.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    document.getElementById("hudAiBtn").addEventListener("click", () => openAiAssistant());
-  }
+  // (Removed technical HUD bar & duplicate top-strip AI chip per user request)
 
   async function openIntegrityModal() {
     playScanChime();
@@ -1148,8 +1072,8 @@
             <div style="padding:9px 12px;border-radius:10px;background:rgba(0,0,0,0.4);border:1px solid #62f2db;color:#62f2db;font-weight:700;font-size:12.5px;word-break:break-all;margin-bottom:13px;">
               ${SHARE_PORTAL_URL}
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="copyShareBtn">📋 Sao chép liên kết</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="qr-share-actions">
+              <button class="btn btn-primary" id="copyShareBtn" style="flex:0 0 auto;">📋 Sao chép liên kết</button>
               <a class="btn btn-ghost" href="${SHARE_QR_IMG}" download="QR_Bai_Du_Thi_60_Nam_Thanh_Tra_CAND.png">⬇ Tải ảnh QR</a>
               ${navigator.share ? '<button class="btn btn-ghost" id="nativeShareBtn">↗ Chia sẻ</button>' : ""}
               <button class="btn btn-ghost" onclick="closeViewer()">Đóng</button>
@@ -1192,7 +1116,7 @@
   dock.innerHTML = `
     <div class="pres-top-row">
       <div class="showcase-label">
-        <span class="pres-act-badge" id="presActBadge">1/9</span>
+        <span class="pres-act-badge" id="presActBadge">1/8</span>
         <span id="showcaseLabel">Đang trình diễn...</span>
         <span class="pres-voice-chip" id="presVoiceChip">VieNeu-TTS v3 • Orus</span>
       </div>
@@ -1312,74 +1236,67 @@
       voiceKey: "sc_0",
       title: "Mở đầu & Giới thiệu Bài dự thi 60 năm",
       sub: "Kính chào quý vị đại biểu và Ban Giám khảo đến với Không gian số Bài dự thi Tìm hiểu 60 năm Ngày truyền thống lực lượng Thanh tra Công an nhân dân (28/5/1967 – 28/5/2027), do Đại úy Trần Nguyễn Đức Tâm, Thanh tra Công an tỉnh Cà Mau thực hiện.",
-      fallbackMs: 11500,
+      fallbackMs: 20500,
       enter: (token) => {
         focusElement(".hero", "start");
-        scheduleCue(900, () => pointGesture(".hero-brand", true), token);
-        scheduleCue(4400, () => pointGesture(".author-card", true), token);
-        scheduleCue(7600, () => pointGesture(".stat-row", true), token);
-      }
-    },
-    {
-      voiceKey: "sc_1",
-      title: "Thanh Điều hành HUD & Kiểm định Số SHA-256",
-      sub: "Hệ thống vận hành hoàn toàn ngoại tuyến bằng máy chủ C# đa luồng, tích hợp đồng hồ đếm ngược tới ngày kỷ niệm 28/5/2027 và công cụ Chứng thực chữ ký số SHA-256, giúp kiểm định tức thì tính nguyên bản của toàn bộ 358 tệp dữ liệu.",
-      fallbackMs: 11500,
-      enter: (token) => {
-        focusElement(".cmd-hud", "center");
-        scheduleCue(1200, () => pointGesture(".hud-telemetry", true), token);
-        scheduleCue(4600, () => pointGesture(".hud-countdown", true), token);
-        scheduleCue(7400, () => pointGesture("#hudVerifyBtn", true), token);
+        scheduleCue(1200, () => pointGesture(".hero-brand", true), token);
+        scheduleCue(7800, () => pointGesture(".hero-slogan", true), token);
+        scheduleCue(14200, () => pointGesture(".author-card", true), token);
       }
     },
     {
       voiceKey: "sc_2",
       title: "Bài dự thi Chính thức & Phòng Trưng bày Số 3D",
-      sub: "Hai hạng mục trung tâm của tác phẩm gồm: Toàn văn Bài dự thi chính thức với 3 câu hỏi, 45 hình ảnh tư liệu, 26 mã QR tra cứu; và Phòng trưng bày số 3D Sơn Thủy 360 độ tái hiện sinh động 4 mảng lịch sử cùng 21 video tư liệu có thuyết minh.",
-      fallbackMs: 12000,
+      sub: "Hai hạng mục trung tâm của tác phẩm gồm: Toàn văn Bài dự thi chính thức với 3 câu hỏi, 45 hình ảnh tư liệu, 26 mã quét tra cứu; và Phòng trưng bày số ba chiều Sơn Thủy xoay 360 độ tái hiện sinh động 4 mảng lịch sử cùng 21 video tư liệu có thuyết minh.",
+      fallbackMs: 18000,
       enter: (token) => {
         focusElement(".grid-featured", "center");
         const cards = document.querySelectorAll(".grid-featured .card");
-        scheduleCue(1500, () => pointGesture(cards[0], true), token);
-        scheduleCue(6000, () => pointGesture(cards[1], true), token);
+        scheduleCue(1800, () => pointGesture(cards[0], true), token);
+        scheduleCue(9000, () => pointGesture(cards[1], true), token);
       }
     },
     {
       voiceKey: "sc_3",
       title: "Hệ sinh thái 3 Nền tảng Số Đa phương tiện",
-      sub: "Song hành là ba nền tảng số tương tác hiện đại: Sách điện tử bài dự thi lật trang 3D, Sách Lịch sử Thanh tra Bộ Công an lưu giữ hồ sơ 43 đồng chí lãnh đạo, và Kho 22 video tư liệu tích hợp công nghệ WebAR.",
-      fallbackMs: 11000,
+      sub: "Song hành là ba nền tảng số tương tác hiện đại: Sách điện tử bài dự thi lật trang ba chiều, Sách Lịch sử Thanh tra Bộ Công an lưu giữ hồ sơ 43 đồng chí lãnh đạo, và Kho 22 video tư liệu tích hợp công nghệ thực tế tăng cường.",
+      fallbackMs: 14800,
       enter: (token) => {
         focusElement(".grid-platforms", "center");
         const cards = document.querySelectorAll(".grid-platforms .card");
-        scheduleCue(1200, () => pointGesture(cards[0], true), token);
-        scheduleCue(4300, () => pointGesture(cards[1], true), token);
-        scheduleCue(7400, () => pointGesture(cards[2], true), token);
+        scheduleCue(2000, () => pointGesture(cards[0], true), token);
+        scheduleCue(5800, () => pointGesture(cards[1], true), token);
+        scheduleCue(10400, () => pointGesture(cards[2], true), token);
       }
     },
     {
       voiceKey: "sc_4",
       title: "Sơ đồ Tư duy: Câu 1 & Câu 2",
       sub: "Tại Sơ đồ tư duy tương tác, Câu 1 hệ thống hóa tiến trình lịch sử 60 năm từ Quyết định 295 ngày 28/5/1967, bí số A58 đến Danh hiệu Anh hùng Lực lượng vũ trang nhân dân; Câu 2 làm sáng tỏ tư tưởng Hồ Chí Minh và hệ thống pháp lý 3 tầng mới nhất.",
-      fallbackMs: 13000,
+      fallbackMs: 20000,
       enter: (token) => {
         focusElement("#mindmapSection", "center");
-        scheduleCue(900, () => {
+        scheduleCue(1200, () => {
           const pBtns = document.querySelectorAll("#mmPillars .mm-pillar-btn");
           quietClick(pBtns[0]);
           pointGesture(pBtns[0], true);
         }, token);
-        scheduleCue(3600, () => {
+        scheduleCue(5200, () => {
           const nodes = document.querySelectorAll("#mmTree .mm-node");
           quietClick(nodes[2]);
           pointGesture(nodes[2], true);
         }, token);
-        scheduleCue(6800, () => {
+        scheduleCue(9800, () => {
+          const nodes = document.querySelectorAll("#mmTree .mm-node");
+          quietClick(nodes[3]);
+          pointGesture(nodes[3], true);
+        }, token);
+        scheduleCue(13200, () => {
           const pBtns = document.querySelectorAll("#mmPillars .mm-pillar-btn");
           quietClick(pBtns[1]);
           pointGesture(pBtns[1], true);
         }, token);
-        scheduleCue(9200, () => {
+        scheduleCue(15800, () => {
           const nodes = document.querySelectorAll("#mmTree .mm-node");
           quietClick(nodes[1]);
           pointGesture(document.getElementById("mmOpenPageBtn"), true);
@@ -1390,20 +1307,25 @@
       voiceKey: "sc_5",
       title: "Sơ đồ Tư duy: Câu 3 & Thực tiễn PX05 Cà Mau",
       sub: "Bước sang Câu 3, bài dự thi phản ánh dấu ấn thực tiễn tại Thanh tra Công an tỉnh Cà Mau với 100 phần trăm sạch dữ liệu, không hồ sơ tồn đọng; đồng thời đề xuất 5 nhóm giải pháp theo Nghị quyết 32 cùng mô hình thí điểm khả thi.",
-      fallbackMs: 12000,
+      fallbackMs: 15000,
       enter: (token) => {
         focusElement("#mindmapSection", "center");
-        scheduleCue(800, () => {
+        scheduleCue(900, () => {
           const pBtns = document.querySelectorAll("#mmPillars .mm-pillar-btn");
           quietClick(pBtns[2]);
           pointGesture(pBtns[2], true);
         }, token);
-        scheduleCue(4400, () => {
+        scheduleCue(3600, () => {
+          const nodes = document.querySelectorAll("#mmTree .mm-node");
+          quietClick(nodes[0]);
+          pointGesture(nodes[0], true);
+        }, token);
+        scheduleCue(8400, () => {
           const nodes = document.querySelectorAll("#mmTree .mm-node");
           quietClick(nodes[2]);
           pointGesture(nodes[2], true);
         }, token);
-        scheduleCue(8200, () => {
+        scheduleCue(11800, () => {
           const nodes = document.querySelectorAll("#mmTree .mm-node");
           quietClick(nodes[3]);
           pointGesture(document.getElementById("mmInspector"), true);
@@ -1413,13 +1335,14 @@
     {
       voiceKey: "sc_6",
       title: "Dòng thời gian Tương tác 3D (1967 – 2027)",
-      sub: "Dòng thời gian 3D khắc họa 5 dấu mốc son chói lọi: từ buổi đầu thành lập năm 1967, mở rộng toàn quốc sau 1975, thời kỳ đổi mới, tiên phong cơ sở dữ liệu đi trước Nghị quyết 57 đúng 16 ngày, tới đột phá chuyển đổi số hướng về 60 năm.",
-      fallbackMs: 12500,
+      sub: "Dòng thời gian ba chiều khắc họa 5 dấu mốc son chói lọi: từ buổi đầu thành lập năm 1967, mở rộng toàn quốc sau năm 1975, thời kỳ đổi mới, tiên phong cơ sở dữ liệu đi trước Nghị quyết 57 đúng 16 ngày, tới đột phá chuyển đổi số hướng về 60 năm.",
+      fallbackMs: 18800,
       enter: (token) => {
         focusElement("#timelineSection", "center");
         const nodes = document.querySelectorAll("#tlTrack .tl-node");
+        const marks = [1500, 5600, 8600, 10800, 14800];
         nodes.forEach((n, idx) => {
-          scheduleCue(700 + idx * 2100, () => {
+          scheduleCue(marks[idx] || idx * 3200, () => {
             quietClick(n);
             pointGesture(n, true);
           }, token);
@@ -1429,23 +1352,23 @@
     {
       voiceKey: "sc_7",
       title: "Mã QR Đa thiết bị & Trợ lý AI Nội bộ",
-      sub: "Kính mời quý vị quét mã QR để trải nghiệm trên điện thoại hoặc sử dụng Trợ lý AI nội bộ nạp toàn văn bài dự thi ở góc phải màn hình — hỗ trợ hỏi đáp bằng giọng nói tiếng Việt và mở thẳng đúng trang sách điện tử.",
-      fallbackMs: 11000,
+      sub: "Kính mời quý vị quét mã trên màn hình để trải nghiệm trên điện thoại, hoặc sử dụng trợ lý trí tuệ nhân tạo nội bộ nạp toàn văn bài dự thi ở góc phải, hỗ trợ hỏi đáp bằng giọng nói tiếng Việt và mở thẳng đúng trang sách điện tử.",
+      fallbackMs: 14000,
       enter: (token) => {
         focusElement(".qr-panel", "center");
-        scheduleCue(1400, () => pointGesture(".qr-grid", true), token);
-        scheduleCue(5800, () => pointGesture(".ai-fab", true), token);
+        scheduleCue(1200, () => pointGesture(".qr-grid", true), token);
+        scheduleCue(5400, () => pointGesture(".ai-fab", true), token);
       }
     },
     {
       voiceKey: "sc_8",
       title: "Lời kết & Kính mời Trải nghiệm",
       sub: "Phần trình diễn tổng quan đã hoàn tất. Trân trọng kính mời quý vị đại biểu và Ban Giám khảo trực tiếp khám phá từng hạng mục của Bài dự thi 60 năm Ngày truyền thống lực lượng Thanh tra Công an nhân dân. Xin trân trọng cảm ơn!",
-      fallbackMs: 9500,
+      fallbackMs: 14000,
       enter: (token) => {
         clearGestureHighlights();
         focusElement(".hero", "start");
-        scheduleCue(1800, () => pointGesture(".hero-video-card .btn-primary", true), token);
+        scheduleCue(3200, () => pointGesture(".hero-video-card .btn-primary", true), token);
       }
     }
   ];
@@ -1473,7 +1396,7 @@
     presProgressTimer = setInterval(() => {
       if (!presActive || presPaused || token !== presRunToken) return;
       let pct = 0;
-      if (mp3Src && !studioVoiceAudio.paused && studioVoiceAudio.duration && isFinite(studioVoiceAudio.duration)) {
+      if (mp3Src && studioVoiceAudio.duration && isFinite(studioVoiceAudio.duration)) {
         pct = (studioVoiceAudio.currentTime / studioVoiceAudio.duration) * 100;
       } else {
         pct = ((Date.now() - presStepStartMs) / presStepDurationMs) * 100;
@@ -1483,11 +1406,15 @@
 
     if (mp3Src) {
       presVoiceChipEl.textContent = "🎙 VieNeu-TTS v3 • Orus";
+      studioVoiceAudio.onended = null;
+      studioVoiceAudio.onerror = null;
       studioVoiceAudio.src = mp3Src;
+      studioVoiceAudio.load();
       studioVoiceAudio.onended = () => {
         if (!presActive || presPaused || token !== presRunToken) return;
         presProgressEl.style.width = "100%";
-        scheduleAutoNext(700);
+        // Wait briefly after full sentence ends before gliding to next scene
+        scheduleAutoNext(850);
       };
       studioVoiceAudio.onerror = () => {
         if (!presActive || presPaused || token !== presRunToken) return;
@@ -1495,19 +1422,16 @@
         fallbackSpeakVi(step.sub);
         scheduleAutoNext(step.fallbackMs);
       };
-      studioVoiceAudio.play().then(() => {
-        // Keep generous safety timer only if duration isn't available yet
-        const durCheck = (studioVoiceAudio.duration && isFinite(studioVoiceAudio.duration))
-          ? Math.max(step.fallbackMs, Math.round(studioVoiceAudio.duration * 1000) + 1800)
-          : Math.max(step.fallbackMs, 32000);
-        scheduleAutoNext(durCheck);
-      }).catch(() => {
+      // IMPORTANT: Do NOT set any premature auto-advance timeout while MP3 plays.
+      // Only `onended` advances to the next scene so speech is never cut off mid-sentence.
+      studioVoiceAudio.play().catch(() => {
+        if (!presActive || presPaused || token !== presRunToken) return;
         presVoiceChipEl.textContent = "🔊 Giọng trình duyệt";
         fallbackSpeakVi(step.sub);
         scheduleAutoNext(step.fallbackMs);
       });
     } else {
-      presVoiceChipEl.textContent = "🔊 Dự phòng (chưa tạo Orus MP3)";
+      presVoiceChipEl.textContent = "🔊 Giọng trình duyệt";
       fallbackSpeakVi(step.sub);
       scheduleAutoNext(step.fallbackMs);
     }
@@ -1545,7 +1469,7 @@
     studioVoiceAudio.onended = null;
     studioVoiceAudio.onerror = null;
     if (completed && typeof showToast === "function") {
-      showToast("Hoàn tất trình diễn 9 cảnh! Kính mời Ban Giám khảo trải nghiệm.");
+      showToast("Hoàn tất phát thuyết minh 8 cảnh! Kính mời Ban Giám khảo trải nghiệm.");
     }
   }
 
@@ -1576,24 +1500,33 @@
       }
       showcasePauseBtn.textContent = "▶ Tiếp tục";
     } else {
-      runShowcaseStep(presIdx);
+      presPaused = false;
+      showcasePauseBtn.textContent = "⏸ Tạm dừng";
+      const token = presRunToken;
+      if (studioVoiceAudio.src && studioVoiceAudio.paused && studioVoiceAudio.currentTime > 0 && !studioVoiceAudio.ended) {
+        clearInterval(presProgressTimer);
+        presProgressTimer = setInterval(() => {
+          if (!presActive || presPaused || token !== presRunToken) return;
+          if (studioVoiceAudio.duration && isFinite(studioVoiceAudio.duration)) {
+            presProgressEl.style.width = Math.min(100, (studioVoiceAudio.currentTime / studioVoiceAudio.duration) * 100).toFixed(1) + "%";
+          }
+        }, 120);
+        studioVoiceAudio.play().catch(() => runShowcaseStep(presIdx));
+      } else {
+        runShowcaseStep(presIdx);
+      }
     }
   });
   document.getElementById("showcaseStopBtn").addEventListener("click", () => stopShowcase(false));
 
   // ------------------------------------------------------------------------
-  // 10. INJECT TECH ACTION CHIPS INTO TOP STRIP (NO KIOSK MODE)
+  // 10. INJECT CLEAN ACTION CHIPS INTO TOP STRIP (NO HUD CLUTTER, NO KIOSK)
   // ------------------------------------------------------------------------
   const stripActions = document.querySelector(".strip-actions");
   if (stripActions) {
-    const btnSearch = document.createElement("button");
-    btnSearch.className = "chip-link";
-    btnSearch.innerHTML = "🤖 Trợ lý AI (Ctrl+K)";
-    btnSearch.addEventListener("click", openAiAssistant);
-
     const btnShowcase = document.createElement("button");
-    btnShowcase.className = "chip-link";
-    btnShowcase.innerHTML = "✨ Trình diễn";
+    btnShowcase.className = "chip-link chip-folder";
+    btnShowcase.innerHTML = "▶ Phát ngay";
     btnShowcase.addEventListener("click", startShowcase);
 
     const btnQrShare = document.createElement("button");
@@ -1610,7 +1543,6 @@
       if (soundEnabled) playClickChime();
     });
 
-    stripActions.insertBefore(btnSearch, stripActions.firstChild);
     stripActions.appendChild(btnShowcase);
     stripActions.appendChild(btnQrShare);
     stripActions.appendChild(btnSound);
