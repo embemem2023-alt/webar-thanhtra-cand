@@ -21,9 +21,12 @@
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     color: #eefaf6; user-select: none;
   }
-  #canvasWrap { position: fixed; inset: 0; z-index: 1; }
-  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  #canvasWrap { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 
   /* TOP BAR */
   .hud-top {
@@ -604,6 +607,203 @@
   .dos-slogan-box strong { display: block; color: #f0d27a; font-size: 12px; letter-spacing: 0.9px; text-transform: uppercase; margin-bottom: 4px; }
   .dos-slogan-box em { font-weight: 700; color: #fffdf2; }
 
+  /* ===================================================================
+     VISITOR WALKPAD, VIRTUAL JOYSTICK, FOCUS INSPECTOR & ZOOMABLE MODAL
+     =================================================================== */
+  body.cinema-mode #walkPadWrap,
+  body.cinema-mode #gazeReticle,
+  body.cinema-mode #gazePill { opacity: 0 !important; pointer-events: none !important; }
+
+  #gazeReticle {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 12; pointer-events: none; opacity: 0;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid rgba(255, 240, 184, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.22s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  #gazeReticle::after {
+    content: ""; width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255, 240, 184, 0.85); transition: all 0.2s ease;
+  }
+  #gazeReticle.active { opacity: 0.72; }
+  #gazeReticle.locked {
+    opacity: 1; transform: translate(-50%, -50%) scale(1.22);
+    border-color: var(--cyan-glow);
+    box-shadow: 0 0 12px rgba(62, 242, 214, 0.65);
+  }
+  #gazeReticle.locked::after { background: var(--cyan-glow); width: 6px; height: 6px; }
+
+  #gazePill {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-6px);
+    z-index: 21; pointer-events: none; opacity: 0;
+    max-width: min(460px, calc(100vw - 32px));
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(4, 22, 21, 0.84);
+    border: 1px solid rgba(62, 242, 214, 0.45);
+    backdrop-filter: blur(12px);
+    color: #e6fffb; font-size: 11.5px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #gazePill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #gazePill strong { color: var(--gold); }
+
+  /* FLOATING EXHIBIT FOCUS INSPECTOR CARD (ABOVE DOCK) */
+  #focusBar {
+    pointer-events: auto; display: none; flex-direction: column; gap: 8px;
+    width: min(680px, calc(100vw - 24px));
+    padding: 11px 14px; border-radius: 16px;
+    background: linear-gradient(145deg, rgba(6, 33, 30, 0.94), rgba(4, 18, 19, 0.96));
+    border: 1px solid rgba(235, 208, 130, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: focusPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #focusBar.show { display: flex; }
+  @keyframes focusPop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .fb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .fb-text { min-width: 0; flex: 1; }
+  .fb-meta { font-size: 10px; font-weight: 700; color: var(--cyan-glow); letter-spacing: 0.45px; text-transform: uppercase; }
+  .fb-title {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 15.5px; font-weight: 700; color: #ffefc2; line-height: 1.25; margin-top: 2px;
+  }
+  .fb-sub {
+    font-size: 11.5px; color: #c7f2ea; margin-top: 2px; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .fb-close {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.3);
+    color: #fff; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fb-close:hover { background: rgba(235,208,130,0.24); border-color: var(--gold); }
+  .fb-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fb-btn {
+    padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    border: 1px solid rgba(235, 208, 130, 0.42); background: rgba(255,255,255,0.06);
+    color: #ffefc2; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.16s ease;
+  }
+  .fb-btn:hover { background: rgba(62, 242, 214, 0.16); border-color: var(--cyan-glow); color: #fff; }
+  .fb-btn.primary {
+    flex: 1; justify-content: center; min-width: 145px;
+    background: linear-gradient(135deg, #f3da8a, #c79a34); color: #091d19;
+    border-color: #fff3c8; box-shadow: 0 4px 16px rgba(235, 208, 130, 0.3);
+  }
+  .fb-btn.primary:hover { filter: brightness(1.07); color: #041310; }
+  .fb-btn.active { background: rgba(62, 242, 214, 0.24); border-color: var(--cyan-glow); color: #eafffb; }
+
+  /* VISITOR WALK & ZOOM CLUSTER (BOTTOM-LEFT) */
+  #walkPadWrap {
+    position: fixed; left: 16px; bottom: 18px; z-index: 23;
+    display: flex; align-items: flex-end; gap: 8px;
+    transition: bottom 0.22s ease, opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  #walkPadWrap > * { pointer-events: auto; }
+  .walk-pad-box {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 20px;
+    background: rgba(4, 18, 18, 0.78);
+    border: 1px solid rgba(235, 208, 130, 0.42);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  #walkPadWrap.collapsed .joy-zone,
+  #walkPadWrap.collapsed .pad-zoom-row { display: none; }
+  #walkPadWrap.collapsed .walk-pad-box { padding: 5px 8px; border-radius: 999px; gap: 6px; }
+  .joy-zone {
+    position: relative; width: 66px; height: 66px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle, rgba(62, 242, 214, 0.08) 0%, rgba(4, 20, 20, 0.85) 75%);
+    border: 1.5px solid rgba(235, 208, 130, 0.48);
+    box-shadow: inset 0 0 14px rgba(0,0,0,0.55);
+    touch-action: none; cursor: grab;
+  }
+  .joy-zone:active { cursor: grabbing; }
+  .joy-dir {
+    position: absolute; font-size: 8px; color: rgba(235, 208, 130, 0.65); pointer-events: none; line-height: 1;
+  }
+  .joy-dir.n { top: 4px; left: 50%; transform: translateX(-50%); }
+  .joy-dir.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+  .joy-dir.w { left: 5px; top: 50%; transform: translateY(-50%); }
+  .joy-dir.e { right: 5px; top: 50%; transform: translateY(-50%); }
+  #joyKnob {
+    position: absolute; left: 50%; top: 50%; width: 28px; height: 28px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #fff4c8, #d4a644 70%, #7d5b14);
+    border: 1.5px solid #fff7dc;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 10px rgba(62, 242, 214, 0.35);
+    transition: transform 0.08s ease-out;
+  }
+  .pad-col { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+  .pad-zoom-row { display: flex; gap: 5px; justify-content: center; }
+  .pad-mini {
+    height: 27px; min-width: 30px; padding: 0 9px; border-radius: 999px;
+    border: 1px solid rgba(62, 242, 214, 0.42); background: rgba(255,255,255,0.06);
+    color: #eafffb; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease; touch-action: manipulation;
+  }
+  .pad-mini:hover, .pad-mini:active { background: rgba(62, 242, 214, 0.22); border-color: var(--gold); color: #fff; }
+  .pad-mode-row { display: flex; gap: 4px; align-items: center; }
+  #btnNavMode {
+    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(235, 208, 130, 0.5); background: rgba(255,255,255,0.07);
+    color: #ffefc2; cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+  }
+  #btnNavMode.active {
+    background: linear-gradient(135deg, rgba(35,176,154,0.85), rgba(14,96,92,0.92));
+    border-color: #88ffea; color: #fff;
+  }
+  #btnPadToggle {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.35);
+    color: #cdebe5; font-size: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* MODAL ENHANCEMENTS: SMOOTH TRANSITION & PINCH/TAP IMAGE ZOOM */
+  #modalOverlay { opacity: 0; transition: opacity 0.22s ease; }
+  #modalOverlay.open { opacity: 1; }
+  .modal-card { transform: scale(0.96); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  #modalOverlay.open .modal-card { transform: scale(1); }
+  .m-media.has-zoom { position: relative; overflow: hidden; touch-action: none; cursor: zoom-in; min-height: 220px; }
+  .m-media.has-zoom.zoomed { cursor: grab; }
+  .m-media.has-zoom.zoomed:active { cursor: grabbing; }
+  .m-media.has-zoom img { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: center center; user-select: none; -webkit-user-drag: none; }
+  .m-zoom-tip {
+    position: absolute; right: 10px; bottom: 10px; z-index: 4;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: rgba(3, 18, 18, 0.78); border: 1px solid rgba(235, 208, 130, 0.45);
+    color: #ffefc2; pointer-events: none; backdrop-filter: blur(8px);
+  }
+
+  @media (max-width: 900px) {
+    #walkPadWrap { left: 10px; bottom: 64px; }
+    .joy-zone { width: 58px; height: 58px; }
+    #joyKnob { width: 24px; height: 24px; }
+    .walk-pad-box { padding: 6px 8px; gap: 6px; border-radius: 16px; }
+    .pad-mini { height: 24px; min-width: 26px; font-size: 12px; }
+    #btnNavMode { font-size: 10.5px; padding: 4px 8px; }
+    #gazePill { top: 106px; font-size: 11px; }
+    #focusBar { padding: 9px 11px; gap: 6px; }
+    .fb-title { font-size: 13.5px; }
+    .fb-btn { padding: 5px 9px; font-size: 11px; }
+  }
+  @media (max-width: 640px) {
+    #focusBar .fb-actions { gap: 5px; }
+    .fb-btn.primary { order: -2; min-width: 0; flex: 1 1 58%; }
+    #fbStep { order: -1; flex: 1 1 36%; justify-content: center; }
+    #fbPrev, #fbNext { flex: 1 1 46%; justify-content: center; }
+  }
+
 </style>
 </head>
 <body>
@@ -617,6 +817,8 @@
 
 <div id="canvasWrap"></div>
 <div id="vignetteOverlay"></div>
+<div id="gazeReticle"></div>
+<div id="gazePill"></div>
 <button id="cinemaExitBtn" title="Hiện lại giao diện (Phím H)">👁 Hiện giao diện</button>
 <div id="compassWrap" title="La bàn 360° — Nhấp vào cung I, II, III, IV để bay tới">
   <canvas id="compassCanvas" width="192" height="192"></canvas>
@@ -624,6 +826,28 @@
   <span class="compass-lbl e">II</span>
   <span class="compass-lbl s">III</span>
   <span class="compass-lbl w">IV</span>
+</div>
+
+<div id="walkPadWrap">
+  <div class="walk-pad-box">
+    <div class="joy-zone" id="joyBase" title="Kéo cần gạt để di chuyển bước đi trong phòng trưng bày">
+      <span class="joy-dir n">▲</span>
+      <span class="joy-dir s">▼</span>
+      <span class="joy-dir w">◀</span>
+      <span class="joy-dir e">▶</span>
+      <div id="joyKnob"></div>
+    </div>
+    <div class="pad-col">
+      <div class="pad-zoom-row">
+        <button class="pad-mini" id="btnZoomIn" title="Tiến lại gần / Phóng to (+)">＋</button>
+        <button class="pad-mini" id="btnZoomOut" title="Lùi ra xa / Thu nhỏ (-)">－</button>
+      </div>
+      <div class="pad-mode-row">
+        <button id="btnNavMode" title="Chuyển chế độ: Xoay quanh tâm / Đứng xem & Tản bộ (Phím V)">🔄 Xoay ngắm</button>
+        <button id="btnPadToggle" title="Thu gọn / Mở rộng cần điều khiển">▾</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="hud-top">
@@ -649,6 +873,22 @@
 </div>
 
 <div class="hud-bottom">
+  <div id="focusBar">
+    <div class="fb-top">
+      <div class="fb-text">
+        <div class="fb-meta" id="fbMeta">MẢNG TRƯNG BÀY</div>
+        <div class="fb-title" id="fbTitle">Tên tư liệu</div>
+        <div class="fb-sub" id="fbSub"></div>
+      </div>
+      <button class="fb-close" id="fbClose" title="Đóng thẻ xem nhanh (Esc)">&times;</button>
+    </div>
+    <div class="fb-actions">
+      <button class="fb-btn" id="fbPrev" title="Di chuyển tới khung bên trái">◀ Khung trước</button>
+      <button class="fb-btn primary" id="fbOpen">📖 Xem hồ sơ chi tiết</button>
+      <button class="fb-btn" id="fbStep" title="Tiến sát để đọc rõ trên vách 3D">🔍 Sát hơn</button>
+      <button class="fb-btn" id="fbNext" title="Di chuyển tới khung bên phải">Khung tiếp ▶</button>
+    </div>
+  </div>
   <div id="tourHud">
     <div class="tour-eq" id="tourEq"><span></span><span></span><span></span><span></span></div>
     <div class="tour-info">
@@ -670,7 +910,7 @@
     <button class="dock-btn" data-view="mang3">III. 28 Lịch sử</button>
     <button class="dock-btn" data-view="mang4">IV. 21 Video</button>
   </div>
-  <div class="hint-bar">Kéo xoay 360° • Cuộn thu phóng • Phím 1–4 chuyển Mảng • Phím H chế độ Toàn cảnh • Nhấp khung ảnh xem chi tiết</div>
+  <div class="hint-bar">Kéo xoay • Cuộn/chụm 2 ngón phóng to đúng điểm nhìn • Nhấp khung ảnh bước tới xem • Nhấp đúp sàn để đi bộ • WASD / Cần gạt di chuyển</div>
 </div>
 
 
@@ -698,7 +938,7 @@
 <div id="hoverTip">
   <div class="ht-code" id="htCode"></div>
   <div class="ht-title" id="htTitle"></div>
-  <div class="ht-sub">Nhấp để xem chi tiết & tư liệu gốc</div>
+  <div class="ht-sub">Nhấp để bước tới xem cận cảnh • Nhấp đúp mở hồ sơ</div>
 </div>
 
 <div id="modalOverlay">
@@ -719,7 +959,7 @@
     <button class="modal-close" id="dossierClose">&times;</button>
     <div class="dossier-head">
       <h2>HỒ SƠ TƯ LIỆU TRƯNG BÀY TRUYỀN THỐNG THANH TRA BỘ CÔNG AN (1967 – 2026)</h2>
-      <p>Toàn văn 06 Phần khoa học: 43 Lãnh đạo qua các thời kỳ • Huân chương Hồ Chí Minh • 28 Ảnh Lịch sử (4 Chuyên đề) • Quy cách trưng bày • Thiết kế bởi TAMPX05CM</p>
+      <p>Toàn văn 06 Phần khoa học: 43 Lãnh đạo qua các thời kỳ • Huân chương Hồ Chí Minh • 28 Ảnh Lịch sử (4 Chuyên đề) • Quy cách trưng bày • Thiết kế bởi Trần Nguyễn Đức Tâm</p>
     </div>
     <div class="dossier-tabs" id="dossierTabs">
       <button class="dos-tab active" data-part="1">Phần I: Lịch sử & Phần thưởng</button>
@@ -834,14 +1074,21 @@ scene.fog = new THREE.FogExp2(0x2a1f1d, 0.0042);
 
 const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 380);
 
-// Responsive horizontal-preserving FOV + portrait camera pull-back so wide exhibits fit edge-to-edge on phones
-function getResponsiveFov() {
+// Responsive horizontal-preserving FOV + optical lens zoom + portrait camera pull-back
+let lensZoom = 1.0;
+let desiredLensZoom = 1.0;
+
+function getBaseFov() {
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   if (aspect >= 1.15) return 48;
   const vRad = (48 * Math.PI) / 180;
   const hHalf = Math.tan(vRad / 2) * 1.10;
   const calc = (2 * Math.atan(hHalf / Math.max(aspect, 0.44)) * 180) / Math.PI;
   return Math.min(76, Math.max(48, calc));
+}
+
+function getResponsiveFov() {
+  return Math.max(20, Math.min(78, getBaseFov() / Math.max(1.0, lensZoom)));
 }
 
 function updateResponsiveCameraFov() {
@@ -858,7 +1105,7 @@ function getResponsiveCamPos(baseTarget, key) {
   const look = baseTarget.look;
   const offset = pos.clone().sub(look);
   const baseDist = offset.length();
-  const fovRad = (camera.fov * Math.PI) / 180;
+  const fovRad = (getBaseFov() * Math.PI) / 180;
   const tanH = Math.tan(fovRad / 2) * aspect;
   // Compensate narrow portrait horizontal FOV so certificates, boards, and photos fit 100% edge-to-edge
   const widthFactor = Math.min(2.25, Math.max(1.0, 0.66 / Math.max(tanH, 0.22)));
@@ -906,6 +1153,16 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 applyQuality();
 wrap.appendChild(renderer.domElement);
+
+let isWebGLContextLost = false;
+renderer.domElement.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  isWebGLContextLost = true;
+}, false);
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  isWebGLContextLost = false;
+  applyQuality();
+}, false);
 
 // =====================================================================
 // 1. PANORAMIC SKY DOME & DUAL HDRI ENVIRONMENT (HOÀNG KIM / BÍCH NGỌC)
@@ -2008,6 +2265,7 @@ const frontDaisLight = new THREE.PointLight(0xffe9b5, 3.2, 9.5, 1.5);
 frontDaisLight.position.set(0, 2.1, 3.4);
 centerGroup.add(frontDaisLight);
 centerGroup.add(monumentPlaqueGroup);
+const centerClickables = [monumentPlaque];
 
 // Freestanding Double-Sided Upright Transparent Emblem in Sculpted Brass Halo (ZERO Z-fighting)
 const emblemRig = new THREE.Group();
@@ -2038,6 +2296,7 @@ emblemGlow.scale.set(4.0, 4.0, 1);
 emblemRig.add(emblemGlow);
 
 centerGroup.add(emblemRig);
+centerClickables.push(logoFront, logoBack);
 
 // =====================================================================
 // BIỂU TƯỢNG TRỐNG ĐỒNG ĐÔNG SƠN & ĐÀN CHIM LẠC HOÀNG KIM (NGHỆ THUẬT)
@@ -2519,6 +2778,8 @@ function buildCeremonyPhotoFrame(item, angle, w, h, capLine1, capLine2) {
   g.add(lampGlow);
 
   scene.add(g);
+  item._spatial = { wingOrder: 1, rowOrder: 1, angle, yPos: 3.30, fw: w, fh: h + 0.56 };
+  item._group = g;
   const camR = R_WALL - 5.4;
   viewTargets[item.key] = {
     pos: new THREE.Vector3(Math.cos(angle) * camR, 3.30, Math.sin(angle) * camR),
@@ -2615,6 +2876,8 @@ ceremonyBoards.forEach((cb) => {
   clickableMeshes.push(pl);
   g.add(pl);
   scene.add(g);
+  item._spatial = { wingOrder: 1, rowOrder: 1, angle: cb.angle, yPos: 3.30, fw: cb.w, fh: cb.h };
+  item._group = g;
 
   const camR = R_WALL - 5.4;
   viewTargets[cb.key] = {
@@ -2671,6 +2934,8 @@ function placeLeaderFrame(leader, angle, yPos, fw, fh, isChief) {
   g.add(plaque);
 
   scene.add(g);
+  leader._spatial = { wingOrder: 2, rowOrder: isChief ? 1 : (yPos > 2.0 ? 2 : 3), angle, yPos, fw, fh: fh + ph + 0.14 };
+  leader._group = g;
 
   const camR = R_WALL - (isChief ? 3.5 : 3.0);
   viewTargets[leader.key] = {
@@ -2767,6 +3032,8 @@ function placeLandscapeFrame(item, angle, yPos, maxW, maxH, imgSrc, isVideoExhib
   }
 
   scene.add(g);
+  item._spatial = { wingOrder: item.type === "photo" ? 4 : 3, rowOrder: yPos > 3.0 ? 1 : 2, angle, yPos, fw: maxW, fh: maxH + capH + 0.18 };
+  item._group = g;
 
   const camR = R_WALL - (isVideoExhibit ? 4.2 : 3.6);
   viewTargets[item.key] = {
@@ -2811,14 +3078,13 @@ pRow2.forEach((ex, idx) => {
 });
 
 // =====================================================================
-// 10. SMOOTH ORBIT CAMERA, RAYCAST, DIRECTORY SEARCH, TOUR & 2K SHOT
+// 10. SPATIAL VISITOR CAMERA, MULTI-TOUCH, WALK/ORBIT, FOCUS BAR & MODAL ZOOM
 // =====================================================================
 let activeViewKey = "overview";
 let camPos = getResponsiveCamPos(viewTargets.overview, "overview");
 let camLook = viewTargets.overview.look.clone();
 let desiredPos = camPos.clone();
 let desiredLook = camLook.clone();
-let isDragging = false, dragMoved = false, prevX = 0, prevY = 0;
 let autoTour = false, tourIdx = 0, tourTimer = 0;
 const TOUR_STEP_DURATION = 6.5;
 
@@ -2851,115 +3117,810 @@ const tourLabels = {
 };
 let audioWasPlayingBeforeModal = false;
 
-function rotateOrbit(dx, dy) {
+// Build spatially ordered left-to-right gallery list (Mảng 1 -> 2 -> 3 -> 4)
+const SPATIAL_EXHIBITS = ALL_EXHIBITS.slice().sort((a, b) => {
+  const sa = a._spatial || { wingOrder: 9, rowOrder: 9, angle: 0 };
+  const sb = b._spatial || { wingOrder: 9, rowOrder: 9, angle: 0 };
+  if (sa.wingOrder !== sb.wingOrder) return sa.wingOrder - sb.wingOrder;
+  if (sa.rowOrder !== sb.rowOrder) return sa.rowOrder - sb.rowOrder;
+  return sa.angle - sb.angle;
+});
+
+// Navigation mode & momentum physics state
+let navMode = "orbit"; // "orbit" around monument | "walk" 1st-person museum stroll
+let isDragging = false;
+let dragMoved = false;
+let twoFingerActive = false;
+let dragPanMode = false;
+let velTheta = 0, velPhi = 0;
+let velYaw = 0, velPitch = 0;
+let velTruckX = 0, velTruckY = 0;
+let joyFwd = 0, joyRight = 0, isJoyDragging = false;
+let holdZoomDir = 0;
+const pressedKeys = new Set();
+
+const btnNavMode = document.getElementById("btnNavMode");
+const gazeReticle = document.getElementById("gazeReticle");
+const gazePill = document.getElementById("gazePill");
+const focusBar = document.getElementById("focusBar");
+const fbMeta = document.getElementById("fbMeta");
+const fbTitle = document.getElementById("fbTitle");
+const fbSub = document.getElementById("fbSub");
+const fbOpen = document.getElementById("fbOpen");
+const fbStep = document.getElementById("fbStep");
+const fbPrev = document.getElementById("fbPrev");
+const fbNext = document.getElementById("fbNext");
+const hudBottomEl = document.querySelector(".hud-bottom");
+const walkPadWrap = document.getElementById("walkPadWrap");
+
+let focusedExhibit = null;
+let focusCloseToggle = false;
+let activeHoverGroup = null;
+const allFrameGroups = new Set();
+clickableMeshes.forEach(m => { if (m.parent && m.parent.isGroup) allFrameGroups.add(m.parent); });
+
+function syncPadPosition() {
+  if (!walkPadWrap || !hudBottomEl) return;
+  if (window.innerWidth > 900) {
+    walkPadWrap.style.bottom = "";
+    return;
+  }
+  const h = hudBottomEl.getBoundingClientRect().height || 46;
+  walkPadWrap.style.bottom = Math.round(h + 18) + "px";
+}
+if (typeof ResizeObserver !== "undefined" && hudBottomEl) {
+  new ResizeObserver(syncPadPosition).observe(hudBottomEl);
+}
+
+function zeroVelocities() {
+  velTheta = velPhi = velYaw = velPitch = velTruckX = velTruckY = 0;
+}
+
+function setNavMode(mode, silent = false) {
+  navMode = mode === "walk" ? "walk" : "orbit";
+  if (btnNavMode) {
+    btnNavMode.textContent = navMode === "walk" ? "🚶 Tản bộ" : "🔄 Xoay ngắm";
+    btnNavMode.classList.toggle("active", navMode === "walk");
+  }
+  if (gazeReticle) {
+    gazeReticle.classList.toggle("active", navMode === "walk");
+    if (navMode !== "walk") gazeReticle.classList.remove("locked");
+  }
+  if (navMode !== "walk" && gazePill) gazePill.classList.remove("show");
+  zeroVelocities();
+  if (!silent) {
+    showToast(navMode === "walk"
+      ? "🚶 Đứng xem & Tản bộ: Kéo nhìn 360°, cuộn/chụm tiến sát, 2 ngón/chuột phải lướt ngang"
+      : "🔄 Xoay quanh tâm: Kéo xoay 360°, cuộn/chụm phóng to vào đúng điểm chỉ");
+  }
+}
+
+function clampVisitorPos(p, strictInside = true) {
+  p.y = Math.max(1.15, Math.min(14.5, p.y));
+  const r = Math.hypot(p.x, p.z);
+  const maxR = (p.y < 6.45 || strictInside) ? 20.15 : 27.5;
+  if (r > maxR && r > 0.001) {
+    const s = maxR / r;
+    p.x *= s; p.z *= s;
+  }
+  // Keep visitor outside central 60-year sculpture pedestal
+  if (p.y < 4.95 && r < 2.95 && r > 0.001) {
+    const s = 2.95 / r;
+    p.x *= s; p.z *= s;
+  }
+  return p;
+}
+
+// Analytical Floor Beacon Ring (hover feedback + double-tap walk ripple)
+const floorBeaconGroup = new THREE.Group();
+const floorRingMat = new THREE.MeshBasicMaterial({
+  color: 0x62ffea, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
+});
+const floorInnerMat = new THREE.MeshBasicMaterial({
+  color: 0xffdf80, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
+});
+const floorRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 40), floorRingMat);
+floorRingMesh.rotation.x = -Math.PI / 2;
+const floorInnerMesh = new THREE.Mesh(new THREE.RingGeometry(0.10, 0.16, 32), floorInnerMat);
+floorInnerMesh.rotation.x = -Math.PI / 2;
+floorBeaconGroup.add(floorRingMesh, floorInnerMesh);
+floorBeaconGroup.position.set(0, 0.09, 15);
+scene.add(floorBeaconGroup);
+let floorHoverActive = false;
+let floorPulseTimer = 0;
+
+function hideFocusBar() {
+  focusedExhibit = null;
+  focusCloseToggle = false;
+  if (focusBar) focusBar.classList.remove("show");
+  syncPadPosition();
+}
+
+function getZoneForExhibit(item) {
+  if (!item) return "overview";
+  if (item.type === "ceremony") return "mang1";
+  if (item.type === "leader") return "mang2";
+  if (item.type === "history") return "mang3";
+  if (item.type === "photo") return "mang4";
+  return "overview";
+}
+
+function computeExhibitCamera(item, closeScale = 1.0) {
+  const sp = item && item._spatial;
+  if (!sp) {
+    const t = viewTargets[item.key];
+    return t ? { pos: getResponsiveCamPos(t, item.key), look: t.look.clone() } : null;
+  }
+  const { angle, yPos, fw, fh } = sp;
+  const halfV = (getBaseFov() * Math.PI / 180) / 2;
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const tanV = Math.tan(halfV);
+  const tanH = tanV * aspect;
+
+  const totalW = fw + 0.35;
+  const totalH = fh + 0.25;
+  const distH = totalH / (1.22 * tanV);
+  const distW = totalW / (1.52 * Math.max(0.24, tanH));
+  let dist = Math.max(2.15, Math.min(11.5, Math.max(distH, distW))) * closeScale;
+  dist = Math.max(1.38, Math.min(14.2, dist));
+
+  const camR = Math.max(4.6, R_WALL - dist);
+  const camY = Math.max(1.22, Math.min(6.0, yPos - (closeScale < 0.8 ? 0.08 : 0.04)));
+  const lookY = Math.max(0.95, yPos - (item.type === "ceremony" ? 0.08 : 0.14));
+
+  return {
+    pos: new THREE.Vector3(Math.cos(angle) * camR, camY, Math.sin(angle) * camR),
+    look: new THREE.Vector3(Math.cos(angle) * R_WALL, lookY, Math.sin(angle) * R_WALL)
+  };
+}
+
+function focusExhibit(item, closeScale = 1.0) {
+  if (!item) return;
+  if (autoTour) toggleTour(false);
+  zeroVelocities();
+  desiredLensZoom = 1.0;
+
+  focusedExhibit = item;
+  focusCloseToggle = closeScale < 0.8;
+  const cam = computeExhibitCamera(item, closeScale);
+  if (cam) {
+    desiredPos.copy(clampVisitorPos(cam.pos, true));
+    desiredLook.copy(cam.look);
+  }
+  const zoneKey = getZoneForExhibit(item);
+  activeViewKey = item.key;
+  dockBtns.forEach(b => b.classList.toggle("active", b.dataset.view === zoneKey));
+  setNavMode("walk", true);
+
+  if (fbMeta && fbTitle && fbSub && focusBar) {
+    fbMeta.textContent = item.code ? `${item.code} • ${item.wing}` : (item.page ? `${item.page} • ${item.wing}` : item.wing);
+    fbTitle.textContent = item.title;
+    fbSub.textContent = item.type === "leader"
+      ? `${item.role || ""} (${item.period || ""})`
+      : (item.date ? `${item.date} — ${item.desc || ""}` : (item.desc || ""));
+    fbOpen.textContent = item.video ? "🎬 Phát Video & Xem chi tiết" : "📖 Xem hồ sơ chi tiết";
+    fbStep.textContent = focusCloseToggle ? "↩ Vừa khung" : "🔍 Sát hơn";
+    fbStep.classList.toggle("active", focusCloseToggle);
+    focusBar.classList.add("show");
+    if (gazePill) gazePill.classList.remove("show");
+    syncPadPosition();
+  }
+  if (SYNC_AUDIO_MAP && SYNC_AUDIO_MAP[item.key] && audioNarrationEnabled) {
+    playStopNarration(item.key, false);
+  }
+}
+
+function stepSpatialNeighbor(dir) {
+  if (!SPATIAL_EXHIBITS.length) return;
+  const curIdx = focusedExhibit ? SPATIAL_EXHIBITS.findIndex(x => x.key === focusedExhibit.key) : -1;
+  const nextIdx = curIdx === -1 ? 0 : (curIdx + dir + SPATIAL_EXHIBITS.length) % SPATIAL_EXHIBITS.length;
+  focusExhibit(SPATIAL_EXHIBITS[nextIdx], focusCloseToggle ? 0.62 : 1.0);
+}
+
+if (fbOpen) fbOpen.addEventListener("click", () => { if (focusedExhibit) openModal(focusedExhibit); });
+if (fbStep) fbStep.addEventListener("click", () => { if (focusedExhibit) focusExhibit(focusedExhibit, focusCloseToggle ? 1.0 : 0.62); });
+if (fbPrev) fbPrev.addEventListener("click", () => stepSpatialNeighbor(-1));
+if (fbNext) fbNext.addEventListener("click", () => stepSpatialNeighbor(1));
+document.getElementById("fbClose")?.addEventListener("click", hideFocusBar);
+
+// Camera rotation & movement primitives
+function applyRotateOrbit(dTheta, dPhi) {
   const offset = desiredPos.clone().sub(desiredLook);
   const sph = new THREE.Spherical().setFromVector3(offset);
-  sph.theta -= dx * 0.0055;
-  sph.phi = Math.max(0.22, Math.min(Math.PI / 2 - 0.03, sph.phi - dy * 0.0048));
+  sph.theta += dTheta;
+  sph.phi = Math.max(0.16, Math.min(Math.PI / 2 - 0.02, sph.phi + dPhi));
   offset.setFromSpherical(sph);
-  desiredPos.copy(desiredLook).add(offset);
+  const candidate = desiredLook.clone().add(offset);
+  clampVisitorPos(candidate, false);
+  desiredPos.copy(candidate);
 }
 
-function zoomOrbit(delta) {
-  const offset = desiredPos.clone().sub(desiredLook);
-  const len = offset.length();
-  const nextLen = Math.max(2.0, Math.min(28.0, len * (1 + delta * 0.0012)));
-  offset.setLength(nextLen);
-  desiredPos.copy(desiredLook).add(offset);
+function applyLookTurn(dYaw, dPitch) {
+  const dir = desiredLook.clone().sub(desiredPos);
+  const dist = Math.max(2.0, dir.length());
+  const horiz = Math.max(0.0001, Math.hypot(dir.x, dir.z));
+  let yaw = Math.atan2(dir.z, dir.x) + dYaw;
+  let pitch = Math.atan2(dir.y, horiz) + dPitch;
+  pitch = Math.max(-1.12, Math.min(1.12, pitch));
+  const cosP = Math.cos(pitch);
+  dir.set(cosP * Math.cos(yaw), Math.sin(pitch), cosP * Math.sin(yaw)).multiplyScalar(dist);
+  desiredLook.copy(desiredPos).add(dir);
 }
 
-const domEl = renderer.domElement;
-domEl.addEventListener("pointerdown", (e) => {
-  isDragging = true; dragMoved = false; prevX = e.clientX; prevY = e.clientY;
-  if (autoTour) toggleTour(false);
-});
-window.addEventListener("pointerup", () => { isDragging = false; });
-window.addEventListener("pointermove", (e) => {
-  if (isDragging) {
-    const dx = e.clientX - prevX, dy = e.clientY - prevY;
-    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
-    prevX = e.clientX; prevY = e.clientY;
-    rotateOrbit(dx, dy);
-  }
-  handleHover(e);
-});
+function applyWalkMove(fwdDelta, rightDelta, upDelta = 0) {
+  const forward = desiredLook.clone().sub(desiredPos);
+  forward.y = 0;
+  if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
+  forward.normalize();
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
 
-// Native 2-finger pinch-to-zoom for mobile touch screens
-let lastPinchDist = 0;
-domEl.addEventListener("touchstart", (e) => {
-  if (e.touches.length === 2) {
-    isDragging = false;
-    lastPinchDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-  }
-}, { passive: true });
-domEl.addEventListener("touchmove", (e) => {
-  if (e.touches.length === 2) {
-    e.preventDefault();
-    const dist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    if (lastPinchDist > 0) {
-      zoomOrbit((lastPinchDist - dist) * 2.2);
-    }
-    lastPinchDist = dist;
-  }
-}, { passive: false });
-domEl.addEventListener("touchend", () => { lastPinchDist = 0; }, { passive: true });
+  const step = new THREE.Vector3()
+    .addScaledVector(forward, fwdDelta)
+    .addScaledVector(right, rightDelta);
+  step.y += upDelta;
 
-domEl.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  if (autoTour) toggleTour(false);
-  zoomOrbit(e.deltaY);
-}, { passive: false });
+  const prev = desiredPos.clone();
+  const next = prev.clone().add(step);
+  clampVisitorPos(next, true);
+  const actual = next.sub(prev);
+  desiredPos.add(actual);
+  desiredLook.add(actual);
+}
 
+function applyTruck(dxPx, dyPx) {
+  const dist = Math.max(2.5, Math.min(14.0, desiredPos.distanceTo(desiredLook)));
+  const factor = (dist * 0.0018) / Math.max(1.0, lensZoom);
+  const forward = desiredLook.clone().sub(desiredPos).normalize();
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+  const move = new THREE.Vector3()
+    .addScaledVector(right, -dxPx * factor)
+    .addScaledVector(new THREE.Vector3(0, 1, 0), dyPx * factor);
+
+  const prev = desiredPos.clone();
+  const next = prev.clone().add(move);
+  clampVisitorPos(next, true);
+  const actual = next.sub(prev);
+  desiredPos.add(actual);
+  desiredLook.add(actual);
+}
+
+// Smart Raycast Helpers
 const raycaster = new THREE.Raycaster();
 const mouseNDC = new THREE.Vector2();
 const hoverTip = document.getElementById("hoverTip");
 const htCode = document.getElementById("htCode");
 const htTitle = document.getElementById("htTitle");
 
-function pickItem(clientX, clientY) {
+function pickExhibitHit(clientX, clientY) {
   mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
   mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouseNDC, camera);
   const hits = raycaster.intersectObjects(clickableMeshes, false);
-  return hits.length ? hits[0].object.userData.item : null;
+  return hits.length ? hits[0] : null;
+}
+
+function pickItem(clientX, clientY) {
+  const hit = pickExhibitHit(clientX, clientY);
+  return hit ? hit.object.userData.item : null;
+}
+
+function pickCenterHit(clientX, clientY) {
+  mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObjects(centerClickables, false);
+  return hits.length ? hits[0] : null;
+}
+
+function pickWalkableFloor(clientX, clientY) {
+  mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const dy = raycaster.ray.direction.y;
+  if (dy >= -0.025) return null;
+  const oy = raycaster.ray.origin.y;
+  const t = (0.08 - oy) / dy;
+  if (t <= 0.4 || t > 48) return null;
+  const hx = raycaster.ray.origin.x + raycaster.ray.direction.x * t;
+  const hz = raycaster.ray.origin.z + raycaster.ray.direction.z * t;
+  const r = Math.hypot(hx, hz);
+  const onPromenade = r >= 12.15 && r <= 20.15;
+  const onBridge = (r >= 3.85 && r <= 12.2) && (Math.abs(hx) < 1.15 || Math.abs(hz) < 1.15);
+  if (onPromenade || onBridge) {
+    return new THREE.Vector3(hx, onBridge ? 0.22 : 0.08, hz);
+  }
+  return null;
+}
+
+function pickSpatialPoint(clientX, clientY) {
+  const exHit = pickExhibitHit(clientX, clientY);
+  if (exHit) return { point: exHit.point.clone(), isExhibit: true, item: exHit.object.userData.item };
+
+  const cHit = pickCenterHit(clientX, clientY);
+  if (cHit) return { point: cHit.point.clone(), isCenter: true };
+
+  // Analytical ray intersection against circular display wall cylinder (r = 21.3)
+  mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const O = raycaster.ray.origin;
+  const D = raycaster.ray.direction;
+  const a = D.x * D.x + D.z * D.z;
+  const b = 2 * (O.x * D.x + O.z * D.z);
+  const c = O.x * O.x + O.z * O.z - (21.2 * 21.2);
+  if (a > 1e-6 && c <= 0) {
+    const disc = b * b - 4 * a * c;
+    if (disc >= 0) {
+      const tWall = (-b + Math.sqrt(disc)) / (2 * a);
+      if (tWall > 0.3) {
+        const wy = O.y + D.y * tWall;
+        if (wy >= 0.2 && wy <= 6.8) {
+          return {
+            point: new THREE.Vector3(O.x + D.x * tWall, wy, O.z + D.z * tWall),
+            isWall: true
+          };
+        }
+      }
+    }
+  }
+  const fl = pickWalkableFloor(clientX, clientY);
+  if (fl) return { point: fl, isFloor: true };
+  return null;
+}
+
+// Unified Smart Zoom (steps physically toward cursor/pinch point, then activates smooth optical lens magnification)
+function zoomTowardPoint(delta, clientX = window.innerWidth * 0.5, clientY = window.innerHeight * 0.5) {
+  if (autoTour) toggleTour(false);
+
+  // Zoom IN (delta < 0)
+  if (delta < 0) {
+    if (desiredLensZoom > 1.04) {
+      desiredLensZoom = Math.min(2.35, desiredLensZoom * (1 + (-delta) * 0.0014));
+      return;
+    }
+    const targetHit = pickSpatialPoint(clientX, clientY);
+    if (navMode === "orbit" && (!targetHit || targetHit.isCenter)) {
+      const offset = desiredPos.clone().sub(desiredLook);
+      const len = offset.length();
+      if (len > 3.2) {
+        const nextLen = Math.max(3.2, len * (1 + delta * 0.0013));
+        offset.setLength(nextLen);
+        desiredPos.copy(desiredLook).add(offset);
+        clampVisitorPos(desiredPos, false);
+      } else {
+        desiredLensZoom = Math.min(2.35, desiredLensZoom * (1 + (-delta) * 0.0014));
+      }
+      return;
+    }
+    if (targetHit && targetHit.point) {
+      const dHit = desiredPos.distanceTo(targetHit.point);
+      if (dHit > 1.55) {
+        const stepFrac = Math.min(0.24, Math.max(0.03, (-delta) * 0.0014));
+        const nextPos = desiredPos.clone().lerp(targetHit.point, stepFrac);
+        clampVisitorPos(nextPos, true);
+        if (nextPos.distanceTo(desiredPos) > 0.025) {
+          desiredPos.copy(nextPos);
+          desiredLook.lerp(targetHit.point, Math.min(0.85, stepFrac * 1.45));
+          return;
+        }
+      }
+      desiredLensZoom = Math.min(2.35, desiredLensZoom * (1 + (-delta) * 0.0014));
+      return;
+    }
+    // Fallback forward step
+    applyWalkMove(Math.min(1.6, (-delta) * 0.012), 0, 0);
+    return;
+  }
+
+  // Zoom OUT (delta > 0)
+  if (desiredLensZoom > 1.02) {
+    desiredLensZoom = Math.max(1.0, desiredLensZoom / (1 + delta * 0.0015));
+    return;
+  }
+  if (navMode === "orbit") {
+    const offset = desiredPos.clone().sub(desiredLook);
+    const nextLen = Math.min(27.5, offset.length() * (1 + delta * 0.0013));
+    offset.setLength(nextLen);
+    desiredPos.copy(desiredLook).add(offset);
+    clampVisitorPos(desiredPos, false);
+  } else {
+    const backStep = -Math.min(2.2, Math.max(0.15, delta * 0.009));
+    applyWalkMove(backStep, 0, 0);
+  }
+}
+
+function walkToFloorPoint(hitPt) {
+  if (autoTour) toggleTour(false);
+  hideFocusBar();
+  zeroVelocities();
+  desiredLensZoom = 1.0;
+
+  const forward = desiredLook.clone().sub(desiredPos);
+  forward.y = 0;
+  if (forward.lengthSq() < 1e-4) forward.set(0, 0, -1);
+  forward.normalize();
+
+  const nextPos = clampVisitorPos(new THREE.Vector3(hitPt.x, 2.35, hitPt.z), true);
+  desiredPos.copy(nextPos);
+  desiredLook.copy(nextPos).addScaledVector(forward, 8.0);
+  desiredLook.y = 2.45;
+  setNavMode("walk", true);
+
+  floorBeaconGroup.position.set(hitPt.x, hitPt.y + 0.02, hitPt.z);
+  floorPulseTimer = 1.0;
 }
 
 function handleHover(e) {
-  if (isDragging) { hoverTip.style.opacity = "0"; return; }
-  const item = pickItem(e.clientX, e.clientY);
+  if (isDragging || e.pointerType === "touch") {
+    hoverTip.style.opacity = "0";
+    activeHoverGroup = null;
+    floorHoverActive = false;
+    return;
+  }
+  const hit = pickExhibitHit(e.clientX, e.clientY);
+  const item = hit ? hit.object.userData.item : null;
   if (item) {
     domEl.style.cursor = "pointer";
+    activeHoverGroup = (hit.object.parent && hit.object.parent.isGroup) ? hit.object.parent : null;
+    floorHoverActive = false;
     htCode.textContent = item.code ? `${item.code} • ${item.wing}` : item.wing;
     htTitle.textContent = item.title;
     hoverTip.style.left = Math.min(e.clientX + 16, window.innerWidth - 315) + "px";
     hoverTip.style.top  = Math.min(e.clientY + 16, window.innerHeight - 90) + "px";
     hoverTip.style.opacity = "1";
+    return;
+  }
+  activeHoverGroup = null;
+  hoverTip.style.opacity = "0";
+
+  const cHit = pickCenterHit(e.clientX, e.clientY);
+  if (cHit) {
+    domEl.style.cursor = "pointer";
+    floorHoverActive = false;
+    return;
+  }
+  const fl = pickWalkableFloor(e.clientX, e.clientY);
+  if (fl && !isDragging) {
+    floorBeaconGroup.position.set(fl.x, fl.y + 0.015, fl.z);
+    floorHoverActive = true;
+    domEl.style.cursor = "crosshair";
   } else {
+    floorHoverActive = false;
     domEl.style.cursor = "grab";
-    hoverTip.style.opacity = "0";
   }
 }
 
-domEl.addEventListener("click", (e) => {
-  if (dragMoved) return;
-  const item = pickItem(e.clientX, e.clientY);
-  if (item) openModal(item);
+// Unified PointerEvent Multi-Touch & Mouse Gestures (ZERO touch/pointer conflict!)
+const domEl = renderer.domElement;
+domEl.addEventListener("contextmenu", e => e.preventDefault());
+
+const activePointers = new Map();
+let prevSingle = { x: 0, y: 0 };
+let dragTravel = 0;
+let prevPinchDist = 0;
+let prevPinchMid = { x: 0, y: 0 };
+let suppressTapUntil = 0;
+let lastTapTime = 0, lastTapX = -999, lastTapY = -999;
+
+function getPinchMetrics() {
+  const arr = Array.from(activePointers.values());
+  const dx = arr[0].x - arr[1].x, dy = arr[0].y - arr[1].y;
+  return {
+    dist: Math.hypot(dx, dy),
+    mid: { x: (arr[0].x + arr[1].x) * 0.5, y: (arr[0].y + arr[1].y) * 0.5 }
+  };
+}
+
+domEl.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") e.preventDefault();
+  try { domEl.setPointerCapture(e.pointerId); } catch {}
+  if (autoTour) toggleTour(false);
+  zeroVelocities();
+
+  activePointers.set(e.pointerId, {
+    x: e.clientX, y: e.clientY, type: e.pointerType, button: e.button, shift: e.shiftKey
+  });
+
+  if (activePointers.size === 1) {
+    isDragging = true;
+    dragMoved = false;
+    twoFingerActive = false;
+    dragTravel = 0;
+    prevSingle = { x: e.clientX, y: e.clientY };
+    dragPanMode = (e.button === 2 || e.button === 1 || e.shiftKey);
+  } else if (activePointers.size >= 2) {
+    isDragging = true;
+    dragMoved = true;
+    twoFingerActive = true;
+    const pm = getPinchMetrics();
+    prevPinchDist = pm.dist;
+    prevPinchMid = pm.mid;
+  }
 });
 
-// Universal Modal (supports Leader, History, Ceremony Table, and Photo+Video+WebAR)
+window.addEventListener("pointermove", (e) => {
+  if (!activePointers.has(e.pointerId)) {
+    handleHover(e);
+    return;
+  }
+  const ptr = activePointers.get(e.pointerId);
+  ptr.x = e.clientX; ptr.y = e.clientY;
+
+  if (activePointers.size === 1 && !twoFingerActive) {
+    const dx = e.clientX - prevSingle.x;
+    const dy = e.clientY - prevSingle.y;
+    prevSingle = { x: e.clientX, y: e.clientY };
+    dragTravel += Math.hypot(dx, dy);
+    const thresh = (e.pointerType === "touch" ? 10 : 5);
+    if (dragTravel > thresh) dragMoved = true;
+
+    if (dragPanMode) {
+      applyTruck(dx, dy);
+      velTruckX = dx * 0.65;
+      velTruckY = dy * 0.65;
+    } else if (navMode === "walk") {
+      const sens = (e.pointerType === "touch" ? 0.0034 : 0.0026) / Math.max(1.0, lensZoom * 0.65);
+      const dY = -dx * sens;
+      const dP = dy * sens * 0.85;
+      applyLookTurn(dY, dP);
+      velYaw = dY * 14;
+      velPitch = dP * 14;
+    } else {
+      const sens = (e.pointerType === "touch" ? 0.0062 : 0.0052) / Math.max(1.0, lensZoom * 0.5);
+      const dTh = -dx * sens;
+      const dPh = -dy * sens * 0.85;
+      applyRotateOrbit(dTh, dPh);
+      velTheta = dTh * 14;
+      velPhi = dPh * 14;
+    }
+  } else if (activePointers.size >= 2) {
+    const pm = getPinchMetrics();
+    const dDist = pm.dist - prevPinchDist;
+    const dMidX = pm.mid.x - prevPinchMid.x;
+    const dMidY = pm.mid.y - prevPinchMid.y;
+    if (Math.abs(dDist) > 0.25) {
+      zoomTowardPoint(-dDist * 2.5, pm.mid.x, pm.mid.y);
+    }
+    if (Math.abs(dMidX) > 0.2 || Math.abs(dMidY) > 0.2) {
+      applyTruck(dMidX, dMidY);
+    }
+    prevPinchDist = pm.dist;
+    prevPinchMid = pm.mid;
+  }
+});
+
+function handlePointerEnd(e, isCancel) {
+  if (!activePointers.has(e.pointerId)) return;
+  const ptr = activePointers.get(e.pointerId);
+  const wasTap = !isCancel && !dragMoved && !twoFingerActive && activePointers.size === 1
+    && (e.pointerType === "touch" || ptr.button === 0)
+    && Date.now() > suppressTapUntil;
+
+  activePointers.delete(e.pointerId);
+
+  if (activePointers.size === 1) {
+    const rem = Array.from(activePointers.values())[0];
+    prevSingle = { x: rem.x, y: rem.y };
+    twoFingerActive = false;
+    suppressTapUntil = Date.now() + 200;
+    return;
+  }
+  if (activePointers.size === 0) {
+    isDragging = false;
+    twoFingerActive = false;
+    dragPanMode = false;
+  }
+
+  if (wasTap) {
+    const now = Date.now();
+    const isDoubleTap = (now - lastTapTime < 340) && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 30;
+    lastTapTime = now;
+    lastTapX = e.clientX;
+    lastTapY = e.clientY;
+
+    const item = pickItem(e.clientX, e.clientY);
+    if (item) {
+      if (isDoubleTap || (focusedExhibit && focusedExhibit.key === item.key)) {
+        openModal(item);
+      } else {
+        focusExhibit(item, 1.0);
+      }
+      return;
+    }
+
+    const cHit = pickCenterHit(e.clientX, e.clientY);
+    if (cHit) {
+      hideFocusBar();
+      goToView("center");
+      showToast("🏛 Đài Tưởng Niệm 60 Năm • Kéo xoay 360° hoặc chụm/cuộn để xem chi tiết");
+      return;
+    }
+
+    const floorHit = pickWalkableFloor(e.clientX, e.clientY);
+    if (floorHit && isDoubleTap) {
+      walkToFloorPoint(floorHit);
+      return;
+    }
+
+    // Single tap on empty backdrop hides focus bar after slight check
+    if (focusedExhibit && !floorHit) {
+      // Keep focus bar if tapping neutral area only on Escape/Close so mobile users don't lose card accidentally
+    }
+  }
+}
+
+window.addEventListener("pointerup", (e) => handlePointerEnd(e, false));
+window.addEventListener("pointercancel", (e) => handlePointerEnd(e, true));
+
+domEl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoomTowardPoint(e.deltaY, e.clientX, e.clientY);
+}, { passive: false });
+
+// Virtual Walk Joystick & Zoom Pad Wiring
+const joyBase = document.getElementById("joyBase");
+const joyKnob = document.getElementById("joyKnob");
+const btnZoomInPad = document.getElementById("btnZoomIn");
+const btnZoomOutPad = document.getElementById("btnZoomOut");
+const btnPadToggle = document.getElementById("btnPadToggle");
+
+if (joyBase && joyKnob) {
+  let joyPid = null;
+  function updateJoy(clientX, clientY) {
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = clientX - cx, dy = clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR && d > 0) { dx = dx / d * maxR; dy = dy / d * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+    joyRight = dx / maxR;
+    joyFwd = -dy / maxR;
+  }
+  function resetJoy() {
+    joyPid = null; isJoyDragging = false; joyFwd = 0; joyRight = 0;
+    joyKnob.style.transform = "translate(-50%, -50%)";
+  }
+  joyBase.addEventListener("pointerdown", (e) => {
+    e.stopPropagation(); e.preventDefault();
+    if (autoTour) toggleTour(false);
+    if (navMode !== "walk") setNavMode("walk", true);
+    joyPid = e.pointerId; isJoyDragging = true;
+    try { joyBase.setPointerCapture(e.pointerId); } catch {}
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyBase.addEventListener("pointermove", (e) => { if (isJoyDragging && e.pointerId === joyPid) updateJoy(e.clientX, e.clientY); });
+  joyBase.addEventListener("pointerup", (e) => { if (e.pointerId === joyPid) resetJoy(); });
+  joyBase.addEventListener("pointercancel", (e) => { if (e.pointerId === joyPid) resetJoy(); });
+}
+
+if (btnZoomInPad && btnZoomOutPad) {
+  const bindHold = (el, dir) => {
+    el.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (autoTour) toggleTour(false); holdZoomDir = dir; });
+    el.addEventListener("pointerup", () => { holdZoomDir = 0; });
+    el.addEventListener("pointerleave", () => { holdZoomDir = 0; });
+    el.addEventListener("pointercancel", () => { holdZoomDir = 0; });
+    el.addEventListener("click", (e) => { e.stopPropagation(); zoomTowardPoint(dir * -95); });
+  };
+  bindHold(btnZoomInPad, 1);
+  bindHold(btnZoomOutPad, -1);
+}
+
+if (btnNavMode) {
+  btnNavMode.addEventListener("click", () => setNavMode(navMode === "walk" ? "orbit" : "walk", false));
+}
+if (btnPadToggle && walkPadWrap) {
+  btnPadToggle.addEventListener("click", () => {
+    const col = walkPadWrap.classList.toggle("collapsed");
+    btnPadToggle.textContent = col ? "🕹" : "▾";
+    btnPadToggle.title = col ? "Mở cần điều khiển di chuyển" : "Thu gọn cần điều khiển";
+  });
+}
+
+// Gaze Crosshair Center Readout (especially helpful on phones & tablets in Walk Mode)
+let lastGazeItemKey = null;
+function updateGazeIndicator() {
+  if (!gazeReticle || !gazePill || navMode !== "walk" || isDragging || autoTour || modalOverlay.classList.contains("open") || dossierOverlay.classList.contains("open")) {
+    if (gazeReticle) gazeReticle.classList.remove("locked");
+    if (gazePill) gazePill.classList.remove("show");
+    return;
+  }
+  const item = pickItem(window.innerWidth * 0.5, window.innerHeight * 0.5);
+  if (item && (!focusedExhibit || focusedExhibit.key !== item.key)) {
+    gazeReticle.classList.add("locked");
+    if (lastGazeItemKey !== item.key) {
+      lastGazeItemKey = item.key;
+      gazePill.innerHTML = `🎯 <strong>${item.title}</strong> • Chạm để bước tới xem`;
+    }
+    gazePill.classList.add("show");
+  } else {
+    lastGazeItemKey = null;
+    gazeReticle.classList.remove("locked");
+    gazePill.classList.remove("show");
+  }
+}
+
+// Universal Modal (supports Leader, History, Ceremony Table, and Photo+Video+WebAR + Zoom/Swipe)
 const modalOverlay = document.getElementById("modalOverlay");
+const modalCardEl = modalOverlay.querySelector(".modal-card");
 const mBadge = document.getElementById("mBadge");
 const mTitle = document.getElementById("mTitle");
 const mMeta  = document.getElementById("mMeta");
 const mMedia = document.getElementById("mMedia");
 const mDesc  = document.getElementById("mDesc");
 const mFooter = document.getElementById("mFooter");
+
+let modalSameGroup = [];
+let modalCurIdx = -1;
+let modalImgZoom = 1.0, modalImgPanX = 0, modalImgPanY = 0;
+
+function resetModalImgZoom() {
+  modalImgZoom = 1.0; modalImgPanX = 0; modalImgPanY = 0;
+  mMedia.classList.remove("zoomed");
+  const im = mMedia.querySelector("img");
+  if (im) im.style.transform = "";
+}
+
+function attachModalImageZoom(img) {
+  mMedia.classList.add("has-zoom");
+  const tip = document.createElement("span");
+  tip.className = "m-zoom-tip";
+  tip.textContent = "🔍 Chạm đúp hoặc cuộn để phóng to ảnh";
+  mMedia.appendChild(tip);
+
+  const applyTransform = () => {
+    const clampedZ = Math.max(1.0, Math.min(3.2, modalImgZoom));
+    modalImgZoom = clampedZ;
+    if (clampedZ <= 1.02) { modalImgPanX = 0; modalImgPanY = 0; }
+    const maxPan = (clampedZ - 1) * 180;
+    modalImgPanX = Math.max(-maxPan, Math.min(maxPan, modalImgPanX));
+    modalImgPanY = Math.max(-maxPan, Math.min(maxPan, modalImgPanY));
+    img.style.transform = `translate(${modalImgPanX}px, ${modalImgPanY}px) scale(${clampedZ})`;
+    mMedia.classList.toggle("zoomed", clampedZ > 1.05);
+    tip.textContent = clampedZ > 1.05 ? `🔍 ${Math.round(clampedZ * 100)}% • Kéo di chuyển • Chạm đúp thu nhỏ` : "🔍 Chạm đúp hoặc cuộn để phóng to ảnh";
+  };
+
+  mMedia.ondblclick = (e) => {
+    e.stopPropagation();
+    modalImgZoom = modalImgZoom > 1.2 ? 1.0 : 2.15;
+    if (modalImgZoom === 1.0) { modalImgPanX = 0; modalImgPanY = 0; }
+    applyTransform();
+  };
+  mMedia.onwheel = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    modalImgZoom += (e.deltaY < 0 ? 0.25 : -0.25);
+    applyTransform();
+  };
+
+  let mpMap = new Map(), mpPrev = { x: 0, y: 0 }, mpDist = 0;
+  mMedia.onpointerdown = (e) => {
+    mpMap.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mpMap.size === 1) mpPrev = { x: e.clientX, y: e.clientY };
+    else if (mpMap.size === 2) {
+      const a = Array.from(mpMap.values());
+      mpDist = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+    }
+  };
+  mMedia.onpointermove = (e) => {
+    if (!mpMap.has(e.pointerId)) return;
+    mpMap.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mpMap.size === 1 && modalImgZoom > 1.05) {
+      modalImgPanX += e.clientX - mpPrev.x;
+      modalImgPanY += e.clientY - mpPrev.y;
+      mpPrev = { x: e.clientX, y: e.clientY };
+      applyTransform();
+    } else if (mpMap.size >= 2) {
+      const a = Array.from(mpMap.values());
+      const nd = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+      if (mpDist > 0) { modalImgZoom += (nd - mpDist) * 0.008; applyTransform(); }
+      mpDist = nd;
+    }
+  };
+  const endMp = (e) => { mpMap.delete(e.pointerId); if (mpMap.size === 1) { const r = Array.from(mpMap.values())[0]; mpPrev = { x: r.x, y: r.y }; } };
+  mMedia.onpointerup = endMp;
+  mMedia.onpointercancel = endMp;
+}
 
 function openModal(item) {
   mBadge.textContent = item.code ? `${item.code} • ${item.wing}` : (item.page ? `${item.page} • ${item.wing}` : item.wing);
@@ -2971,12 +3932,15 @@ function openModal(item) {
   } else if (item.type === "history") {
     mMeta.textContent = `Mốc thời gian: ${item.date || ""}  |  ${item.theme || ""}`;
   } else {
-    mMeta.textContent = "Hồ sơ Phòng Trưng Bày Số 60 Năm Thanh tra CAND (1967 – 2027)  |  Thiết kế bởi TAMPX05CM";
+    mMeta.textContent = "Hồ sơ Phòng Trưng Bày Số 60 Năm Thanh tra CAND (1967 – 2027)  |  Thiết kế bởi Trần Nguyễn Đức Tâm";
   }
 
   mDesc.innerHTML = "";
   mMedia.innerHTML = "";
   mFooter.innerHTML = "";
+  mMedia.classList.remove("has-zoom", "zoomed");
+  mMedia.ondblclick = mMedia.onwheel = mMedia.onpointerdown = mMedia.onpointermove = mMedia.onpointerup = mMedia.onpointercancel = null;
+  resetModalImgZoom();
 
   const posterSrc = item.img || (_photoStore[String(item.id)] || "");
 
@@ -2991,6 +3955,10 @@ function openModal(item) {
   let showingVideo = Boolean(item.video);
   function renderMedia() {
     mMedia.innerHTML = "";
+    mMedia.classList.remove("has-zoom", "zoomed");
+    mMedia.ondblclick = mMedia.onwheel = mMedia.onpointerdown = mMedia.onpointermove = mMedia.onpointerup = mMedia.onpointercancel = null;
+    resetModalImgZoom();
+
     if (item.type === "leader") {
       mMedia.style.display = "block";
       mMedia.style.background = "transparent";
@@ -3044,6 +4012,7 @@ function openModal(item) {
       const img = document.createElement("img");
       img.src = posterSrc; img.alt = item.title;
       mMedia.appendChild(img);
+      attachModalImageZoom(img);
     } else {
       mMedia.style.display = "none";
     }
@@ -3105,28 +4074,59 @@ function openModal(item) {
     mFooter.appendChild(dosBtn);
   }
 
-  if (viewTargets[item.key]) {
+  if (viewTargets[item.key] || item._spatial) {
     const flyBtn = document.createElement("button");
     flyBtn.className = "m-link ghost";
-    flyBtn.textContent = "🎯 Định vị trên vách 3D";
-    flyBtn.addEventListener("click", () => { closeModal(); goToView(item.key); });
+    flyBtn.textContent = "🎯 Bước tới khung trên 3D";
+    flyBtn.addEventListener("click", () => { closeModal(); focusExhibit(item, 1.0); });
     mFooter.appendChild(flyBtn);
   }
 
-  const sameGroup = ALL_EXHIBITS.filter(x => x.type === item.type);
-  const curIdx = sameGroup.findIndex(x => x.key === item.key);
-  if (curIdx !== -1 && sameGroup.length > 1) {
+  const sameGroup = SPATIAL_EXHIBITS.filter(x => x.type === item.type);
+  modalSameGroup = sameGroup;
+  modalCurIdx = sameGroup.findIndex(x => x.key === item.key);
+  if (modalCurIdx !== -1 && sameGroup.length > 1) {
     const prevBtn = document.createElement("button");
     prevBtn.className = "m-link ghost"; prevBtn.textContent = "◀ Trước";
-    prevBtn.addEventListener("click", () => openModal(sameGroup[(curIdx - 1 + sameGroup.length) % sameGroup.length]));
+    prevBtn.addEventListener("click", () => {
+      const target = sameGroup[(modalCurIdx - 1 + sameGroup.length) % sameGroup.length];
+      focusExhibit(target, 1.0);
+      openModal(target);
+    });
     const nextBtn = document.createElement("button");
     nextBtn.className = "m-link ghost"; nextBtn.textContent = "Tiếp ▶";
-    nextBtn.addEventListener("click", () => openModal(sameGroup[(curIdx + 1) % sameGroup.length]));
+    nextBtn.addEventListener("click", () => {
+      const target = sameGroup[(modalCurIdx + 1) % sameGroup.length];
+      focusExhibit(target, 1.0);
+      openModal(target);
+    });
     mFooter.appendChild(prevBtn);
     mFooter.appendChild(nextBtn);
   }
   modalOverlay.classList.add("open");
 }
+
+// Horizontal swipe inside Modal (Previous / Next exhibit when image isn't zoomed in)
+let modSwipeX = null, modSwipeY = null;
+modalCardEl.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 1 && modalImgZoom <= 1.05) {
+    modSwipeX = e.touches[0].clientX;
+    modSwipeY = e.touches[0].clientY;
+  } else {
+    modSwipeX = null;
+  }
+}, { passive: true });
+modalCardEl.addEventListener("touchend", (e) => {
+  if (modSwipeX === null || modalImgZoom > 1.05 || modalSameGroup.length < 2) return;
+  const dx = e.changedTouches[0].clientX - modSwipeX;
+  const dy = e.changedTouches[0].clientY - modSwipeY;
+  modSwipeX = null;
+  if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    const next = modalSameGroup[(modalCurIdx + (dx < 0 ? 1 : -1) + modalSameGroup.length) % modalSameGroup.length];
+    focusExhibit(next, 1.0);
+    openModal(next);
+  }
+}, { passive: true });
 
 // =====================================================================
 // FULL 6-PART WORD DOSSIER MODAL (TOÀN VĂN HỒ SƠ CHI TIẾT)
@@ -3139,8 +4139,12 @@ function jumpToExhibit(key) {
   dossierOverlay.classList.remove("open");
   const it = ALL_EXHIBITS.find(x => x.key === key);
   if (autoTour) toggleTour(false);
-  if (viewTargets[key]) goToView(key);
-  if (it) openModal(it);
+  if (it) {
+    focusExhibit(it, 1.0);
+    openModal(it);
+  } else if (viewTargets[key]) {
+    goToView(key);
+  }
 }
 window.jumpToExhibit = jumpToExhibit;
 
@@ -3254,7 +4258,14 @@ function closeModal() {
 }
 document.getElementById("modalClose").addEventListener("click", closeModal);
 modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); dirDrawer.classList.remove("open"); dossierOverlay.classList.remove("open"); } });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeModal();
+    dirDrawer.classList.remove("open");
+    dossierOverlay.classList.remove("open");
+    hideFocusBar();
+  }
+});
 
 // Interactive Directory & Search Drawer
 const dirDrawer = document.getElementById("dirDrawer");
@@ -3294,7 +4305,8 @@ function renderDirectory() {
     btn.innerHTML = `${thumbHtml}<div class="dir-meta"><div class="dir-code">${it.code || it.wing}</div><div class="dir-name">${it.title}</div><div class="dir-sub">${sub}</div></div>`;
     btn.addEventListener("click", () => {
       if (autoTour) toggleTour(false);
-      if (viewTargets[it.key]) goToView(it.key);
+      if (window.innerWidth <= 900) dirDrawer.classList.remove("open");
+      focusExhibit(it, 1.0);
       openModal(it);
     });
     dirList.appendChild(btn);
@@ -3345,11 +4357,21 @@ const dockBtns = Array.from(document.querySelectorAll(".dock-btn"));
 function goToView(key) {
   const t = viewTargets[key];
   if (!t) return;
+  zeroVelocities();
+  desiredLensZoom = 1.0;
+  lensZoom = 1.0;
+  updateResponsiveCameraFov();
+
   activeViewKey = key;
   desiredPos.copy(getResponsiveCamPos(t, key));
   desiredLook.copy(t.look);
   dockBtns.forEach(b => b.classList.toggle("active", b.dataset.view === key));
-  if (autoTour) {
+
+  const isZoneOrCenter = ["overview", "center", "mang1", "mang2", "mang3", "mang4"].includes(key);
+  if (isZoneOrCenter) hideFocusBar();
+  if (!autoTour) {
+    setNavMode((key === "overview" || key === "center") ? "orbit" : "walk", true);
+  } else {
     const idx = tourKeys.indexOf(key);
     if (idx !== -1) tourIdx = idx;
     syncAudioUI();
@@ -3366,6 +4388,9 @@ function toggleTour(state) {
   btnTour.textContent = autoTour ? "⏸ Dừng tham quan" : "▶ Tham quan tự động";
   tourHud.classList.toggle("show", autoTour);
   if (autoTour) {
+    hideFocusBar();
+    zeroVelocities();
+    desiredLensZoom = 1.0;
     tourTimer = 0;
     tourProgressBar.style.width = "0%";
     goToView(tourKeys[tourIdx]);
@@ -3386,6 +4411,7 @@ function toggleTour(state) {
       syncAudioUI();
     }
   }
+  syncPadPosition();
 }
 btnTour.addEventListener("click", () => toggleTour());
 document.getElementById("btnTourPrev").addEventListener("click", () => {
@@ -3452,7 +4478,11 @@ function showToast(msg) {
 window.addEventListener("resize", () => {
   updateResponsiveCameraFov();
   applyQuality();
-  if (activeViewKey && viewTargets[activeViewKey]) {
+  syncPadPosition();
+  if (focusedExhibit) {
+    const cam = computeExhibitCamera(focusedExhibit, focusCloseToggle ? 0.62 : 1.0);
+    if (cam) desiredPos.copy(clampVisitorPos(cam.pos, true));
+  } else if (activeViewKey && viewTargets[activeViewKey]) {
     desiredPos.copy(getResponsiveCamPos(viewTargets[activeViewKey], activeViewKey));
   }
 });
@@ -3564,20 +4594,31 @@ function drawCompassRadar() {
   ctx.restore();
 }
 
-// Keyboard Studio Shortcuts (1-4 zones, 0 overview, Space tour, H cinema, F search)
+// Keyboard Studio Shortcuts (1-4 zones, 0 overview, V Walk/Orbit toggle, WASD/Arrows move, Space tour, H cinema, F search)
 window.addEventListener("keydown", (e) => {
   if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (["w", "a", "s", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright", "+", "=", "-"].includes(k)) {
+    pressedKeys.add(k);
+    if (autoTour && ["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k)) toggleTour(false);
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
+  }
   if (e.key === "0") goToView("overview");
   else if (e.key === "1") goToView("mang1");
   else if (e.key === "2") goToView("mang2");
   else if (e.key === "3") goToView("mang3");
   else if (e.key === "4") goToView("mang4");
-  else if (e.key === "h" || e.key === "H") toggleCinemaMode();
-  else if (e.key === "f" || e.key === "F") { e.preventDefault(); dirDrawer.classList.add("open"); renderDirectory(); dirSearch.focus(); }
+  else if (k === "v") setNavMode(navMode === "walk" ? "orbit" : "walk", false);
+  else if (k === "h") toggleCinemaMode();
+  else if (k === "f") { e.preventDefault(); dirDrawer.classList.add("open"); renderDirectory(); dirSearch.focus(); }
   else if (e.code === "Space" && !modalOverlay.classList.contains("open") && !dossierOverlay.classList.contains("open")) {
     e.preventDefault(); toggleTour();
   }
 });
+window.addEventListener("keyup", (e) => {
+  pressedKeys.delete(e.key.toLowerCase());
+});
+window.addEventListener("blur", () => { pressedKeys.clear(); holdZoomDir = 0; });
 
 
 // =====================================================================
@@ -3942,7 +4983,7 @@ const astrolabeRings = [];
 const authorPlaque = new THREE.Mesh(
   new THREE.PlaneGeometry(2.2, 0.54),
   new THREE.MeshStandardMaterial({
-    map: makePlaqueTex("TRẦN NGUYỄN ĐỨC TÂM • PX05 CÀ MAU", "TÁC PHẨM DỰ THI 60 NĂM THANH TRA CAND • THIẾT KẾ BỞI TAMPX05CM"),
+    map: makePlaqueTex("TRẦN NGUYỄN ĐỨC TÂM • THANH TRA CA CÀ MAU", "TÁC PHẨM DỰ THI 60 NĂM NGÀY TRUYỀN THỐNG LỰC LƯỢNG THANH TRA CAND"),
     roughness: 0.25, metalness: 0.35
   })
 );
@@ -4030,21 +5071,7 @@ const goldMotePoints = new THREE.Points(goldMoteGeo, new THREE.PointsMaterial({
 }));
 scene.add(goldMotePoints);
 
-// F. Tactile 3D Frame Hover Elevation (smooth spring scale on hovered exhibit frame)
-let activeHoverGroup = null;
-const allFrameGroups = new Set();
-clickableMeshes.forEach(m => { if (m.parent && m.parent.isGroup) allFrameGroups.add(m.parent); });
-
-const _origHandleHover = handleHover;
-handleHover = function(e) {
-  _origHandleHover(e);
-  if (isDragging) { activeHoverGroup = null; return; }
-  mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(mouseNDC, camera);
-  const hits = raycaster.intersectObjects(clickableMeshes, false);
-  activeHoverGroup = (hits.length && hits[0].object.parent && hits[0].object.parent.isGroup) ? hits[0].object.parent : null;
-};
+// F. Tactile 3D Frame Hover Elevation (managed natively in Section 10)
 
 // G. Dual Reference Sanctuary Atmosphere Switcher (Hoàng Kim Sơn Thủy vs Bích Ngọc Tiên Cảnh)
 let jadeTwilightMode = false;
@@ -4128,7 +5155,7 @@ function playStopNarration(key, forcePlay = false) {
 
 // Smart Gaze-Zone Detector: when audio is ON and user pans/rotates manually toward a Mảng, auto-narrate that zone!
 function detectManualGazeZone(dt) {
-  if (!audioNarrationEnabled || autoTour || isDragging || modalOverlay.classList.contains("open")) {
+  if (!audioNarrationEnabled || autoTour || isDragging || isJoyDragging || focusedExhibit || modalOverlay.classList.contains("open")) {
     gazeHoldTimer = 0;
     return;
   }
@@ -4243,15 +5270,83 @@ syncAudioUI = function() {
 // =====================================================================
 const clock = new THREE.Clock();
 let lastKioskUpdate = 0;
+let isTabHidden = document.hidden;
+document.addEventListener("visibilitychange", () => {
+  isTabHidden = document.hidden;
+  if (!isTabHidden) clock.getDelta();
+});
+
+let gazeCheckTimer = 0;
+function stepVisitorNavigation(dt) {
+  if (autoTour || modalOverlay.classList.contains("open") || dossierOverlay.classList.contains("open")) return;
+
+  // Inertial damping when pointers release
+  const damp = Math.exp(-7.5 * dt);
+  if (!isDragging) {
+    if (Math.abs(velYaw) > 1e-5 || Math.abs(velPitch) > 1e-5) {
+      applyLookTurn(velYaw * dt, velPitch * dt);
+      velYaw *= damp;
+      velPitch *= damp;
+    } else {
+      velYaw = 0; velPitch = 0;
+    }
+
+    if (Math.abs(velTheta) > 1e-5 || Math.abs(velPhi) > 1e-5) {
+      applyRotateOrbit(velTheta * dt, velPhi * dt);
+      velTheta *= damp;
+      velPhi *= damp;
+    } else {
+      velTheta = 0; velPhi = 0;
+    }
+
+    if (Math.abs(velTruckX) > 1e-3 || Math.abs(velTruckY) > 1e-3) {
+      applyTruck(velTruckX * dt * 28, velTruckY * dt * 28);
+      velTruckX *= damp;
+      velTruckY *= damp;
+    } else {
+      velTruckX = 0; velTruckY = 0;
+    }
+  }
+
+  // Keyboard & virtual thumb joystick walking
+  const kFwd = (pressedKeys.has("w") || pressedKeys.has("arrowup") ? 1 : 0)
+             - (pressedKeys.has("s") || pressedKeys.has("arrowdown") ? 1 : 0);
+  const kRight = (pressedKeys.has("d") || pressedKeys.has("arrowright") ? 1 : 0)
+               - (pressedKeys.has("a") || pressedKeys.has("arrowleft") ? 1 : 0);
+  const kUp = (pressedKeys.has("e") ? 1 : 0) - (pressedKeys.has("q") ? 1 : 0);
+
+  const moveFwd = Math.max(-1, Math.min(1, joyFwd + kFwd));
+  const moveRight = Math.max(-1, Math.min(1, joyRight + kRight));
+  if (Math.abs(moveFwd) > 0.02 || Math.abs(moveRight) > 0.02 || kUp !== 0) {
+    const walkSpd = focusedExhibit ? 4.4 : 7.6;
+    const strafeSpd = focusedExhibit ? 3.8 : 6.4;
+    applyWalkMove(moveFwd * walkSpd * dt, moveRight * strafeSpd * dt, kUp * 3.4 * dt);
+  }
+
+  // Continuous optical / spatial zoom from +/- keys or on-screen zoom pad
+  const kZoom = (pressedKeys.has("+") || pressedKeys.has("=") ? 1 : 0) - (pressedKeys.has("-") ? 1 : 0);
+  const zDir = holdZoomDir !== 0 ? holdZoomDir : kZoom;
+  if (zDir !== 0) {
+    zoomTowardPoint(-zDir * 240 * dt);
+  }
+}
 
 function animate() {
   requestAnimationFrame(animate);
+  if (isTabHidden || isWebGLContextLost) return;
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
 
+  // Smooth inertial visitor look/walk/pinch/joystick & optical magnification lens
+  stepVisitorNavigation(dt);
+  if (Math.abs(lensZoom - desiredLensZoom) > 0.001) {
+    lensZoom += (desiredLensZoom - lensZoom) * (1 - Math.exp(-8.5 * dt));
+    updateResponsiveCameraFov();
+  }
+
   // Smooth cinematic camera easing
-  camPos.lerp(desiredPos, 1 - Math.exp(-4.8 * dt));
-  camLook.lerp(desiredLook, 1 - Math.exp(-5.6 * dt));
+  camPos.lerp(desiredPos, 1 - Math.exp(-5.6 * dt));
+  camLook.lerp(desiredLook, 1 - Math.exp(-6.4 * dt));
   camera.position.copy(camPos);
   camera.lookAt(camLook);
 
@@ -4345,15 +5440,40 @@ function animate() {
     if (lf.position.y < 0.08) lf.position.y = 11.8;
   });
 
-  // Tactile 3D Frame Hover Lift (smooth spring scaling)
+  // Floor walk beacon pulse & hover reticle ring
+  if (floorPulseTimer > 0) {
+    floorPulseTimer = Math.max(0, floorPulseTimer - dt * 1.35);
+    const pulseScale = 0.85 + (1.0 - floorPulseTimer) * 1.35;
+    floorBeaconGroup.scale.setScalar(pulseScale);
+    floorBeaconGroup.rotation.y = t * 0.9;
+    floorRingMat.opacity = floorPulseTimer * 0.88;
+    floorInnerMat.opacity = floorPulseTimer * 0.95;
+  } else if (floorHoverActive && !isDragging && !autoTour) {
+    floorBeaconGroup.scale.setScalar(1.0 + 0.08 * Math.sin(t * 4.5));
+    floorBeaconGroup.rotation.y = t * 0.6;
+    floorRingMat.opacity += (0.58 - floorRingMat.opacity) * Math.min(1, 10 * dt);
+    floorInnerMat.opacity += (0.44 - floorInnerMat.opacity) * Math.min(1, 10 * dt);
+  } else {
+    floorRingMat.opacity += (0 - floorRingMat.opacity) * Math.min(1, 10 * dt);
+    floorInnerMat.opacity += (0 - floorInnerMat.opacity) * Math.min(1, 10 * dt);
+  }
+
+  // Tactile 3D Frame Hover & Focused Elevation (smooth spring scaling)
   const liftEase = 1 - Math.exp(-9.0 * dt);
+  const focusedGrp = focusedExhibit ? focusedExhibit._group : null;
   allFrameGroups.forEach((fg) => {
-    const targetS = (fg === activeHoverGroup) ? 1.045 : 1.0;
+    const targetS = (fg === activeHoverGroup) ? 1.048 : (fg === focusedGrp ? 1.028 : 1.0);
     const curS = fg.scale.x;
     if (Math.abs(curS - targetS) > 0.0005) {
       fg.scale.setScalar(curS + (targetS - curS) * liftEase);
     }
   });
+
+  gazeCheckTimer += dt;
+  if (gazeCheckTimer > 0.10) {
+    gazeCheckTimer = 0;
+    updateGazeIndicator();
+  }
 
   detectManualGazeZone(dt);
   if (!autoTour && audioNarrationEnabled && !bgAudio.paused && bgAudio.duration && isFinite(bgAudio.duration)) {
