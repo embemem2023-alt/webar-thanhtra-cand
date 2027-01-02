@@ -1379,7 +1379,9 @@ stageEl.addEventListener("dblclick", () => {
   document.getElementById("btnZoomReset").textContent = Math.round(zoom * 100) + "%";
 });
 
-renderStatic(1, false);
+const _urlPage = parseInt(new URLSearchParams(window.location.search).get("page") || "1", 10);
+const _startPage = (!isNaN(_urlPage) && _urlPage >= 1) ? _urlPage : 1;
+renderStatic(_startPage, _startPage > 1);
 </script>
 </body>
 </html>
